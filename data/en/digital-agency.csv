@@ -1,0 +1,51 @@
+Category,Subcategory,Sub-subcategory,Request Type,Form Fields,SLA Priority
+Website,Design,Homepage,Change Request,"URL,Design Element,Description",Medium
+Website,Design,Landing Pages,Change Request,"URL,Page Name,Design Element",Medium
+Website,Design,UI/UX Issues,Bug,"URL,Screenshot,Description",High
+Website,Content,Text Updates,Change Request,"URL,Page Section,New Content",Low
+Website,Content,Image Updates,Change Request,"URL,Image Location,Image File",Low
+Website,Content,SEO Meta,Change Request,"URL,Page Title,Meta Description",Medium
+Website,Performance,Slow Loading,Bug,"URL,Page Name,Browser",Critical
+Website,Performance,Broken Links,Bug,"URL,Link Location",High
+Website,Performance,Mobile Issues,Bug,"URL,Device,Screenshot",High
+Website,Functionality,Forms,Bug,"Form Name,Error Message,Steps to Reproduce",Critical
+Website,Functionality,Search,Bug,"Search Query,Expected Result",High
+Website,Functionality,Navigation,Bug,"Page URL,Navigation Item",Medium
+Social Media,Facebook,Post Scheduling,Change Request,"Post Content,Date,Time",Medium
+Social Media,Facebook,Ad Campaigns,Support,"Campaign Name,Budget,Target Audience",High
+Social Media,Instagram,Stories,Change Request,"Story Content,Schedule Date",Medium
+Social Media,Instagram,Reels,Change Request,"Reel Script,Duration",Medium
+Social Media,LinkedIn,Company Page,Change Request,"Update Type,Content",Medium
+Social Media,Twitter,Tweet Scheduling,Change Request,"Tweet Content,Schedule Date",Low
+Email Marketing,Campaigns,Newsletter,Change Request,"Subject Line,Content,Audience",Medium
+Email Marketing,Campaigns,Automation,Change Request,"Trigger,Email Content,Delay",High
+Email Marketing,List Management,Segmentation,Change Request,"Segment Name,Criteria",Medium
+Email Marketing,List Management,Import Contacts,Support,"File Format,Number of Contacts",Medium
+Email Marketing,Analytics,Open Rates,Support,"Campaign Name,Date Range",Low
+Email Marketing,Analytics,Click Tracking,Bug,"Campaign Name,Link",High
+SEO,On-Page,Keyword Optimization,Change Request,"URL,Target Keywords",High
+SEO,On-Page,Meta Tags,Change Request,"URL,Title,Description",Medium
+SEO,Technical,Sitemap,Bug,"URL,Issue Description",High
+SEO,Technical,Schema Markup,Change Request,"URL,Schema Type",Medium
+SEO,Backlinks,Link Building,Support,"Target URL,Niche,Budget",Medium
+SEO,Analytics,Ranking Reports,Support,"Keywords,Date Range",Low
+PPC,Google Ads,Campaign Setup,Change Request,"Campaign Name,Budget,Keywords",High
+PPC,Google Ads,Ad Copy,Change Request,"Ad Group,Headline,Description",Medium
+PPC,Facebook Ads,Targeting,Change Request,"Campaign Name,Audience,Budget",High
+PPC,Facebook Ads,Creative,Change Request,"Ad Name,Image,Copy",Medium
+PPC,Analytics,Performance Reports,Support,"Campaign Name,Date Range",Low
+PPC,Budget,Increase Budget,Change Request,"Campaign Name,New Budget,Start Date",Critical
+Content,Blog Posts,New Article,Change Request,"Topic,Word Count,Deadline",Medium
+Content,Blog Posts,Article Updates,Change Request,"Article URL,Changes Needed",Low
+Content,Copywriting,Product Descriptions,Change Request,"Product Name,Length,Tone",Medium
+Content,Copywriting,Ad Copy,Change Request,"Platform,Target Audience,Character Limit",High
+Content,Video,Script Writing,Change Request,"Video Topic,Length,Style",Medium
+Content,Video,Editing,Support,"Video File,Changes Needed",High
+Analytics,Google Analytics,Setup,Support,"Website URL,Tracking Requirements",High
+Analytics,Google Analytics,Custom Reports,Change Request,"Report Name,Metrics,Dimensions",Medium
+Analytics,Data Studio,Dashboard Creation,Change Request,"Data Source,Metrics,Layout",Medium
+Analytics,Conversion Tracking,Goal Setup,Change Request,"Goal Name,URL,Event",High
+Billing,Invoices,Payment Issue,Support,"Invoice Number,Payment Method",Critical
+Billing,Invoices,Invoice Request,Request,"Service Period,Amount",Medium
+Billing,Subscription,Plan Change,Change Request,"Current Plan,New Plan,Effective Date",High
+Billing,Subscription,Cancellation,Request,"Reason,Effective Date",Medium

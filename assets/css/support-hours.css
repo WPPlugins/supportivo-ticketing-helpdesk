@@ -1,0 +1,165 @@
+/**
+ * Supportivo Support Hours — Standalone CSS
+ */
+
+.supportivo-hours-wrap {
+
+    margin: 0 auto;
+    padding: 2rem 1rem;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #1e293b;
+}
+
+/* Balance card */
+.supportivo-hours-balance {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .08);
+    padding: 1.5rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.supportivo-hours-balance-info {
+    display: flex;
+    flex-direction: column;
+    gap: .4rem;
+}
+
+.supportivo-hours-label {
+    font-size: .8rem;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+}
+
+.supportivo-hours-value {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #1e293b;
+    line-height: 1;
+}
+
+.supportivo-hours-value.no-hours {
+    color: #f87171;
+}
+
+.supportivo-hours-sub {
+    font-size: .8rem;
+    color: #64748b;
+}
+
+.supportivo-hours-buy-btn {
+    display: inline-block;
+    background: #0f172a;
+    color: #fff !important;
+    font-size: .85rem;
+    font-weight: 600;
+    padding: .65rem 1.5rem;
+    border-radius: 10px;
+    text-decoration: none !important;
+    transition: background .15s;
+    white-space: nowrap;
+}
+
+.supportivo-hours-buy-btn:hover {
+    background: #1e293b;
+}
+
+/* History */
+.supportivo-hours-history {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .08);
+    overflow: hidden;
+}
+
+.supportivo-hours-history-header {
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.supportivo-hours-history-header h2 {
+    font-size: .85rem;
+    font-weight: 600;
+    color: #475569;
+    margin: 0;
+}
+
+.supportivo-hours-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .85rem;
+}
+
+.supportivo-hours-table thead th {
+    text-align: left;
+    padding: .75rem 1.5rem;
+    font-size: .7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: #94a3b8;
+    background: #f8fafc;
+}
+
+.supportivo-hours-table thead th.text-right {
+    text-align: right;
+}
+
+.supportivo-hours-table tbody tr {
+    border-top: 1px solid #f1f5f9;
+}
+
+.supportivo-hours-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.supportivo-hours-table tbody td {
+    padding: .9rem 1.5rem;
+    color: #475569;
+}
+
+.supportivo-hours-table td.text-right {
+    text-align: right;
+}
+
+.supportivo-hours-date {
+    color: #94a3b8;
+    white-space: nowrap;
+    font-size: .8rem;
+}
+
+.supportivo-source-badge {
+    display: inline-block;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: .7rem;
+    font-weight: 500;
+    padding: .2rem .6rem;
+    border-radius: 6px;
+}
+
+.supportivo-hours-amount {
+    font-weight: 600;
+    font-size: .85rem;
+}
+
+.supportivo-hours-amount.credit {
+    color: #059669;
+}
+
+.supportivo-hours-amount.debit {
+    color: #dc2626;
+}
+
+.supportivo-empty {
+    padding: 3rem 1.5rem;
+    text-align: center;
+    color: #94a3b8;
+    font-size: .85rem;
+}

@@ -1,0 +1,30 @@
+Category,Subcategory,Sub-subcategory,Request Type,Form Fields,SLA Priority
+Development,Bug Fixes,Frontend,Bug,"URL,Browser,Steps to Reproduce,Screenshot",Critical
+Development,Bug Fixes,Backend,Bug,"Endpoint,Error Message,Request Payload",Critical
+Development,Bug Fixes,Database,Bug,"Table Name,Query,Error Message",Critical
+Development,Features,New Feature,Change Request,"Feature Description,Priority,Deadline",High
+Development,Features,Enhancement,Change Request,"Current Feature,Improvement Details",Medium
+Development,Code Review,Pull Request,Support,"PR Link,Branch Name",High
+Development,Code Review,Security Audit,Support,"Code Files,Concerns",Critical
+Hosting,Server,Performance Issues,Bug,"Server Name,Metrics,Time Period",High
+Hosting,Server,Downtime,Bug,"Service Affected,Duration",Critical
+Hosting,Deployment,Production Deploy,Change Request,"Release Version,Deployment Date,Rollback Plan",High
+Hosting,Deployment,Staging Deploy,Change Request,"Branch Name,Features Included",Medium
+Hosting,SSL,Certificate Renewal,Support,"Domain,Expiry Date",High
+Hosting,SSL,Installation,Change Request,"Domain,Certificate Type",Medium
+Database,Backup,Manual Backup,Request,"Database Name,Reason",Medium
+Database,Backup,Restore,Request,"Backup Date,Reason",Critical
+Database,Optimization,Query Performance,Bug,"Query,Execution Time",High
+Database,Optimization,Index Creation,Change Request,"Table Name,Columns",Medium
+API,Integration,Third-party API,Change Request,"API Name,Endpoint,Purpose",High
+API,Integration,Webhook Setup,Change Request,"Service Name,Events,Endpoint URL",Medium
+API,Documentation,API Docs Update,Change Request,"Endpoint,Changes Needed",Low
+API,Testing,Endpoint Testing,Support,"Endpoint,Expected Response",Medium
+Security,Vulnerabilities,Security Patch,Bug,"Vulnerability Type,Severity,Affected Files",Critical
+Security,Vulnerabilities,Dependency Update,Change Request,"Package Name,Current Version,New Version",High
+Security,Access Control,User Permissions,Change Request,"Username,Role,Permissions",Medium
+Security,Access Control,2FA Setup,Support,"Service,User Count",High
+Testing,Unit Tests,New Tests,Change Request,"Module Name,Coverage Target",Medium
+Testing,Unit Tests,Test Failures,Bug,"Test Name,Error Message",High
+Testing,Integration Tests,API Testing,Support,"Endpoint,Test Scenarios",Medium
+Testing,Integration Tests,E2E Testing,Support,"User Flow,Tools Required",High

@@ -1,0 +1,311 @@
+/* ── Supportivo Admin — Support Hours Dashboard ── */
+#supportivo-sh-wrap {
+    padding: 0 20px 40px 0;
+}
+
+/* Header */
+.spv-admin-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 24px 0 28px;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.spv-admin-header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.spv-admin-logo {
+    width: 32px;
+    height: 32px;
+    background: #0f172a;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.spv-admin-title {
+    font-size: 20px !important;
+    font-weight: 700 !important;
+    color: #0f172a !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    line-height: 1.2 !important;
+}
+
+.spv-admin-subtitle {
+    font-size: 13px;
+    color: #64748b;
+    margin-top: 2px;
+}
+
+/* Manage user form */
+.spv-manage-user-bar {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+}
+
+.spv-manage-user-bar label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+    white-space: nowrap;
+}
+
+.spv-manage-user-bar select {
+    min-width: 220px;
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 13px;
+    background: #fff;
+    box-sizing: border-box;
+}
+
+.spv-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    text-decoration: none;
+    transition: all .15s;
+    box-sizing: border-box;
+    white-space: nowrap;
+}
+
+.spv-btn-primary {
+    background: #0f172a;
+    color: #fff !important;
+}
+
+.spv-btn-primary:hover {
+    background: #1e293b;
+    color: #fff !important;
+}
+
+.spv-btn-ghost {
+    background: #f1f5f9;
+    color: #475569 !important;
+    border: 1px solid #e2e8f0;
+}
+
+.spv-btn-ghost:hover {
+    background: #e2e8f0;
+}
+
+/* Filters */
+.spv-filters {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.spv-filter-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.spv-filter-group label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    white-space: nowrap;
+}
+
+.spv-filter-group select,
+.spv-filter-group input[type="number"],
+.spv-filter-group input[type="text"] {
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 13px;
+    background: #fff;
+    box-sizing: border-box;
+}
+
+.spv-filter-group input[type="number"] {
+    width: 90px;
+}
+
+.spv-filter-group input[type="text"] {
+    width: 180px;
+}
+
+/* KPI Cards */
+.spv-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+@media (max-width: 900px) {
+    .spv-kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.spv-kpi-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 16px 20px;
+}
+
+.spv-kpi-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    color: #94a3b8;
+    margin-bottom: 8px;
+}
+
+.spv-kpi-value {
+    font-size: 24px;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1;
+}
+
+.spv-kpi-card.credited .spv-kpi-value {
+    color: #16a34a;
+}
+
+.spv-kpi-card.used .spv-kpi-value {
+    color: #dc2626;
+}
+
+.spv-kpi-card.users .spv-kpi-value {
+    color: #2563eb;
+}
+
+/* Table */
+.spv-table-wrap {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.spv-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.spv-table thead th {
+    background: #f8fafc;
+    padding: 10px 16px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    color: #64748b;
+    border-bottom: 1px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.spv-table tbody tr {
+    border-bottom: 1px solid #f1f5f9;
+    transition: background .1s;
+}
+
+.spv-table tbody tr:last-child {
+    border-bottom: none;
+}
+
+.spv-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.spv-table td {
+    padding: 12px 16px;
+    color: #1e293b;
+    vertical-align: middle;
+}
+
+.spv-user-name {
+    font-weight: 600;
+    color: #0f172a;
+}
+
+.spv-user-email {
+    font-size: 12px;
+    color: #94a3b8;
+    margin-top: 2px;
+}
+
+.spv-min-green {
+    color: #16a34a;
+    font-weight: 600;
+}
+
+.spv-min-red {
+    color: #dc2626;
+    font-weight: 600;
+}
+
+/* Badge */
+.spv-balance-badge {
+    display: inline-block;
+    background: #f0fdf4;
+    color: #16a34a;
+    border: 1px solid #bbf7d0;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.spv-balance-badge.low {
+    background: #fef2f2;
+    color: #dc2626;
+    border-color: #fecaca;
+}
+
+/* Pagination */
+.spv-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    border-top: 1px solid #f1f5f9;
+    font-size: 13px;
+    color: #64748b;
+}
+
+.spv-pagination-links {
+    display: flex;
+    gap: 6px;
+}

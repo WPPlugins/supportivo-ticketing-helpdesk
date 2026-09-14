@@ -1,0 +1,203 @@
+/**
+ * Supportivo Dashboard — Standalone CSS
+ * Χρησιμοποιείται όταν δεν υπάρχει το theme (plugin mode)
+ */
+
+.supportivo-dashboard-wrap {
+
+    margin: 0 auto;
+    padding: 2rem 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #1e293b;
+}
+
+/* Cards row */
+.supportivo-cards {
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.supportivo-card {
+    flex: 1;
+    min-width: 200px;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .08);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+}
+
+.supportivo-card.dark {
+    background: #0f172a;
+    color: #fff;
+}
+
+.supportivo-card-label {
+    font-size: .8rem;
+    color: #94a3b8;
+}
+
+.supportivo-card.dark .supportivo-card-label {
+    color: #64748b;
+}
+
+.supportivo-card-value {
+    font-size: 2rem;
+    font-weight: 600;
+    color: #1e293b;
+    line-height: 1;
+}
+
+.supportivo-card-value.no-hours {
+    color: #f87171;
+}
+
+.supportivo-card.dark .supportivo-card-value {
+    color: #fff;
+}
+
+.supportivo-card-sub {
+    font-size: .75rem;
+    color: #94a3b8;
+}
+
+.supportivo-card a {
+    font-size: .75rem;
+    color: #64748b;
+    text-decoration: underline;
+    margin-top: auto;
+}
+
+.supportivo-card.dark a {
+    color: #94a3b8;
+}
+
+.supportivo-card-btn {
+    display: inline-block;
+    background: #fff;
+    color: #0f172a !important;
+    font-size: .85rem;
+    font-weight: 600;
+    padding: .5rem 1rem;
+    border-radius: 10px;
+    text-decoration: none !important;
+    text-align: center;
+    margin-top: auto;
+}
+
+.supportivo-card-btn:hover {
+    background: #f1f5f9;
+}
+
+/* Recent tickets table */
+.supportivo-recent {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .08);
+    overflow: hidden;
+}
+
+.supportivo-recent-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.supportivo-recent-header h2 {
+    font-size: .85rem;
+    font-weight: 600;
+    color: #475569;
+    margin: 0;
+}
+
+.supportivo-recent-header a {
+    font-size: .75rem;
+    color: #64748b;
+    text-decoration: none;
+}
+
+.supportivo-recent table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .85rem;
+}
+
+.supportivo-recent thead th {
+    text-align: left;
+    padding: .75rem 1.5rem;
+    font-size: .7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: #94a3b8;
+    background: #f8fafc;
+}
+
+.supportivo-recent tbody tr {
+    border-top: 1px solid #f1f5f9;
+    cursor: pointer;
+    transition: background .15s;
+}
+
+.supportivo-recent tbody tr:hover {
+    background: #f8fafc;
+}
+
+.supportivo-recent tbody td {
+    padding: 1rem 1.5rem;
+    color: #1e293b;
+}
+
+.supportivo-recent .ticket-id {
+    color: #94a3b8;
+    font-size: .75rem;
+    margin-right: .4rem;
+}
+
+.supportivo-badge {
+    display: inline-block;
+    padding: .2rem .75rem;
+    border-radius: 999px;
+    font-size: .7rem;
+    font-weight: 500;
+}
+
+.supportivo-badge.open {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.supportivo-badge.in_progress {
+    background: #ffedd5;
+    color: #c2410c;
+}
+
+.supportivo-badge.waiting {
+    background: #fef9c3;
+    color: #a16207;
+}
+
+.supportivo-badge.closed {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.supportivo-empty {
+    padding: 3rem 1.5rem;
+    text-align: center;
+    color: #94a3b8;
+    font-size: .85rem;
+}
+
+.supportivo-empty a {
+    display: block;
+    margin-top: .5rem;
+    color: #475569;
+    text-decoration: underline;
+}

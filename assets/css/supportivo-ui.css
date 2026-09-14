@@ -1,0 +1,1693 @@
+/* ============================
+   Supportivo Default UI
+   ============================ */
+
+.supportivo-wrap {
+    max-width: var(--supportivo-max-width);
+    margin: 0 auto;
+}
+
+/* ============================
+   Header (Tickets title + Create)
+   ============================ */
+
+.supportivo-header {
+    margin-bottom: 20px;
+}
+
+.supportivo-header-action {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 20px;
+}
+
+.supportivo-heading {
+    font-size: 28px;
+    font-weight: 600;
+    margin: 0;
+}
+
+.supportivo-open-create {
+    padding: 10px 16px;
+    border-radius: 10px;
+    border: none;
+    background: #111827;
+    color: #fff;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+/* ============================
+   Create Ticket Modal
+   ============================ */
+
+/* =============================================================
+   CREATE TICKET MODAL — Plugin default (clean/neutral)
+   ============================================================= */
+
+.supportivo-create-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.supportivo-create-overlay.active {
+    display: flex;
+}
+
+.supportivo-create-modal {
+    background: #fff;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 560px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 24px 80px rgba(15, 23, 42, 0.22), 0 4px 16px rgba(15, 23, 42, 0.08);
+    display: flex;
+    flex-direction: column;
+}
+
+.supportivo-create-modal h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: #0f172a;
+    padding: 22px 24px 18px;
+    border-bottom: 1px solid #f1f5f9;
+    letter-spacing: -0.01em;
+    flex-shrink: 0;
+}
+
+/* form */
+.supportivo-new-ticket-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 20px 24px;
+}
+
+.supportivo-new-ticket-form .form-field {
+    margin-bottom: 16px;
+}
+
+.supportivo-new-ticket-form .form-field:last-of-type {
+    margin-bottom: 0;
+}
+
+.supportivo-new-ticket-form .form-field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 6px;
+}
+
+.supportivo-new-ticket-form .form-field .required {
+    color: #ef4444;
+    margin-left: 2px;
+}
+
+.supportivo-new-ticket-form .form-field input[type="text"],
+.supportivo-new-ticket-form .form-field input[type="number"],
+.supportivo-new-ticket-form .form-field input[type="date"],
+.supportivo-new-ticket-form .form-field input[type="url"],
+.supportivo-new-ticket-form .form-field input[type="email"],
+.supportivo-new-ticket-form .form-field select,
+.supportivo-new-ticket-form .form-field textarea,
+.supportivo-new-ticket-form input[type="text"],
+.supportivo-new-ticket-form input[type="number"],
+.supportivo-new-ticket-form select,
+.supportivo-new-ticket-form textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    color: #0f172a;
+    background: #f8fafc;
+    box-sizing: border-box;
+    transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.supportivo-new-ticket-form .form-field input:focus,
+.supportivo-new-ticket-form .form-field select:focus,
+.supportivo-new-ticket-form .form-field textarea:focus,
+.supportivo-new-ticket-form input:focus,
+.supportivo-new-ticket-form select:focus,
+.supportivo-new-ticket-form textarea:focus {
+    outline: none;
+    border-color: #0f172a;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.08);
+}
+
+.supportivo-new-ticket-form .form-field textarea,
+.supportivo-new-ticket-form textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+/* Select arrow */
+.supportivo-new-ticket-form select {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%2394a3b8' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 16px;
+    padding-right: 36px;
+}
+
+/* Dynamic fields section */
+#dynamic-fields-container {
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+}
+
+#dynamic-fields-container .form-field:last-child {
+    margin-bottom: 0;
+}
+
+/* Dropzone */
+.supportivo-dropzone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 24px 16px;
+    border: 2px dashed #e2e8f0;
+    border-radius: 10px;
+    cursor: pointer;
+    background: #f8fafc;
+    transition: border-color 0.15s, background 0.15s;
+    text-align: center;
+}
+
+.supportivo-dropzone:hover {
+    border-color: #0f172a;
+    background: #f1f5f9;
+}
+
+.supportivo-dropzone .dropzone-icon {
+    color: #94a3b8;
+    width: 28px;
+    height: 28px;
+}
+
+.supportivo-dropzone .dropzone-text {
+    font-size: 14px;
+    color: #64748b;
+}
+
+.supportivo-dropzone .dropzone-text strong {
+    color: #0f172a;
+}
+
+.supportivo-dropzone .dropzone-text span {
+    color: #2563eb;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.supportivo-dropzone .dropzone-hint {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+/* Actions */
+.supportivo-create-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 16px 24px;
+    border-top: 1px solid #f1f5f9;
+    flex-shrink: 0;
+}
+
+/* Buttons */
+.supportivo-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 38px;
+    padding: 0 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+    text-decoration: none;
+    white-space: nowrap;
+    font-family: inherit;
+}
+
+.supportivo-btn-primary {
+    background: #0f172a;
+    color: #fff !important;
+}
+
+.supportivo-btn-primary:hover {
+    background: #1e293b;
+    color: #fff !important;
+}
+
+.supportivo-btn-primary:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+}
+
+.supportivo-btn-secondary {
+    background: #f1f5f9;
+    color: #475569 !important;
+    border: 1.5px solid #e2e8f0;
+}
+
+.supportivo-btn-secondary:hover {
+    background: #e2e8f0;
+}
+
+/* Loading */
+.supportivo-new-ticket-form.loading {
+    opacity: 0.65;
+    pointer-events: none;
+}
+
+/* No hours state */
+.supportivo-no-hours {
+    padding: 20px 24px;
+}
+
+.supportivo-hours-contact {
+    font-size: 13px;
+    color: #64748b;
+    margin: 8px 0 0;
+    font-style: italic;
+}
+
+/* ============================
+   Base button reset (CRITICAL)
+   ============================ */
+
+.supportivo-btn {
+    appearance: none;
+    -webkit-appearance: none;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-size: 14px;
+    font-family: inherit;
+    cursor: pointer;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 28px;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.supportivo-btn:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.supportivo-btn-primary {
+    background: #111827;
+    color: #fff;
+}
+
+.supportivo-btn-primary:hover {
+    background: #1f2937;
+}
+
+.supportivo-btn-secondary {
+    background: #e5e7eb;
+    color: #111827;
+}
+
+.supportivo-btn-secondary:hover {
+    background: #d1d5db;
+}
+
+/* ============================
+   Tickets list
+   ============================ */
+
+.supportivo-tickets {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+/* CARD */
+.supportivo-ticket-card {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 16px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 18px;
+    text-decoration: none;
+    color: #111827;
+    transition: box-shadow .15s ease, border-color .15s ease;
+}
+
+.supportivo-ticket-card:hover {
+    border-color: #2a9d90;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, .06);
+}
+
+/* LEFT */
+.ticket-main {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.ticket-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.ticket-code {
+    font-size: 13px;
+    color: #6b7280;
+}
+
+/* STATUS */
+.ticket-status {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 10px;
+    border-radius: 7px;
+}
+
+.status-open {
+    background: #e0ecff;
+    color: #1d4ed8;
+}
+
+.status-in_progress {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status-resolved {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status-hours-review {
+    background: #fffbeb;
+    color: #d97706;
+    border: 1px solid #fde68a;
+}
+
+/* TITLE */
+.ticket-title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.supportivo-ticket-card:hover .ticket-title {
+    color: #0f766e;
+}
+
+/* META */
+.ticket-meta {
+    display: flex;
+    gap: 18px;
+    font-size: 12px;
+    color: #6b7280;
+}
+
+.meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.meta-item svg {
+    width: 16px;
+    height: 16px;
+    stroke: currentColor;
+    fill: none;
+}
+
+/* RIGHT */
+.ticket-right {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.ticket-priority {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 10px;
+    border-radius: 7px;
+}
+
+.ticket-priority.high {
+    background: #fff7ed;
+    color: #c2410c;
+    border: 1px solid #fed7aa;
+}
+
+.ticket-arrow {
+    font-size: 28px;
+    color: #14b8a6;
+}
+
+.ticket-created {
+    font-size: 13px;
+    color: #9ca3af;
+}
+
+/* PRIORITY COLORS */
+.ticket-priority.low {
+    background: #ecfeff;
+    color: #0e7490;
+    border: 1px solid #67e8f9;
+}
+
+.ticket-priority.medium {
+    background: #fff7ed;
+    color: #c2410c;
+    border: 1px solid #fed7aa;
+}
+
+.ticket-priority.high {
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+}
+
+.ticket-priority.critical {
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+}
+
+/* ============================
+   Pagination
+   ============================ */
+
+.supportivo-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 6px 0;
+    font-size: 14px;
+}
+
+.supportivo-pagination a {
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1px solid #e5e7eb;
+    text-decoration: none;
+    color: #111827;
+    transition: background .15s ease;
+}
+
+.supportivo-pagination a:hover {
+    background: #f3f4f6;
+}
+
+.supportivo-pagination span {
+    color: #6b7280;
+}
+
+/* ============================
+   Ticket status pills
+   ============================ */
+
+.supportivo-ticket-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1;
+    text-transform: lowercase;
+    letter-spacing: .2px;
+}
+
+.supportivo-ticket-status::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    margin-right: 6px;
+    background: currentColor;
+    opacity: .6;
+}
+
+/* OPEN */
+.supportivo-ticket-status.status-open {
+    background: #eef4ff;
+    color: #1e40af;
+}
+
+/* CLOSED */
+.supportivo-ticket-status.status-closed {
+    background: #f3f4f6;
+    color: #374151;
+}
+
+/* FUTURE: pending / waiting */
+.supportivo-ticket-status.status-pending {
+    background: #fff7ed;
+    color: #9a3412;
+}
+
+/* FUTURE: urgent */
+.supportivo-ticket-status.status-urgent {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+/* ============================
+   Chat messages
+   ============================ */
+
+.supportivo-messages {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+#supportivo-messages-list {
+    display: contents;
+}
+
+.supportivo-message {
+    max-width: 70%;
+    padding: 12px 14px;
+    border-radius: 14px;
+    font-size: 14px;
+}
+
+.supportivo-message-meta {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.supportivo-message strong,
+.supportivo-message-meta .supportivo-message-author,
+.supportivo-message-meta .supportivo-message-time {
+    display: block;
+    font-size: 12px;
+    opacity: .7;
+    margin-bottom: 4px;
+}
+
+.supportivo-message.other {
+    background: #e5e7eb;
+    color: #111827;
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+}
+
+.supportivo-message.me {
+    background: #111827;
+    color: #fff;
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+}
+
+/* Load previous messages button */
+.supportivo-load-more-wrap {
+    display: flex;
+    justify-content: center;
+    margin: 18px 0 10px;
+}
+
+.supportivo-load-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid #e5e7eb;
+    background: #f9fafb;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
+}
+
+.supportivo-load-more:hover {
+    background: #e5e7eb;
+}
+
+.supportivo-load-more:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.supportivo-typing {
+    font-size: 12px;
+    color: #6b7280;
+    margin-top: 6px;
+}
+
+.supportivo-typing.hidden {
+    display: none;
+}
+
+
+
+/* ============================
+   Reply form (Unified with modal UI)
+   ============================ */
+
+.supportivo-reply-wrapper {
+    margin-top: 24px;
+}
+
+.supportivo-reply-form {
+    display: flex;
+    gap: 10px;
+    align-items: stretch;
+}
+
+/* textarea */
+.supportivo-reply-form textarea {
+    flex: 1;
+    min-height: 60px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid #d1d5db;
+    font-size: 14px;
+    font-family: inherit;
+    resize: vertical;
+}
+
+.supportivo-reply-form textarea:focus {
+    outline: none;
+    border-color: #111827;
+    background: #fff;
+}
+
+/* button — uses SAME system as modal */
+.supportivo-reply-form button {
+    height: auto;
+    align-self: stretch;
+}
+
+.supportivo-create-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+/* ============================
+   File attachments
+   ============================ */
+
+.supportivo-files-table-wrapper {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+}
+
+.supportivo-files-card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, .06);
+    overflow: hidden;
+    min-width: 1160px;
+}
+
+/* ===============================
+   GRID LAYOUT
+   File | Status | Ticket | User | Size | Date | Actions
+================================ */
+.supportivo-files-head,
+.supportivo-file-row {
+    display: grid;
+    grid-template-columns: minmax(320px, 2.8fr) minmax(120px, 1fr) minmax(220px, 1.6fr) minmax(90px, .7fr) minmax(140px, 1fr) minmax(110px, .6fr);
+    align-items: center;
+    column-gap: 16px;
+}
+
+/* 2) Κάθε cell να μην "φουσκώνει" */
+.supportivo-files-head>div,
+.supportivo-file-row>.file-col {
+    min-width: 0;
+}
+
+/* 3) File name column: αν είναι flex, να κόβει σωστά και να μην σπρώχνει */
+.file-name {
+    min-width: 0;
+}
+
+.file-meta {
+    min-width: 0;
+}
+
+.file-meta strong {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+/* 4) Date να μην σπρώχνει δεξιά */
+.supportivo-file-row>.file-col:nth-child(5) {
+    white-space: nowrap;
+}
+
+/* 5) Actions: να είναι πάντα "tight" δεξιά χωρίς περιττό κενό */
+.file-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 14px;
+    white-space: nowrap;
+}
+
+/* 6) Header alignment για Actions */
+.supportivo-files-head>div:last-child {
+    text-align: right;
+}
+
+.supportivo-files-head {
+    background: #f9fafb;
+    font-size: 12px;
+    font-weight: 600;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+}
+
+.supportivo-files-head div {
+    padding: 12px 24px;
+}
+
+/* ===============================
+   ROW
+================================ */
+.supportivo-file-row {
+    border-top: 1px solid #eef2f7;
+}
+
+.supportivo-file-row:hover {
+    background: #f9fafb;
+}
+
+.file-col {
+    padding: 16px 24px;
+}
+
+/* ===============================
+   FILE NAME
+================================ */
+.file-name {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+}
+
+.file-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 12px;
+    color: #111827;
+    flex-shrink: 0;
+}
+
+.file-meta strong {
+    display: block;
+    font-size: 15px;
+    font-weight: 600;
+    color: #111827;
+}
+
+.file-meta span {
+    font-size: 13px;
+    color: #6b7280;
+}
+
+/* ===============================
+   STATUS PILL
+================================ */
+.file-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.file-status.safe {
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+}
+
+.file-status.scanning {
+    background: #fffbeb;
+    color: #b45309;
+    border: 1px solid #fde68a;
+}
+
+.file-status.blocked {
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+}
+
+/* ===============================
+   TICKET
+================================ */
+.file-ticket {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: #f0fdfa;
+    color: #0f766e;
+    font-weight: 600;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+/* ===============================
+   USER
+================================ */
+.file-user {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 10px;
+    color: #111827;
+}
+
+.file-user strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #111827;
+}
+
+.file-user span {
+    font-size: 12px;
+    color: #6b7280;
+}
+
+/* ===============================
+   SIZE / DATE
+================================ */
+.supportivo-file-row>.file-col {
+    font-size: 14px;
+    color: #374151;
+}
+
+/* ===============================
+   ACTIONS
+================================ */
+.file-actions {
+    display: flex;
+    gap: 14px;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+.file-action-download {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #374151;
+    transition: color .15s ease;
+}
+
+.file-action-download:hover {
+    color: #111827;
+}
+
+.file-action-delete {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 0;
+    padding: 6px;
+    border-radius: 8px;
+    color: #6b7280;
+    /* gray-500 */
+    cursor: pointer;
+    transition: all .15s ease;
+}
+
+.file-action-delete:hover {
+    background: #fee2e2;
+    /* red-100 */
+    color: #dc2626;
+    /* red-600 */
+}
+
+.file-action-delete svg {
+    pointer-events: none;
+}
+
+/* ===============================
+    Files Page Modal Upload
+================================ */
+
+.supportivo-modal.is-open,
+.files.supportivo-modal.is-open {
+    display: flex;
+    align-items: center;
+}
+
+.files.supportivo-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(17, 24, 39, .55);
+    backdrop-filter: blur(4px);
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    max-width: 100%;
+}
+
+.files .supportivo-modal-inner {
+    width: 420px;
+    height: auto;
+    background: #fff;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .2);
+    position: relative;
+}
+
+/* Header */
+.files .supportivo-modal-inner h2 {
+    margin: 0 0 4px;
+    font-size: 20px;
+}
+
+.files .modal-subtitle {
+    font-size: 14px;
+    color: #6b7280;
+    margin-bottom: 18px;
+}
+
+/* Close */
+.files .modal-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    border: none;
+    background: transparent;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+/* Dropzone */
+.files .supportivo-dropzone {
+    border: 2px dashed #14b8a6;
+    border-radius: 14px;
+    padding: 26px 20px;
+    text-align: center;
+    cursor: pointer;
+    background: #f9fafb;
+    transition: .2s ease;
+}
+
+.files .supportivo-dropzone:hover {
+    background: #f3f4f6;
+    border-color: #14b8a6;
+}
+
+.files .supportivo-dropzone svg {
+    color: #14b8a6;
+}
+
+.files .dropzone-text {
+    margin-top: 12px;
+    font-size: 14px;
+}
+
+.files .dropzone-text span {
+    color: #14b8a6;
+    font-weight: 600;
+}
+
+.files .dropzone-hint {
+    font-size: 12px;
+    color: #6b7280;
+    margin-top: 6px;
+}
+
+/* Selected files list (INLINE) */
+.files .selected-files {
+    margin-top: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.files .selected-file {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 10px 12px;
+    background: #fff;
+}
+
+.files .selected-file-meta {
+    flex: 1;
+}
+
+.files .selected-file-meta span {
+    font-size: 12px;
+    color: #6b7280;
+}
+
+.files .remove-file {
+    border: none;
+    background: none;
+    color: #ef4444;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Footer buttons */
+.files .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+/* Cancel button */
+.files .modal-actions .supportivo-modal-close {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    color: #111827;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+.files .modal-actions .supportivo-modal-close:hover {
+    background: #f9fafb;
+}
+
+/* Start Upload button */
+.files .modal-actions .button-primary {
+    background: #4f9e8f;
+    /* ΠΡΑΣΙΝΟ ΤΗΣ ΕΙΚΟΝΑΣ */
+    border: none;
+    color: #ffffff;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+.files .modal-actions .button-primary:hover {
+    background: #3f8d7f;
+}
+
+/* ============================
+   File preview
+   ============================ */
+
+.supportivo-preview-inner {
+    max-width: 90vw;
+    max-height: 90vh;
+}
+
+.supportivo-preview-content {
+    text-align: center;
+}
+
+.supportivo-preview-content img {
+    max-width: 100%;
+    max-height: 80vh;
+}
+
+.supportivo-preview-content embed {
+    width: 80vw;
+    height: 80vh;
+}
+
+/* ============================
+   Create Ticket Modal (Advanced)
+   ============================ */
+/* =============================================================
+   CREATE TICKET MODAL — Full/rich version (shared base)
+   Overrides applied by portal theme via Tailwind classes
+   ============================================================= */
+
+/* (styles already defined above in plugin default block) */
+
+/* ============================
+    Modal Files on Ticket UI
+   ============================ */
+
+.supportivo-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(17, 24, 39, 0.55);
+    backdrop-filter: blur(4px);
+    display: none;
+    z-index: 9999;
+}
+
+.supportivo-modal.is-open {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+}
+
+/* MODAL CARD */
+.supportivo-modal-inner {
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+    background: #ffffff;
+    border-radius: 14px;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, .2);
+    overflow: hidden;
+}
+
+.supportivo-modal .modal-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.supportivo-modal .modal-header h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #111827;
+}
+
+.supportivo-modal .modal-close {
+    background: transparent;
+    border: none;
+    padding: 6px 6px 2px;
+    border-radius: 6px;
+    cursor: pointer;
+    color: #6b7280;
+}
+
+.supportivo-modal .modal-close:hover {
+    background: #f3f4f6;
+    color: #111827;
+}
+
+.files-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 12px;
+    padding: 16px 0;
+}
+
+/* file card */
+.file-item {
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 12px;
+    background: #ffffff;
+    cursor: pointer;
+    transition: all .15s ease;
+}
+
+.file-item:hover {
+    background: #f9fafb;
+    border-color: #d1d5db;
+}
+
+.file-item.selected {
+    background: #ecfdf5;
+    border-color: #14b8a6;
+    box-shadow: 0 0 0 2px rgba(20, 184, 166, .15);
+}
+
+.file-item strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: #111827;
+    word-break: break-word;
+}
+
+.file-item small {
+    font-size: 12px;
+    color: #6b7280;
+}
+
+#supportivo-attachments-modal .tab-content {
+    padding: 0 20px;
+}
+
+/* dropzone */
+.supportivo-dropzone {
+    border: 2px dashed #e5e7eb;
+    border-radius: 12px;
+    padding: 32px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: all .15s ease;
+    background: #fafafa;
+    margin: 16px 0;
+}
+
+.supportivo-dropzone:hover {
+    background: #f9fafb;
+    border-color: #14b8a6;
+}
+
+.supportivo-dropzone.drag-over {
+    background: #ecfdf5;
+    border-color: #14b8a6;
+}
+
+.dropzone-icon {
+    color: #6b7280;
+}
+
+.dropzone-text {
+    font-size: 15px;
+    color: #374151;
+}
+
+.dropzone-text strong {
+    font-weight: 600;
+}
+
+.dropzone-text span {
+    color: #14b8a6;
+    font-weight: 600;
+}
+
+.dropzone-hint {
+    font-size: 13px;
+    color: #9ca3af;
+}
+
+/* ================================
+   Uploaded files list
+================================ */
+ul.uploaded-files-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+/* Single file row */
+ul.uploaded-files-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #1f2937;
+}
+
+/* File name */
+ul.uploaded-files-list li span {
+    flex: 1 1 auto;
+    min-width: 0;
+    word-break: break-word;
+}
+
+/* ================================
+   Remove (X)
+================================ */
+ul.uploaded-files-list li .remove-file {
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    cursor: pointer;
+    color: #ef4444;
+    transition: background 0.15s ease, transform 0.1s ease;
+}
+
+ul.uploaded-files-list li .remove-file:hover {
+    background: #fee2e2;
+    transform: scale(1.05);
+}
+
+ul.uploaded-files-list li .remove-file svg {
+    width: 14px;
+    height: 14px;
+}
+
+/* ================================
+   Small polish
+================================ */
+.supportivo-upload-preview ul.uploaded-files-list li:last-child {
+    margin-bottom: 0;
+}
+
+.modal-footer {
+    padding: 16px 20px;
+    border-top: 1px solid #e5e7eb;
+    display: flex;
+    justify-content: flex-end;
+}
+
+#supportivo-attach-confirm {
+    padding: 8px 16px;
+    background: #14b8a6;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#supportivo-attach-confirm:hover {
+    background: #0d9488;
+}
+
+/* ============================
+   Selected Files List
+   ============================ */
+
+.selected-files {
+    margin: 12px 0;
+    padding: 10px;
+    background: #f9fafb;
+    border: 1px dashed #d1d5db;
+    border-radius: 8px;
+}
+
+.selected-files-title {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: #374151;
+}
+
+.selected-files-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.selected-files-list li {
+    font-size: 13px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.remove-file {
+    cursor: pointer;
+    color: #ef4444;
+    display: flex;
+    align-items: center;
+    height: 32px;
+    padding: 5px;
+}
+
+.remove-file:hover {
+    color: #b91c1c;
+    background-color: #F1F2F4;
+    border-radius: 8px;
+}
+
+/* ======================================================
+   FIX: Attachments modal layout & scrolling (SAFE PATCH)
+   ====================================================== */
+
+
+#supportivo-attachments-modal.supportivo-modal.is-open .supportivo-modal-inner {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    max-height: 100vh;
+}
+
+#supportivo-attachments-modal.supportivo-modal.is-open .modal-body {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden !important;
+    display: flex;
+    flex-direction: column;
+}
+
+#supportivo-attachments-modal.supportivo-modal.is-open .tab-content[data-tab-content="library"] {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+#supportivo-attachments-modal.supportivo-modal.is-open .files-scroll-area {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+#supportivo-attachments-modal.supportivo-modal.is-open #supportivo-user-files {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 16px;
+}
+
+#supportivo-attachments-modal.supportivo-modal.is-open .supportivo-files-pagination {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 0px 0 12px;
+    background: #fff;
+}
+
+#supportivo-attachments-modal.supportivo-modal.is-open .modal-footer {
+    flex: 0 0 auto;
+}
+
+#supportivo-attachments-modal .supportivo-pagination a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    background: #fff;
+    color: #333;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.15s ease;
+}
+
+#supportivo-attachments-modal .supportivo-pagination a:not(:last-child) {
+    margin-right: 5px;
+}
+
+#supportivo-attachments-modal .supportivo-pagination a:hover {
+    background: #f5f5f5;
+}
+
+#supportivo-attachments-modal .supportivo-pagination a.active {
+    background: #1fa59a;
+    /* ίδιο με Attach selected */
+    color: #fff;
+    border-color: #1fa59a;
+}
+
+/* ============================
+   Toolbar (Search + Filter)
+   ============================ */
+.supportivo-toolbar-ui {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin: 20px 0;
+}
+
+.supportivo-toolbar-left form {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+}
+
+.supportivo-toolbar-right {
+    flex-shrink: 0;
+}
+
+.supportivo-search-ui {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    border-radius: 14px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+}
+
+.supportivo-search-ui input {
+    border: none;
+    outline: none;
+    width: 100%;
+    font-size: 16px;
+}
+
+.supportivo-filter-ui {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+}
+
+.supportivo-filter-ui select {
+    border: none;
+    outline: none;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.supportivo-toolbar-ui .icon {
+    width: 18px;
+    height: 18px;
+    stroke: #666;
+    fill: none;
+    stroke-width: 2;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+
+    .supportivo-toolbar-ui {
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .supportivo-toolbar-left,
+    .supportivo-toolbar-left form {
+        width: 100%;
+    }
+
+    /* GRID ONLY ON MOBILE */
+    .supportivo-toolbar-left form {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    /* SEARCH FULL WIDTH */
+    .supportivo-search-ui {
+        grid-column: 1 / -1;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .supportivo-search-ui input {
+        width: 100%;
+        min-width: 0;
+    }
+
+    /* FILTERS SIDE BY SIDE */
+    .supportivo-filter-ui {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .supportivo-filter-ui select {
+        width: 100%;
+        min-width: 0;
+    }
+
+    /* UPLOAD BUTTON */
+    .supportivo-toolbar-right {
+        width: 100%;
+    }
+
+    .supportivo-toolbar-right .supportivo-btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media screen and (max-width: 600px) {
+    .supportivo-toolbar-ui form {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

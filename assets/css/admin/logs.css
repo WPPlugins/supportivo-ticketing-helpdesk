@@ -1,0 +1,368 @@
+    #spv-logs-wrap {
+        padding: 0 20px 40px 0;
+    }
+
+    .spv-admin-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 24px 0 28px;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .spv-admin-header-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .spv-admin-logo {
+        width: 32px;
+        height: 32px;
+        background: #0f172a;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .spv-admin-title {
+        font-size: 20px !important;
+        font-weight: 700 !important;
+        color: #0f172a !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        line-height: 1.2 !important;
+    }
+
+    .spv-admin-subtitle {
+        font-size: 13px;
+        color: #64748b;
+        margin-top: 2px;
+    }
+
+    .spv-total-badge {
+        background: #f1f5f9;
+        color: #475569;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        margin-left: 8px;
+    }
+
+    .spv-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 34px;
+        padding: 0 14px;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        border: none;
+        text-decoration: none;
+        transition: all .15s;
+        box-sizing: border-box;
+        white-space: nowrap;
+    }
+
+    .spv-btn-primary {
+        background: #0f172a;
+        color: #fff !important;
+    }
+
+    .spv-btn-primary:hover {
+        background: #1e293b;
+        color: #fff !important;
+    }
+
+    .spv-btn-ghost {
+        background: #f1f5f9;
+        color: #475569 !important;
+        border: 1px solid #e2e8f0;
+    }
+
+    .spv-btn-ghost:hover {
+        background: #e2e8f0;
+    }
+
+    .spv-btn-danger {
+        background: #fef2f2;
+        color: #dc2626 !important;
+        border: 1px solid #fecaca;
+    }
+
+    .spv-btn-danger:hover {
+        background: #fee2e2;
+    }
+
+    .spv-filters {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 12px 16px;
+    }
+
+    .spv-filter-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .spv-filter-group label {
+        font-size: 12px;
+        font-weight: 600;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: .4px;
+        white-space: nowrap;
+    }
+
+    .spv-filter-group select,
+    .spv-filter-group input[type="text"] {
+        height: 34px;
+        padding: 0 10px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        font-size: 13px;
+        background: #fff;
+        box-sizing: border-box;
+    }
+
+    .spv-filter-group select {
+        min-width: 140px;
+    }
+
+    .spv-filter-group input[type="text"] {
+        min-width: 160px;
+    }
+
+    .spv-actions {
+        display: flex;
+        gap: 8px;
+        margin-left: auto;
+    }
+
+    /* Export Modal */
+    .spv-modal-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, .45);
+        z-index: 99999;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .spv-modal-backdrop.open {
+        display: flex;
+    }
+
+    .spv-modal {
+        background: #fff;
+        border-radius: 12px;
+        padding: 28px;
+        width: 340px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, .2);
+    }
+
+    .spv-modal-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0 0 6px;
+    }
+
+    .spv-modal-sub {
+        font-size: 13px;
+        color: #64748b;
+        margin: 0 0 20px;
+    }
+
+    .spv-modal-levels {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 24px;
+    }
+
+    .spv-modal-level-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: border-color .15s, background .15s;
+    }
+
+    .spv-modal-level-row:hover {
+        background: #f8fafc;
+    }
+
+    .spv-modal-level-row input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        margin: 0;
+        cursor: pointer;
+    }
+
+    .spv-modal-level-row .lvl-badge {
+        display: inline-block;
+        padding: 2px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        border: 1px solid;
+    }
+
+    .spv-modal-level-row .lvl-count {
+        margin-left: auto;
+        font-size: 12px;
+        color: #94a3b8;
+        font-weight: 600;
+    }
+
+    .spv-modal-actions {
+        display: flex;
+        gap: 10px;
+    }
+
+    .spv-modal-actions .spv-btn {
+        flex: 1;
+        justify-content: center;
+    }
+
+    /* Table */
+    .spv-table-wrap {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .spv-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+    }
+
+    .spv-table thead th {
+        background: #f8fafc;
+        padding: 10px 16px;
+        text-align: left;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        color: #64748b;
+        border-bottom: 1px solid #e2e8f0;
+        white-space: nowrap;
+    }
+
+    .spv-table tbody tr {
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .spv-table tbody tr:last-child {
+        border-bottom: none;
+    }
+
+    .spv-table tbody tr:hover {
+        background: #fafafa;
+    }
+
+    .spv-table td {
+        padding: 10px 16px;
+        color: #1e293b;
+        vertical-align: top;
+    }
+
+    .spv-level-badge {
+        display: inline-block;
+        padding: 2px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        border: 1px solid;
+    }
+
+    .spv-source-tag {
+        display: inline-block;
+        background: #f1f5f9;
+        color: #475569;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 11px;
+        font-family: monospace;
+    }
+
+    .spv-log-msg {
+        font-size: 13px;
+        color: #1e293b;
+        font-weight: 500;
+    }
+
+    .spv-log-ctx {
+        margin-top: 6px;
+        font-size: 11px;
+        font-family: monospace;
+        color: #64748b;
+        background: #f8fafc;
+        padding: 6px 8px;
+        border-radius: 4px;
+        white-space: pre-wrap;
+        word-break: break-all;
+        max-height: 80px;
+        overflow: auto;
+    }
+
+    .spv-time {
+        font-size: 12px;
+        color: #94a3b8;
+        white-space: nowrap;
+    }
+
+    .spv-empty-state {
+        text-align: center;
+        padding: 60px 24px;
+        color: #94a3b8;
+    }
+
+    .spv-empty-text {
+        font-size: 14px;
+        font-weight: 500;
+        margin-top: 14px;
+    }
+
+    .spv-pagination {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 16px;
+        border-top: 1px solid #f1f5f9;
+        font-size: 13px;
+        color: #64748b;
+    }
+
+    .spv-pagination-links {
+        display: flex;
+        gap: 6px;
+    }
