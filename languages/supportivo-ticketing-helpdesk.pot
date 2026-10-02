@@ -2,17 +2,17 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Supportivo Ticketing & Helpdesk Portal 1.0.0\n"
-"Report-Msgid-Bugs-To: info@getsupportivo.com\n"
-"POT-Creation-Date: 2026-07-27T10:25:16+00:00\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Project-Id-Version: Supportivo Ticketing & Helpdesk Portal 1.0.1\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/supportivo-ticketing-helpdesk\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Domain: supportivo-ticketing-helpdesk\n"
+"POT-Creation-Date: 2026-10-02T10:06:51+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: supportivo-ticketing-helpdesk\n"
 
 #. Plugin Name of the plugin
 #: supportivo-core.php
@@ -44,7 +44,8 @@ msgstr ""
 msgid "Invalid template ID. %s"
 msgstr ""
 
-#: admin/categories.php:14 admin/categories.php:20
+#: admin/categories.php:14
+#: admin/categories.php:20
 msgid "Back to Templates"
 msgstr ""
 
@@ -54,12 +55,11 @@ msgid "Template not found. %s"
 msgstr ""
 
 #: admin/categories.php:32
-msgid ""
-"Quick Ticket is a simple, fixed template (title, description and file "
-"attachments only) and does not support categories."
+msgid "Quick Ticket is a simple, fixed template (title, description and file attachments only) and does not support categories."
 msgstr ""
 
-#: admin/categories.php:35 admin/categories.php:384
+#: admin/categories.php:35
+#: admin/categories.php:420
 msgid "← Back to Templates"
 msgstr ""
 
@@ -75,340 +75,389 @@ msgstr ""
 msgid "Failed to create category."
 msgstr ""
 
-#: admin/categories.php:117
+#: admin/categories.php:109
+#: admin/categories.php:146
+msgid "Could not process the uploaded file."
+msgstr ""
+
+#: admin/categories.php:143
 #, php-format
 msgid "Import complete: %d categories, %d fields imported."
 msgstr ""
 
-#: admin/categories.php:126
+#: admin/categories.php:156
 msgid "Category deleted."
 msgstr ""
 
-#: admin/categories.php:177 includes/class-admin.php:427
+#: admin/categories.php:213
+#: includes/class-admin.php:443
 msgid "Edit Category"
 msgstr ""
 
-#: admin/categories.php:186
+#: admin/categories.php:222
 msgid "Category Name"
 msgstr ""
 
-#: admin/categories.php:188
+#: admin/categories.php:224
 msgid "e.g. Website Issues"
 msgstr ""
 
-#: admin/categories.php:192 admin/templates.php:120
-#: includes/class-labels.php:1208 templates/support-hours/layout.php:84
-#: templates/tickets/list/new.php:124
+#: admin/categories.php:228
+#: admin/templates.php:120
+#: includes/class-labels.php:1208
+#: templates/support-hours/layout.php:84
+#: templates/tickets/list/new.php:126
 msgid "Description"
 msgstr ""
 
-#: admin/categories.php:192
+#: admin/categories.php:228
 msgid "optional"
 msgstr ""
 
-#: admin/categories.php:194
+#: admin/categories.php:230
 msgid "Brief description for your team"
 msgstr ""
 
-#: admin/categories.php:199
+#: admin/categories.php:235
 msgid "Parent Category"
 msgstr ""
 
-#: admin/categories.php:200
+#: admin/categories.php:236
 msgid "— leave empty for top-level"
 msgstr ""
 
-#: admin/categories.php:203
+#: admin/categories.php:239
 msgid "— None (Top Level Category)"
 msgstr ""
 
-#: admin/categories.php:220 admin/categories.php:447 admin/templates.php:230
+#: admin/categories.php:256
+#: admin/categories.php:483
+#: admin/templates.php:230
 msgid "Type"
 msgstr ""
 
-#: admin/categories.php:221
+#: admin/categories.php:257
 msgid "— what kind of request?"
 msgstr ""
 
-#: admin/categories.php:224 admin/categories.php:239
+#: admin/categories.php:260
+#: admin/categories.php:275
 msgid "— Not specified"
 msgstr ""
 
-#: admin/categories.php:225 includes/class-labels.php:1137
+#: admin/categories.php:261
+#: includes/class-labels.php:1137
 msgid "Bug / Problem"
 msgstr ""
 
-#: admin/categories.php:226 admin/categories.php:412
-#: includes/class-labels.php:82 includes/class-labels.php:1154
+#: admin/categories.php:262
+#: admin/categories.php:448
+#: includes/class-labels.php:82
+#: includes/class-labels.php:1154
 msgid "Change Request"
 msgstr ""
 
-#: admin/categories.php:227
+#: admin/categories.php:263
 msgid "New Request"
 msgstr ""
 
-#: admin/categories.php:228 includes/class-labels.php:1486
+#: admin/categories.php:264
+#: includes/class-labels.php:1486
 msgid "Support / Question"
 msgstr ""
 
-#: admin/categories.php:229
+#: admin/categories.php:265
 msgid "Feature Request"
 msgstr ""
 
-#: admin/categories.php:230
+#: admin/categories.php:266
 msgid "Content Update"
 msgstr ""
 
-#: admin/categories.php:235 admin/categories.php:448
-#: admin/views/settings.php:160 admin/views/tickets.php:108
-#: includes/class-labels.php:1396 templates/tickets/sidebar/details.php:42
+#: admin/categories.php:271
+#: admin/categories.php:484
+#: admin/views/settings.php:168
+#: admin/views/tickets.php:110
+#: includes/class-labels.php:1396
+#: templates/tickets/sidebar/details.php:42
 msgid "Priority"
 msgstr ""
 
-#: admin/categories.php:236
+#: admin/categories.php:272
 msgid "— response time target"
 msgstr ""
 
-#: admin/categories.php:240
+#: admin/categories.php:276
 msgid "🔴 Critical — ASAP"
 msgstr ""
 
-#: admin/categories.php:241
+#: admin/categories.php:277
 msgid "🟠 High — Within hours"
 msgstr ""
 
-#: admin/categories.php:242
+#: admin/categories.php:278
 msgid "🟡 Medium — Within a day"
 msgstr ""
 
-#: admin/categories.php:243
+#: admin/categories.php:279
 msgid "🟢 Low — Within 2 days"
 msgstr ""
 
-#: admin/categories.php:251
+#: admin/categories.php:287
 msgid "Required Form Fields"
 msgstr ""
 
-#: admin/categories.php:252
+#: admin/categories.php:288
 msgid "— what info does the client need to provide?"
 msgstr ""
 
-#: admin/categories.php:256
+#: admin/categories.php:292
 msgid "No form fields available for this template."
 msgstr ""
 
-#: admin/categories.php:271
-msgid ""
-"Tick the fields clients must fill in when submitting a ticket in this "
-"category."
+#: admin/categories.php:307
+msgid "Tick the fields clients must fill in when submitting a ticket in this category."
 msgstr ""
 
-#: admin/categories.php:277
+#: admin/categories.php:313
 msgid "Metadata"
 msgstr ""
 
-#: admin/categories.php:283
+#: admin/categories.php:319
 msgid "Created:"
 msgstr ""
 
-#: admin/categories.php:284 admin/categories.php:288
-#: includes/class-admin.php:428 templates/tickets/sidebar/details.php:58
+#: admin/categories.php:320
+#: admin/categories.php:324
+#: includes/class-admin.php:444
+#: templates/tickets/sidebar/details.php:58
 msgid "N/A"
 msgstr ""
 
-#: admin/categories.php:287
+#: admin/categories.php:323
 msgid "Updated:"
 msgstr ""
 
-#: admin/categories.php:301
+#: admin/categories.php:337
 msgid "Delete Category"
 msgstr ""
 
-#: admin/categories.php:305 admin/categories.php:352 admin/templates.php:127
-#: admin/views/logs.php:64 templates/files/modal-upload.php:62
-#: templates/tickets/list/new.php:202 templates/tickets/single.php:67
+#: admin/categories.php:341
+#: admin/categories.php:388
+#: admin/templates.php:127
+#: admin/views/logs.php:65
+#: templates/files/modal-upload.php:62
+#: templates/tickets/list/new.php:204
+#: templates/tickets/single.php:69
 msgid "Cancel"
 msgstr ""
 
-#: admin/categories.php:310 admin/templates.php:210
+#: admin/categories.php:346
+#: admin/templates.php:210
 #: templates/profile/layout.php:131
 msgid "Save Changes"
 msgstr ""
 
-#: admin/categories.php:322
+#: admin/categories.php:358
 msgid "Import Categories from CSV"
 msgstr ""
 
-#: admin/categories.php:335
+#: admin/categories.php:371
 msgid "Click to select"
 msgstr ""
 
-#: admin/categories.php:335
+#: admin/categories.php:371
 msgid "or drag & drop your CSV file"
 msgstr ""
 
-#: admin/categories.php:341
+#: admin/categories.php:377
 msgid "Expected columns:"
 msgstr ""
 
-#: admin/categories.php:343
-msgid ""
-"Category, Subcategory, Sub-subcategory, Request Type, Form Fields, SLA "
-"Priority"
+#: admin/categories.php:379
+msgid "Category, Subcategory, Sub-subcategory, Request Type, Form Fields, SLA Priority"
 msgstr ""
 
-#: admin/categories.php:345
+#: admin/categories.php:381
 msgid "SLA Priority values:"
 msgstr ""
 
-#: admin/categories.php:345
+#: admin/categories.php:381
 msgid "critical, high, medium, low"
 msgstr ""
 
-#: admin/categories.php:346
+#: admin/categories.php:382
 msgid "Existing categories will not be duplicated."
 msgstr ""
 
-#: admin/categories.php:354 admin/categories.php:392
+#: admin/categories.php:390
+#: admin/categories.php:428
 msgid "Import CSV"
 msgstr ""
 
-#: admin/categories.php:370 admin/templates.php:231
+#: admin/categories.php:406
+#: admin/templates.php:231
 msgid "Categories"
 msgstr ""
 
-#: admin/categories.php:374
+#: admin/categories.php:410
 msgid "total"
 msgstr ""
 
-#: admin/categories.php:375
+#: admin/categories.php:411
 msgid "top-level"
 msgstr ""
 
-#: admin/categories.php:376
+#: admin/categories.php:412
 msgid "sub"
 msgstr ""
 
-#: admin/categories.php:377
+#: admin/categories.php:413
 msgid "sub-sub"
 msgstr ""
 
-#: admin/categories.php:395
+#: admin/categories.php:431
 msgid "New Category"
 msgstr ""
 
-#: admin/categories.php:407
+#: admin/categories.php:443
 msgid "Search categories…"
 msgstr ""
 
-#: admin/categories.php:410
+#: admin/categories.php:446
 msgid "All Types"
 msgstr ""
 
-#: admin/categories.php:411 includes/class-labels.php:81
+#: admin/categories.php:447
+#: includes/class-labels.php:81
 #: includes/class-labels.php:1136
 msgid "Bug"
 msgstr ""
 
-#: admin/categories.php:413 includes/class-labels.php:1427
+#: admin/categories.php:449
+#: includes/class-labels.php:1427
 msgid "Request"
 msgstr ""
 
-#: admin/categories.php:414 includes/class-labels.php:83
+#: admin/categories.php:450
+#: includes/class-labels.php:83
 #: includes/class-labels.php:1485
 msgid "Support"
 msgstr ""
 
-#: admin/categories.php:415
+#: admin/categories.php:451
 msgid "Feature"
 msgstr ""
 
-#: admin/categories.php:416 includes/class-labels.php:1171
+#: admin/categories.php:452
+#: includes/class-labels.php:1171
 msgid "Content"
 msgstr ""
 
-#: admin/categories.php:419
+#: admin/categories.php:455
 msgid "All Priorities"
 msgstr ""
 
-#: admin/categories.php:420 admin/views/settings.php:151
-#: includes/class-labels.php:40 includes/class-labels.php:1178
+#: admin/categories.php:456
+#: admin/views/settings.php:159
+#: includes/class-labels.php:40
+#: includes/class-labels.php:1178
 msgid "Critical"
 msgstr ""
 
-#: admin/categories.php:421 admin/views/settings.php:152
-#: includes/class-labels.php:41 includes/class-labels.php:1269
-#: templates/tickets/list/row.php:19 templates/tickets/partials/header.php:11
+#: admin/categories.php:457
+#: admin/views/settings.php:160
+#: includes/class-labels.php:41
+#: includes/class-labels.php:1269
+#: templates/tickets/list/row.php:19
+#: templates/tickets/partials/header.php:11
 #: templates/tickets/sidebar/details.php:8
 msgid "High"
 msgstr ""
 
-#: admin/categories.php:422 admin/views/settings.php:153
-#: includes/class-labels.php:42 includes/class-labels.php:1329
-#: templates/tickets/list/row.php:18 templates/tickets/partials/header.php:10
+#: admin/categories.php:458
+#: admin/views/settings.php:161
+#: includes/class-labels.php:42
+#: includes/class-labels.php:1329
+#: templates/tickets/list/row.php:18
+#: templates/tickets/partials/header.php:10
 #: templates/tickets/sidebar/details.php:7
 msgid "Medium"
 msgstr ""
 
-#: admin/categories.php:423 admin/views/settings.php:154
-#: includes/class-labels.php:44 includes/class-labels.php:1327
-#: templates/tickets/list/row.php:16 templates/tickets/partials/header.php:8
+#: admin/categories.php:459
+#: admin/views/settings.php:162
+#: includes/class-labels.php:44
+#: includes/class-labels.php:1327
+#: templates/tickets/list/row.php:16
+#: templates/tickets/partials/header.php:8
 #: templates/tickets/sidebar/details.php:5
 msgid "Low"
 msgstr ""
 
-#: admin/categories.php:426
+#: admin/categories.php:462
 msgid "Expand All"
 msgstr ""
 
-#: admin/categories.php:427
+#: admin/categories.php:463
 msgid "Collapse All"
 msgstr ""
 
-#: admin/categories.php:438
+#: admin/categories.php:474
 msgid "No categories yet"
 msgstr ""
 
-#: admin/categories.php:439
+#: admin/categories.php:475
 msgid "Add your first category manually or import from a CSV file."
 msgstr ""
 
-#: admin/categories.php:440
+#: admin/categories.php:476
 msgid "Add First Category"
 msgstr ""
 
-#: admin/categories.php:446 templates/tickets/list/new.php:70
+#: admin/categories.php:482
+#: templates/tickets/list/new.php:72
 #: templates/tickets/sidebar/details.php:56
 msgid "Category"
 msgstr ""
 
-#: admin/categories.php:449 admin/views/staff.php:82
+#: admin/categories.php:485
+#: admin/views/staff.php:83
 #: templates/files/table.php:27
 msgid "Actions"
 msgstr ""
 
-#: admin/categories.php:495 admin/categories.php:553 admin/categories.php:601
+#: admin/categories.php:531
+#: admin/categories.php:589
+#: admin/categories.php:637
 msgid "Edit"
 msgstr ""
 
-#: admin/categories.php:504 admin/categories.php:562 admin/categories.php:610
-#: admin/templates.php:305 admin/templates.php:314
+#: admin/categories.php:540
+#: admin/categories.php:598
+#: admin/categories.php:646
+#: admin/templates.php:305
+#: admin/templates.php:314
 msgid "Delete"
 msgstr ""
 
-#: admin/categories.php:631
+#: admin/categories.php:667
 msgid "Custom categories are a Supportivo PRO feature."
 msgstr ""
 
-#: admin/categories.php:632 admin/templates.php:345
-#: admin/views/settings.php:82 admin/views/settings.php:126
-#: admin/views/settings.php:295
+#: admin/categories.php:668
+#: admin/templates.php:345
+#: admin/views/settings.php:90
+#: admin/views/settings.php:134
+#: admin/views/settings.php:303
 msgid "Upgrade to PRO"
 msgstr ""
 
-#: admin/templates.php:15 includes/class-installer.php:331
-#: includes/class-installer.php:341 includes/class-installer.php:364
-#: includes/class-installer.php:652
+#: admin/templates.php:15
+#: includes/class-installer.php:358
+#: includes/class-installer.php:368
+#: includes/class-installer.php:391
+#: includes/class-installer.php:700
 msgid "Quick Ticket"
 msgstr ""
 
@@ -441,7 +490,8 @@ msgstr ""
 msgid "Create Custom Template"
 msgstr ""
 
-#: admin/templates.php:115 admin/templates.php:229
+#: admin/templates.php:115
+#: admin/templates.php:229
 msgid "Template Name"
 msgstr ""
 
@@ -457,8 +507,10 @@ msgstr ""
 msgid "Create Template"
 msgstr ""
 
-#: admin/templates.php:144 admin/templates.php:338
-#: includes/class-admin.php:265 includes/class-admin.php:266
+#: admin/templates.php:144
+#: admin/templates.php:338
+#: includes/class-admin.php:266
+#: includes/class-admin.php:267
 msgid "Templates"
 msgstr ""
 
@@ -515,8 +567,10 @@ msgstr ""
 msgid "Fields"
 msgstr ""
 
-#: admin/templates.php:233 admin/views/tickets.php:107
-#: includes/class-labels.php:1476 templates/dashboard/layout.php:96
+#: admin/templates.php:233
+#: admin/views/tickets.php:109
+#: includes/class-labels.php:1476
+#: templates/dashboard/layout.php:105
 #: templates/tickets/sidebar/details.php:19
 msgid "Status"
 msgstr ""
@@ -549,725 +603,806 @@ msgstr ""
 msgid "Custom ticket templates are a Supportivo PRO feature."
 msgstr ""
 
-#: admin/views/logs.php:5 admin/views/settings.php:5 admin/views/staff.php:5
-#: admin/views/support-hours-dashboard.php:5
-#: admin/views/support-hours-user.php:5 admin/views/tickets.php:5
+#: admin/views/clients.php:6
+#: admin/views/logs.php:6
+#: admin/views/settings.php:6
+#: admin/views/staff.php:6
+#: admin/views/support-hours-dashboard.php:6
+#: admin/views/support-hours-user.php:6
+#: admin/views/tickets.php:6
 msgid "You do not have permission to access this page."
 msgstr ""
 
-#: admin/views/logs.php:38
-msgid "Export Logs as CSV"
+#: admin/views/clients.php:23
+#: includes/installers/class-supportivo-setup-wizard.php:611
+msgid "Client Portal"
+msgstr ""
+
+#: admin/views/clients.php:24
+msgid "Invite clients to your support portal."
+msgstr ""
+
+#. translators: %s: client email address
+#: admin/views/clients.php:37
+#, php-format
+msgid "%s now has access to the support portal."
+msgstr ""
+
+#: admin/views/clients.php:41
+msgid "Client invited successfully."
+msgstr ""
+
+#: admin/views/clients.php:57
+msgid "Invited clients are assigned the 'supportivo_client' role. If the email already belongs to a WordPress user (e.g. a WooCommerce customer), the role is added to that same account — no duplicate account is created and nothing else about it changes."
+msgstr ""
+
+#: admin/views/clients.php:64
+msgid "Current Clients"
+msgstr ""
+
+#: admin/views/clients.php:65
+msgid "Everyone currently holding the Support Client role."
+msgstr ""
+
+#: admin/views/clients.php:72
+#: admin/views/clients.php:114
+#: admin/views/staff.php:79
+#: includes/class-labels.php:1340
+msgid "Name"
+msgstr ""
+
+#: admin/views/clients.php:73
+#: admin/views/clients.php:118
+#: admin/views/staff.php:80
+msgid "Email"
+msgstr ""
+
+#: admin/views/clients.php:74
+msgid "Other Roles"
+msgstr ""
+
+#: admin/views/clients.php:75
+#: admin/views/staff.php:82
+msgid "Registered"
+msgstr ""
+
+#: admin/views/clients.php:81
+msgid "No clients yet. Invite one using the form below."
+msgstr ""
+
+#: admin/views/clients.php:105
+#: admin/views/clients.php:122
+msgid "Invite Client"
+msgstr ""
+
+#: admin/views/clients.php:106
+msgid "Give someone access to the support portal by email."
 msgstr ""
 
 #: admin/views/logs.php:39
+msgid "Export Logs as CSV"
+msgstr ""
+
+#: admin/views/logs.php:40
 msgid "Select which log levels to include:"
 msgstr ""
 
-#: admin/views/logs.php:43
+#: admin/views/logs.php:44
 msgid "Error"
 msgstr ""
 
-#: admin/views/logs.php:44
+#: admin/views/logs.php:45
 msgid "Warning"
 msgstr ""
 
-#: admin/views/logs.php:45
+#: admin/views/logs.php:46
 msgid "Info"
 msgstr ""
 
-#: admin/views/logs.php:46
+#: admin/views/logs.php:47
 msgid "Debug"
 msgstr ""
 
-#: admin/views/logs.php:58
+#: admin/views/logs.php:59
 msgid "entries"
 msgstr ""
 
-#: admin/views/logs.php:72
+#: admin/views/logs.php:73
 msgid "Download CSV"
 msgstr ""
 
-#: admin/views/logs.php:85 includes/class-admin.php:236
+#: admin/views/logs.php:86
 #: includes/class-admin.php:237
+#: includes/class-admin.php:238
 msgid "Logs"
 msgstr ""
 
-#: admin/views/logs.php:88
+#: admin/views/logs.php:89
 msgid "System activity & debug log"
 msgstr ""
 
-#: admin/views/logs.php:97 admin/views/logs.php:139
+#: admin/views/logs.php:98
+#: admin/views/logs.php:140
 msgid "Level"
 msgstr ""
 
-#: admin/views/logs.php:99
+#: admin/views/logs.php:100
 msgid "All levels"
 msgstr ""
 
-#: admin/views/logs.php:108 admin/views/logs.php:140
-#: admin/views/support-hours-user.php:146
+#: admin/views/logs.php:109
+#: admin/views/logs.php:141
+#: admin/views/support-hours-user.php:149
 #: templates/support-hours/layout.php:85
 msgid "Source"
 msgstr ""
 
-#: admin/views/logs.php:109
+#: admin/views/logs.php:110
 msgid "e.g. woocommerce"
 msgstr ""
 
-#: admin/views/logs.php:111 admin/views/support-hours-dashboard.php:95
+#: admin/views/logs.php:112
+#: admin/views/support-hours-dashboard.php:96
 msgid "Filter"
 msgstr ""
 
-#: admin/views/logs.php:113 admin/views/support-hours-dashboard.php:99
+#: admin/views/logs.php:114
+#: admin/views/support-hours-dashboard.php:100
 msgid "Reset"
 msgstr ""
 
-#: admin/views/logs.php:123
+#: admin/views/logs.php:124
 msgid "Export CSV"
 msgstr ""
 
-#: admin/views/logs.php:127
+#: admin/views/logs.php:128
 msgid "Clear all logs? This cannot be undone."
 msgstr ""
 
-#: admin/views/logs.php:128
+#: admin/views/logs.php:129
 msgid "Clear All"
 msgstr ""
 
-#: admin/views/logs.php:138 includes/class-labels.php:1511
+#: admin/views/logs.php:139
+#: includes/class-labels.php:1511
 msgid "Time"
 msgstr ""
 
-#: admin/views/logs.php:141
+#: admin/views/logs.php:142
 msgid "Message"
 msgstr ""
 
-#: admin/views/logs.php:156
+#: admin/views/logs.php:157
 msgid "No log entries found."
 msgstr ""
 
-#: admin/views/logs.php:193
+#: admin/views/logs.php:194
 #, php-format
 msgid "Page %d of %d — %s entries"
 msgstr ""
 
-#: admin/views/logs.php:195 admin/views/support-hours-dashboard.php:193
-#: admin/views/support-hours-user.php:208 admin/views/tickets.php:196
+#: admin/views/logs.php:196
+#: admin/views/support-hours-dashboard.php:194
+#: admin/views/support-hours-user.php:214
+#: admin/views/tickets.php:198
 msgid "Prev"
 msgstr ""
 
-#: admin/views/logs.php:196 admin/views/support-hours-dashboard.php:196
-#: admin/views/support-hours-user.php:209 admin/views/tickets.php:197
+#: admin/views/logs.php:197
+#: admin/views/support-hours-dashboard.php:197
+#: admin/views/support-hours-user.php:215
+#: admin/views/tickets.php:199
 msgid "Next"
 msgstr ""
 
-#: admin/views/settings.php:14 includes/class-admin.php:193
-#: includes/class-admin.php:335 includes/class-admin.php:336
+#: admin/views/settings.php:16
+#: includes/class-admin.php:194
+#: includes/class-admin.php:351
+#: includes/class-admin.php:352
 msgid "Settings"
 msgstr ""
 
-#: admin/views/settings.php:15
+#: admin/views/settings.php:17
 msgid "Configure your Supportivo portal"
 msgstr ""
 
-#: admin/views/settings.php:24 admin/views/support-hours-dashboard.php:45
-#: includes/class-admin.php:164 includes/class-admin.php:291
+#: admin/views/settings.php:22
+msgid "Re-run the Setup Wizard? Your existing tickets, templates and categories will not be deleted — the wizard only adds to them."
+msgstr ""
+
+#: admin/views/settings.php:23
+msgid "Re-run Setup Wizard"
+msgstr ""
+
+#: admin/views/settings.php:32
+#: admin/views/support-hours-dashboard.php:46
+#: includes/class-admin.php:164
 #: includes/class-admin.php:292
-#: includes/installers/class-supportivo-setup-wizard.php:498
-#: includes/installers/class-supportivo-setup-wizard.php:750
-#: includes/installers/class-supportivo-setup-wizard.php:1575
-#: templates/dashboard/layout.php:39
+#: includes/class-admin.php:293
+#: includes/installers/class-supportivo-setup-wizard.php:599
+#: includes/installers/class-supportivo-setup-wizard.php:871
+#: includes/installers/class-supportivo-setup-wizard.php:1754
+#: templates/dashboard/layout.php:48
 msgid "Support Hours"
 msgstr ""
 
-#: admin/views/settings.php:25
+#: admin/views/settings.php:33
 msgid "Time-based retainer and package settings"
 msgstr ""
 
-#: admin/views/settings.php:33
+#: admin/views/settings.php:41
 msgid "Enable Support Hours"
 msgstr ""
 
-#: admin/views/settings.php:34
+#: admin/views/settings.php:42
 msgid "Activates the time-based support system."
 msgstr ""
 
-#: admin/views/settings.php:48
+#: admin/views/settings.php:56
 msgid "Require hours to open ticket"
 msgstr ""
 
-#: admin/views/settings.php:49
+#: admin/views/settings.php:57
 msgid "Users cannot submit tickets without available hours."
 msgstr ""
 
-#: admin/views/settings.php:64
+#: admin/views/settings.php:72
 msgid "Enable Hours Expiry"
 msgstr ""
 
-#: admin/views/settings.php:69
-#: includes/installers/class-supportivo-setup-wizard.php:1074
-#: includes/installers/class-supportivo-setup-wizard.php:1207
+#: admin/views/settings.php:77
+#: includes/installers/class-supportivo-setup-wizard.php:1222
+#: includes/installers/class-supportivo-setup-wizard.php:1355
 msgid "Purchased hours expire after a set number of months."
 msgstr ""
 
-#: admin/views/settings.php:90
+#: admin/views/settings.php:98
 msgid "Save Support Hours"
 msgstr ""
 
-#: admin/views/settings.php:98
-#: includes/installers/class-supportivo-setup-wizard.php:961
+#: admin/views/settings.php:106
+#: includes/installers/class-supportivo-setup-wizard.php:1109
 msgid "WooCommerce Integration"
 msgstr ""
 
-#: admin/views/settings.php:99
-#: includes/installers/class-supportivo-setup-wizard.php:963
+#: admin/views/settings.php:107
+#: includes/installers/class-supportivo-setup-wizard.php:1111
 msgid "Sell support hour packages directly from your WooCommerce store."
 msgstr ""
 
-#: admin/views/settings.php:108
-#: includes/installers/class-supportivo-setup-wizard.php:763
+#: admin/views/settings.php:116
+#: includes/installers/class-supportivo-setup-wizard.php:884
 msgid "WooCommerce Support Packages"
 msgstr ""
 
-#: admin/views/settings.php:113
+#: admin/views/settings.php:121
 msgid "Sell support hours as WooCommerce products. Requires WooCommerce."
 msgstr ""
 
-#: admin/views/settings.php:134
+#: admin/views/settings.php:142
 msgid "Save WooCommerce Settings"
 msgstr ""
 
-#: admin/views/settings.php:143
+#: admin/views/settings.php:151
 msgid "SLA Priority Settings"
 msgstr ""
 
-#: admin/views/settings.php:144
+#: admin/views/settings.php:152
 msgid "Response time targets per ticket priority"
 msgstr ""
 
-#: admin/views/settings.php:167
+#: admin/views/settings.php:175
 msgid "hours"
 msgstr ""
 
-#: admin/views/settings.php:173
+#: admin/views/settings.php:181
 msgid "Save SLA Settings"
 msgstr ""
 
-#: admin/views/settings.php:181
+#: admin/views/settings.php:189
 msgid "General Settings"
 msgstr ""
 
-#: admin/views/settings.php:182
+#: admin/views/settings.php:190
 msgid "UI, pagination, file uploads, debug and portal behaviour"
 msgstr ""
 
-#: admin/views/settings.php:190
+#: admin/views/settings.php:198
 msgid "Enable Default UI"
 msgstr ""
 
-#: admin/views/settings.php:191
+#: admin/views/settings.php:199
 msgid "Show the default ticket submission and management interface."
 msgstr ""
 
-#: admin/views/settings.php:206
+#: admin/views/settings.php:214
 msgid "Enable File Uploads"
 msgstr ""
 
-#: admin/views/settings.php:207
+#: admin/views/settings.php:215
 msgid "Allow users to attach files to tickets and in the dashboard."
 msgstr ""
 
-#: admin/views/settings.php:226
+#: admin/views/settings.php:234
 #, php-format
-msgid ""
-"For reliable email delivery, we recommend using a dedicated SMTP plugin such"
-" as %1$s or %2$s."
+msgid "For reliable email delivery, we recommend using a dedicated SMTP plugin such as %1$s or %2$s."
 msgstr ""
 
-#: admin/views/settings.php:238
-#: includes/installers/class-supportivo-setup-wizard.php:528
-#: includes/installers/class-supportivo-setup-wizard.php:770
-#: includes/installers/class-supportivo-setup-wizard.php:1578
+#: admin/views/settings.php:246
+#: includes/installers/class-supportivo-setup-wizard.php:629
+#: includes/installers/class-supportivo-setup-wizard.php:891
+#: includes/installers/class-supportivo-setup-wizard.php:1757
 #: templates/profile/layout.php:121
 msgid "Email Notifications"
 msgstr ""
 
-#: admin/views/settings.php:239
-#: includes/installers/class-supportivo-setup-wizard.php:771
-msgid ""
-"Send automatic email alerts to clients and staff when tickets are updated."
+#: admin/views/settings.php:247
+#: includes/installers/class-supportivo-setup-wizard.php:892
+msgid "Send automatic email alerts to clients and staff when tickets are updated."
 msgstr ""
 
-#: admin/views/settings.php:254
+#: admin/views/settings.php:262
 msgid "From Name"
 msgstr ""
 
-#: admin/views/settings.php:255
+#: admin/views/settings.php:263
 msgid "The name that appears in the From field of notification emails."
 msgstr ""
 
-#: admin/views/settings.php:265
+#: admin/views/settings.php:273
 msgid "From Email"
 msgstr ""
 
-#: admin/views/settings.php:266
-msgid ""
-"The email address used as the sender. Make sure this matches your SMTP "
-"configuration."
+#: admin/views/settings.php:274
+msgid "The email address used as the sender. Make sure this matches your SMTP configuration."
 msgstr ""
 
-#: admin/views/settings.php:277 admin/views/staff.php:29
-#: includes/installers/class-supportivo-setup-wizard.php:522
-#: includes/installers/class-supportivo-setup-wizard.php:756
-#: includes/installers/class-supportivo-setup-wizard.php:1576
+#: admin/views/settings.php:285
+#: admin/views/staff.php:30
+#: includes/installers/class-supportivo-setup-wizard.php:623
+#: includes/installers/class-supportivo-setup-wizard.php:877
+#: includes/installers/class-supportivo-setup-wizard.php:1755
 msgid "Staff Management"
 msgstr ""
 
-#: admin/views/settings.php:282
-msgid ""
-"Enable the Staff page to manage support agents, import and export staff."
+#: admin/views/settings.php:290
+msgid "Enable the Staff page to manage support agents, import and export staff."
 msgstr ""
 
-#: admin/views/settings.php:303
-#: includes/installers/class-supportivo-setup-wizard.php:540
-#: includes/installers/class-supportivo-setup-wizard.php:776
-#: includes/installers/class-supportivo-setup-wizard.php:1579
+#: admin/views/settings.php:311
+#: includes/installers/class-supportivo-setup-wizard.php:641
+#: includes/installers/class-supportivo-setup-wizard.php:897
+#: includes/installers/class-supportivo-setup-wizard.php:1758
 msgid "Profile Page"
 msgstr ""
 
-#: admin/views/settings.php:304
-#: includes/installers/class-supportivo-setup-wizard.php:777
+#: admin/views/settings.php:312
+#: includes/installers/class-supportivo-setup-wizard.php:898
 msgid "Allow clients to view and edit their profile from the portal."
 msgstr ""
 
-#: admin/views/settings.php:319
+#: admin/views/settings.php:327
 msgid "Max File Size"
 msgstr ""
 
-#: admin/views/settings.php:320
+#: admin/views/settings.php:328
 msgid "Maximum upload size per file."
 msgstr ""
 
-#: admin/views/settings.php:331
+#: admin/views/settings.php:339
 msgid "Allowed File Types"
 msgstr ""
 
-#: admin/views/settings.php:332
+#: admin/views/settings.php:340
 msgid "Comma-separated extensions, e.g. png,jpg,pdf,zip"
 msgstr ""
 
-#: admin/views/settings.php:342
+#: admin/views/settings.php:350
 msgid "Auto-close Inactive Tickets"
 msgstr ""
 
-#: admin/views/settings.php:343
+#: admin/views/settings.php:351
 msgid "Automatically close tickets after N days of no activity."
 msgstr ""
 
-#: admin/views/settings.php:348 admin/views/settings.php:431
+#: admin/views/settings.php:356
+#: admin/views/settings.php:439
 msgid "days"
 msgstr ""
 
-#: admin/views/settings.php:354
+#: admin/views/settings.php:362
 msgid "Tickets per Page"
 msgstr ""
 
-#: admin/views/settings.php:364
+#: admin/views/settings.php:372
 msgid "Messages per Page"
 msgstr ""
 
-#: admin/views/settings.php:374
+#: admin/views/settings.php:382
 msgid "Files per Page"
 msgstr ""
 
-#: admin/views/settings.php:384
+#: admin/views/settings.php:392
 msgid "Frontend Max Width"
 msgstr ""
 
-#: admin/views/settings.php:385
+#: admin/views/settings.php:393
 msgid "Portal page container width. Default: 1280px."
 msgstr ""
 
-#: admin/views/settings.php:396
+#: admin/views/settings.php:404
 msgid "Enable Debug Logging"
 msgstr ""
 
-#: admin/views/settings.php:397
+#: admin/views/settings.php:405
 msgid "Write detailed events to the Logs page."
 msgstr ""
 
-#: admin/views/settings.php:411
+#: admin/views/settings.php:419
 msgid "Debug Level"
 msgstr ""
 
-#: admin/views/settings.php:412
+#: admin/views/settings.php:420
 msgid "Minimum severity to log."
 msgstr ""
 
-#: admin/views/settings.php:416
+#: admin/views/settings.php:424
 msgid "Errors only"
 msgstr ""
 
-#: admin/views/settings.php:417
+#: admin/views/settings.php:425
 msgid "Warnings + Errors"
 msgstr ""
 
-#: admin/views/settings.php:418
+#: admin/views/settings.php:426
 msgid "Info + above"
 msgstr ""
 
-#: admin/views/settings.php:425
+#: admin/views/settings.php:433
 msgid "Log Retention"
 msgstr ""
 
-#: admin/views/settings.php:426
+#: admin/views/settings.php:434
 msgid "Delete logs older than N days automatically."
 msgstr ""
 
-#: admin/views/settings.php:437
+#: admin/views/settings.php:445
 msgid "Save Settings"
 msgstr ""
 
-#: admin/views/staff.php:17
+#: admin/views/staff.php:18
 msgid "Please choose a CSV file to upload."
 msgstr ""
 
-#: admin/views/staff.php:18
+#: admin/views/staff.php:19
 msgid "The uploaded file is not a valid CSV."
 msgstr ""
 
-#: admin/views/staff.php:19
+#: admin/views/staff.php:20
 msgid "Could not read the uploaded file."
 msgstr ""
 
-#: admin/views/staff.php:30
+#: admin/views/staff.php:31
 msgid "Import, export and manage your support agents."
 msgstr ""
 
 #. translators: %d: number of imported agents
-#: admin/views/staff.php:40
+#: admin/views/staff.php:41
 #, php-format
 msgid "%d agent imported successfully."
 msgid_plural "%d agents imported successfully."
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/views/staff.php:50
+#: admin/views/staff.php:51
 msgid "Agent role removed. The WordPress user account was not deleted."
 msgstr ""
 
-#: admin/views/staff.php:63
-msgid ""
-"Staff members are assigned the 'supportivo_agent' role. This role can view "
-"and reply to unassigned tickets and tickets assigned to them."
-msgstr ""
-
-#: admin/views/staff.php:70
-msgid "Current Agents"
+#: admin/views/staff.php:64
+msgid "Staff members are assigned the 'supportivo_agent' role. This role can view and reply to unassigned tickets and tickets assigned to them."
 msgstr ""
 
 #: admin/views/staff.php:71
+msgid "Current Agents"
+msgstr ""
+
+#: admin/views/staff.php:72
 msgid "Everyone currently holding the Support Agent role."
 msgstr ""
 
-#: admin/views/staff.php:78 includes/class-labels.php:1340
-msgid "Name"
-msgstr ""
-
-#: admin/views/staff.php:79
-msgid "Email"
-msgstr ""
-
-#: admin/views/staff.php:80 includes/class-labels.php:1534
+#: admin/views/staff.php:81
+#: includes/class-labels.php:1534
 msgid "Username"
 msgstr ""
 
-#: admin/views/staff.php:81
-msgid "Registered"
-msgstr ""
-
-#: admin/views/staff.php:88
+#: admin/views/staff.php:89
 msgid "No staff agents yet. Import agents using the form below."
 msgstr ""
 
-#: admin/views/staff.php:104
-msgid ""
-"Remove this agent's Staff role? Their WordPress account will not be deleted."
+#: admin/views/staff.php:105
+msgid "Remove this agent's Staff role? Their WordPress account will not be deleted."
 msgstr ""
 
-#: admin/views/staff.php:109
+#: admin/views/staff.php:110
 msgid "Remove Agent"
 msgstr ""
 
-#: admin/views/staff.php:125
+#: admin/views/staff.php:126
 msgid "Import Agents via CSV"
 msgstr ""
 
-#: admin/views/staff.php:126
+#: admin/views/staff.php:127
 msgid "Bulk-create or promote users to Support Agent."
 msgstr ""
 
-#: admin/views/staff.php:129
+#: admin/views/staff.php:130
 msgid "Sample CSV structure:"
 msgstr ""
 
-#: admin/views/staff.php:134
-msgid ""
-"All imported users will be assigned the 'supportivo_agent' role. If a user "
-"with that email already exists, they will be assigned the role without "
-"creating a duplicate."
+#: admin/views/staff.php:135
+msgid "All imported users will be assigned the 'supportivo_agent' role. If a user with that email already exists, they will be assigned the role without creating a duplicate."
 msgstr ""
 
-#: admin/views/staff.php:143
+#: admin/views/staff.php:144
 msgid "Import Agents"
 msgstr ""
 
-#: admin/views/staff.php:153
+#: admin/views/staff.php:154
 msgid "Export Agents"
 msgstr ""
 
-#: admin/views/staff.php:154
+#: admin/views/staff.php:155
 msgid "Download all current agents as a CSV file."
 msgstr ""
 
-#: admin/views/staff.php:161
+#: admin/views/staff.php:162
 msgid "Export Agents as CSV"
 msgstr ""
 
-#: admin/views/support-hours-dashboard.php:47
+#: admin/views/support-hours-dashboard.php:48
 msgid "active users"
 msgstr ""
 
-#: admin/views/support-hours-dashboard.php:57
+#: admin/views/support-hours-dashboard.php:58
 msgid "Manage user:"
 msgstr ""
 
-#: admin/views/support-hours-dashboard.php:59
+#: admin/views/support-hours-dashboard.php:60
 msgid "Select user"
 msgstr ""
 
-#: admin/views/support-hours-dashboard.php:67
+#: admin/views/support-hours-dashboard.php:68
 msgid "Go →"
 msgstr ""
 
-#: admin/views/support-hours-dashboard.php:77 includes/class-labels.php:1337
+#: admin/views/support-hours-dashboard.php:78
+#: includes/class-labels.php:1337
 #: templates/files/toolbar.php:33
 msgid "Month"
 msgstr ""
 
-#: admin/views/support-hours-dashboard.php:87 includes/class-labels.php:1552
+#: admin/views/support-hours-dashboard.php:88
+#: includes/class-labels.php:1552
 #: templates/files/toolbar.php:48
 msgid "Year"
 msgstr ""
 
-#: admin/views/support-hours-dashboard.php:91 admin/views/tickets.php:91
+#: admin/views/support-hours-dashboard.php:92
+#: admin/views/tickets.php:93
 #: includes/class-labels.php:1444
 msgid "Search"
 msgstr ""
 
-#: admin/views/support-hours-dashboard.php:92
+#: admin/views/support-hours-dashboard.php:93
 msgid "Name or email…"
 msgstr ""
 
-#: admin/views/support-hours-dashboard.php:108
-#: admin/views/support-hours-dashboard.php:131
+#: admin/views/support-hours-dashboard.php:109
+#: admin/views/support-hours-dashboard.php:132
 msgid "Credited"
 msgstr ""
 
-#: admin/views/support-hours-dashboard.php:112
-#: admin/views/support-hours-dashboard.php:132
+#: admin/views/support-hours-dashboard.php:113
+#: admin/views/support-hours-dashboard.php:133
 msgid "Used"
 msgstr ""
 
-#: admin/views/support-hours-dashboard.php:116
-#: admin/views/support-hours-dashboard.php:133
+#: admin/views/support-hours-dashboard.php:117
+#: admin/views/support-hours-dashboard.php:134
 msgid "Net"
 msgstr ""
 
-#: admin/views/support-hours-dashboard.php:120
+#: admin/views/support-hours-dashboard.php:121
 msgid "Active Users"
 msgstr ""
 
-#: admin/views/support-hours-dashboard.php:130
+#: admin/views/support-hours-dashboard.php:131
 #: includes/views/class-supportivo-files-dashboard-view.php:123
 #: templates/support-hours/layout.php:81
 msgid "User"
 msgstr ""
 
-#: admin/views/support-hours-dashboard.php:134
-#: admin/views/support-hours-user.php:69
+#: admin/views/support-hours-dashboard.php:135
+#: admin/views/support-hours-user.php:72
 msgid "Balance"
 msgstr ""
 
-#: admin/views/support-hours-dashboard.php:142
+#: admin/views/support-hours-dashboard.php:143
 msgid "No data for this period."
 msgstr ""
 
-#: admin/views/support-hours-dashboard.php:175 admin/views/tickets.php:177
+#: admin/views/support-hours-dashboard.php:176
+#: admin/views/tickets.php:179
 msgid "View →"
 msgstr ""
 
-#: admin/views/support-hours-dashboard.php:190
+#: admin/views/support-hours-dashboard.php:191
 #, php-format
 msgid "Page %d of %d"
 msgstr ""
 
-#: admin/views/support-hours-user.php:13
+#: admin/views/support-hours-user.php:15
 msgid "Invalid user."
 msgstr ""
 
-#: admin/views/support-hours-user.php:16
+#: admin/views/support-hours-user.php:19
 msgid "User not found."
 msgstr ""
 
-#: admin/views/support-hours-user.php:62
+#: admin/views/support-hours-user.php:65
 msgid "Back to overview"
 msgstr ""
 
-#: admin/views/support-hours-user.php:73
+#: admin/views/support-hours-user.php:76
 msgid "Lifetime Credited"
 msgstr ""
 
-#: admin/views/support-hours-user.php:77
+#: admin/views/support-hours-user.php:80
 msgid "Lifetime Used"
 msgstr ""
 
-#: admin/views/support-hours-user.php:84
+#: admin/views/support-hours-user.php:87
 msgid "Adjust Support Hours"
 msgstr ""
 
-#: admin/views/support-hours-user.php:102
-#: admin/views/support-hours-user.php:145
+#: admin/views/support-hours-user.php:105
+#: admin/views/support-hours-user.php:148
 #: templates/support-hours/layout.php:86
 msgid "Minutes"
 msgstr ""
 
-#: admin/views/support-hours-user.php:106
+#: admin/views/support-hours-user.php:109
 msgid "Action"
 msgstr ""
 
-#: admin/views/support-hours-user.php:108
+#: admin/views/support-hours-user.php:111
 msgid "Add minutes"
 msgstr ""
 
-#: admin/views/support-hours-user.php:109
+#: admin/views/support-hours-user.php:112
 msgid "Deduct minutes"
 msgstr ""
 
-#: admin/views/support-hours-user.php:113
-#: admin/views/support-hours-user.php:148
+#: admin/views/support-hours-user.php:116
+#: admin/views/support-hours-user.php:151
 msgid "Note"
 msgstr ""
 
-#: admin/views/support-hours-user.php:114
+#: admin/views/support-hours-user.php:117
 msgid "Admin adjustment"
 msgstr ""
 
-#: admin/views/support-hours-user.php:118
+#: admin/views/support-hours-user.php:121
 msgid "Expires on"
 msgstr ""
 
-#: admin/views/support-hours-user.php:125
+#: admin/views/support-hours-user.php:128
 msgid "Apply"
 msgstr ""
 
-#: admin/views/support-hours-user.php:137
+#: admin/views/support-hours-user.php:140
 #, php-format
 msgid "%d entry"
 msgid_plural "%d entries"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/views/support-hours-user.php:144 includes/class-labels.php:1198
-#: templates/files/table.php:26 templates/support-hours/layout.php:83
+#: admin/views/support-hours-user.php:147
+#: includes/class-labels.php:1198
+#: templates/files/table.php:26
+#: templates/support-hours/layout.php:83
 msgid "Date"
 msgstr ""
 
-#: admin/views/support-hours-user.php:147 admin/views/tickets.php:105
+#: admin/views/support-hours-user.php:150
+#: admin/views/tickets.php:107
 #: includes/class-admin.php:162
-#: includes/support-hours/class-supportivo-support-hours.php:175
-#: templates/files/table.php:23 templates/support-hours/layout.php:25
+#: includes/support-hours/class-supportivo-support-hours.php:176
+#: templates/files/table.php:23
+#: templates/support-hours/layout.php:25
 msgid "Ticket"
 msgstr ""
 
-#: admin/views/support-hours-user.php:149
+#: admin/views/support-hours-user.php:152
 msgid "Expires"
 msgstr ""
 
-#: admin/views/support-hours-user.php:156
+#: admin/views/support-hours-user.php:159
 msgid "No entries for this period."
 msgstr ""
 
-#: admin/views/support-hours-user.php:206 templates/files/pagination.php:18
+#: admin/views/support-hours-user.php:212
+#: templates/files/pagination.php:18
 #: templates/tickets/list/pagination.php:10
 #, php-format
 msgid "Page %1$d of %2$d"
 msgstr ""
 
-#: admin/views/tickets.php:30
+#: admin/views/tickets.php:32
 msgid "All"
 msgstr ""
 
-#: admin/views/tickets.php:60 includes/class-admin.php:161
-#: includes/class-admin.php:249 includes/class-admin.php:250
-#: includes/installers/class-supportivo-setup-wizard.php:738
-#: includes/installers/class-supportivo-setup-wizard.php:1573
+#: admin/views/tickets.php:62
+#: includes/class-admin.php:161
+#: includes/class-admin.php:250
+#: includes/class-admin.php:251
+#: includes/installers/class-supportivo-setup-wizard.php:859
+#: includes/installers/class-supportivo-setup-wizard.php:1752
 msgid "Tickets"
 msgstr ""
 
-#: admin/views/tickets.php:62
+#: admin/views/tickets.php:64
 #, php-format
 msgid "%s total tickets"
 msgstr ""
 
-#: admin/views/tickets.php:89
+#: admin/views/tickets.php:91
 msgid "Search by title or ticket ID…"
 msgstr ""
 
-#: admin/views/tickets.php:94
+#: admin/views/tickets.php:96
 msgid "Clear"
 msgstr ""
 
-#: admin/views/tickets.php:106
+#: admin/views/tickets.php:108
 msgid "Client"
 msgstr ""
 
-#: admin/views/tickets.php:109 templates/dashboard/layout.php:97
+#: admin/views/tickets.php:111
+#: templates/dashboard/layout.php:106
 msgid "Created"
 msgstr ""
 
-#: admin/views/tickets.php:118
+#: admin/views/tickets.php:120
 msgid "No tickets found."
 msgstr ""
 
-#: admin/views/tickets.php:142
+#: admin/views/tickets.php:144
 msgid "(no title)"
 msgstr ""
 
-#: admin/views/tickets.php:161 templates/tickets/list/row.php:40
+#: admin/views/tickets.php:163
+#: templates/tickets/list/row.php:40
 msgid "The client closed this ticket — support hours still need to be logged."
 msgstr ""
 
-#: admin/views/tickets.php:162 templates/tickets/list/row.php:41
+#: admin/views/tickets.php:164
+#: templates/tickets/list/row.php:41
 msgid "Needs hours review"
 msgstr ""
 
-#: admin/views/tickets.php:194
+#: admin/views/tickets.php:196
 #, php-format
 msgid "Page %d of %d — %s tickets"
 msgstr ""
 
-#: emails/layout.php:42
+#: emails/layout.php:45
 #, php-format
-msgid ""
-"You are receiving this email because you have an active support ticket. © "
-"%1$s %2$s"
+msgid "You are receiving this email because you have an active support ticket. © %1$s %2$s"
 msgstr ""
 
-#: emails/layout.php:45
-msgid ""
-"To stop receiving these emails, visit your profile in the support portal and"
-" disable email notifications."
+#: emails/layout.php:48
+msgid "To stop receiving these emails, visit your profile in the support portal and disable email notifications."
 msgstr ""
 
 #: emails/templates/new-ticket-client.php:11
@@ -1277,9 +1412,7 @@ msgid "Hi %s,"
 msgstr ""
 
 #: emails/templates/new-ticket-client.php:15
-msgid ""
-"We've received your support request and will get back to you as soon as "
-"possible."
+msgid "We've received your support request and will get back to you as soon as possible."
 msgstr ""
 
 #: emails/templates/new-ticket-client.php:22
@@ -1343,11 +1476,13 @@ msgstr ""
 msgid "Supportivo"
 msgstr ""
 
-#: includes/class-admin.php:53 templates/profile/layout.php:82
+#: includes/class-admin.php:53
+#: templates/profile/layout.php:82
 msgid "Company"
 msgstr ""
 
-#: includes/class-admin.php:60 templates/profile/layout.php:87
+#: includes/class-admin.php:60
+#: templates/profile/layout.php:87
 msgid "VAT Number"
 msgstr ""
 
@@ -1355,7 +1490,8 @@ msgstr ""
 msgid "Optional. Letters and numbers only, max 15 characters."
 msgstr ""
 
-#: includes/class-admin.php:96 includes/views/class-profile-view.php:41
+#: includes/class-admin.php:96
+#: includes/views/class-profile-view.php:41
 msgid "VAT Number must contain only letters and numbers (max 15 characters)."
 msgstr ""
 
@@ -1375,360 +1511,440 @@ msgstr ""
 msgid "Portal pages created automatically: "
 msgstr ""
 
-#: includes/class-admin.php:203
+#: includes/class-admin.php:204
 msgid "Setup Wizard"
 msgstr ""
 
-#: includes/class-admin.php:275 includes/class-admin.php:276
+#: includes/class-admin.php:276
+#: includes/class-admin.php:277
 msgid "Manage Categories"
 msgstr ""
 
-#: includes/class-admin.php:301 includes/class-admin.php:302
+#: includes/class-admin.php:302
+#: includes/class-admin.php:303
 msgid "Support Hours User"
 msgstr ""
 
-#: includes/class-admin.php:318 includes/class-admin.php:319
+#: includes/class-admin.php:319
+#: includes/class-admin.php:320
 msgid "Staff"
 msgstr ""
 
-#: includes/class-admin.php:404
+#: includes/class-admin.php:336
+#: includes/class-admin.php:337
+msgid "Clients"
+msgstr ""
+
+#: includes/class-admin.php:420
 msgid "Are you sure you want to delete this template? This cannot be undone."
 msgstr ""
 
-#: includes/class-admin.php:424
+#: includes/class-admin.php:440
 msgid "Delete this category? All subcategories will also be deleted."
 msgstr ""
 
-#: includes/class-admin.php:425
+#: includes/class-admin.php:441
 msgid "This will import categories from the CSV file. Continue?"
 msgstr ""
 
-#: includes/class-admin.php:426
+#: includes/class-admin.php:442
 msgid "Add New Category"
 msgstr ""
 
-#: includes/class-admin.php:459
+#: includes/class-admin.php:479
 msgid "Please select at least one log level."
 msgstr ""
 
-#: includes/class-admin.php:511 includes/class-staff.php:80
-#: includes/class-staff.php:244 includes/class-staff.php:285
+#: includes/class-admin.php:539
+#: includes/class-clients.php:75
+#: includes/class-staff.php:94
+#: includes/class-staff.php:272
+#: includes/class-staff.php:314
 msgid "Unauthorized"
 msgstr ""
 
-#: includes/class-admin.php:515 includes/class-ajax.php:67
-#: includes/class-ajax.php:172 includes/class-ajax.php:207
-#: includes/class-logs.php:93 includes/class-routing.php:102
+#: includes/class-admin.php:543
+#: includes/class-ajax.php:81
+#: includes/class-ajax.php:221
+#: includes/class-ajax.php:256
+#: includes/class-logs.php:97
+#: includes/class-routing.php:102
 msgid "Invalid nonce"
 msgstr ""
 
-#: includes/class-admin.php:524 includes/class-ajax.php:29
+#: includes/class-admin.php:552
+#: includes/class-ajax.php:36
 #: includes/class-post-handler.php:26
 msgid "Invalid data"
 msgstr ""
 
-#: includes/class-admin.php:528
+#: includes/class-admin.php:556
 msgid "Support Hours not available"
 msgstr ""
 
-#: includes/class-admin.php:555
+#: includes/class-admin.php:583
 msgid "Admin credit"
 msgstr ""
 
-#: includes/class-admin.php:563
+#: includes/class-admin.php:591
 msgid "User has no support hours."
 msgstr ""
 
-#: includes/class-admin.php:570
+#: includes/class-admin.php:598
 msgid "Admin deduction"
 msgstr ""
 
-#: includes/class-admin.php:574
+#: includes/class-admin.php:602
 msgid "Invalid action"
 msgstr ""
 
-#: includes/class-ajax.php:20 includes/class-ajax.php:59
-#: includes/class-ajax.php:168 includes/class-ajax.php:203
-#: includes/class-ajax.php:313 includes/class-post-create-ticket.php:17
+#: includes/class-ajax.php:27
+#: includes/class-ajax.php:73
+#: includes/class-ajax.php:217
+#: includes/class-ajax.php:252
+#: includes/class-ajax.php:370
+#: includes/class-post-create-ticket.php:17
 #: includes/class-post-handler.php:17
 msgid "Not logged in"
 msgstr ""
 
-#: includes/class-ajax.php:36 includes/class-post-handler.php:32
+#: includes/class-ajax.php:43
+#: includes/class-post-handler.php:32
 msgid "No permission"
 msgstr ""
 
-#: includes/class-ajax.php:42 includes/class-post-handler.php:55
+#: includes/class-ajax.php:49
+#: includes/class-post-handler.php:55
 msgid "Message could not be saved"
 msgstr ""
 
-#: includes/class-ajax.php:75 includes/class-post-create-ticket.php:27
+#: includes/class-ajax.php:89
+#: includes/class-post-create-ticket.php:27
 msgid "Title and description are required."
 msgstr ""
 
-#: includes/class-ajax.php:102 includes/class-post-create-ticket.php:42
+#: includes/class-ajax.php:119
+#: includes/class-post-create-ticket.php:42
 msgid "Ticket creation failed."
 msgstr ""
 
-#: includes/class-ajax.php:147 includes/class-post-create-ticket.php:57
+#: includes/class-ajax.php:173
+#: includes/class-post-create-ticket.php:57
 msgid "Initial message could not be saved."
 msgstr ""
 
-#: includes/class-ajax.php:159 includes/class-assets.php:114
+#: includes/class-ajax.php:208
+#: includes/class-assets.php:116
 msgid "Ticket created successfully!"
 msgstr ""
 
-#: includes/class-ajax.php:178
+#: includes/class-ajax.php:227
 msgid "Invalid parent category ID"
 msgstr ""
 
-#: includes/class-ajax.php:213
+#: includes/class-ajax.php:262
 msgid "Invalid category ID"
 msgstr ""
 
-#: includes/class-ajax.php:219
+#: includes/class-ajax.php:268
 msgid "Category not found"
 msgstr ""
 
-#: includes/class-ajax.php:337 templates/tickets/list/layout.php:16
+#: includes/class-ajax.php:394
+#: templates/tickets/list/layout.php:18
 msgid "No tickets found"
 msgstr ""
 
-#: includes/class-assets.php:110 includes/class-assets.php:126
+#: includes/class-assets.php:112
+#: includes/class-assets.php:131
 msgid "Loading..."
 msgstr ""
 
-#: includes/class-assets.php:111
+#: includes/class-assets.php:113
 msgid "Creating..."
 msgstr ""
 
-#: includes/class-assets.php:112
+#: includes/class-assets.php:114
 msgid "Error loading subcategories"
 msgstr ""
 
-#: includes/class-assets.php:113
+#: includes/class-assets.php:115
 msgid "Error loading options"
 msgstr ""
 
-#: includes/class-assets.php:115
+#: includes/class-assets.php:117
 msgid "An error occurred. Please try again."
 msgstr ""
 
-#: includes/class-assets.php:116
+#: includes/class-assets.php:118
 msgid "Message failed"
 msgstr ""
 
-#: includes/class-assets.php:117 templates/dashboard/layout.php:70
-#: templates/tickets/list/new.php:20 templates/tickets/list/new.php:206
+#: includes/class-assets.php:119
+#: templates/dashboard/layout.php:79
+#: templates/tickets/list/new.php:20
+#: templates/tickets/list/new.php:208
 msgid "Create Ticket"
 msgstr ""
 
-#: includes/class-assets.php:118 includes/class-assets.php:133
+#: includes/class-assets.php:120
+#: includes/class-assets.php:138
 msgid "Network error"
 msgstr ""
 
-#: includes/class-assets.php:122
-msgid "Please enter valid minutes."
-msgstr ""
-
-#: includes/class-assets.php:123
-msgid "Close failed"
-msgstr ""
-
 #: includes/class-assets.php:124
-msgid "Confirm?"
+msgid "OK"
 msgstr ""
 
 #: includes/class-assets.php:125
-msgid "Ticket link copied to clipboard!"
+#: templates/tickets/single.php:77
+msgid "Confirm"
 msgstr ""
 
-#: includes/class-assets.php:127 templates/tickets/messages/list.php:23
-msgid "Load Previous Messages"
+#: includes/class-assets.php:126
+msgid "Notice"
+msgstr ""
+
+#: includes/class-assets.php:127
+msgid "Please enter valid minutes."
 msgstr ""
 
 #: includes/class-assets.php:128
-msgid "Upload failed"
+msgid "Close failed"
 msgstr ""
 
 #: includes/class-assets.php:129
-msgid "Upload error"
+msgid "Confirm?"
 msgstr ""
 
 #: includes/class-assets.php:130
-msgid "Error deleting file"
-msgstr ""
-
-#: includes/class-assets.php:131
-msgid "Preview not supported."
+msgid "Ticket link copied to clipboard!"
 msgstr ""
 
 #: includes/class-assets.php:132
-msgid "Missing file id"
+#: templates/tickets/messages/list.php:23
+msgid "Load Previous Messages"
 msgstr ""
 
-#: includes/class-assets.php:134 templates/tickets/partials/header.php:95
-msgid "Close ticket"
+#: includes/class-assets.php:133
+msgid "Upload failed"
+msgstr ""
+
+#: includes/class-assets.php:134
+msgid "Upload error"
 msgstr ""
 
 #: includes/class-assets.php:135
-msgid "This action requires support hours."
+msgid "Error deleting file"
 msgstr ""
 
 #: includes/class-assets.php:136
-msgid ""
-"This ticket will be marked as closed. Our team will log the time spent "
-"separately."
+msgid "Preview not supported."
 msgstr ""
 
 #: includes/class-assets.php:137
-msgid "This ticket will be marked as closed."
-msgstr ""
-
-#: includes/class-assets.php:138 templates/tickets/partials/header.php:105
-msgid "Log support hours"
+msgid "Missing file id"
 msgstr ""
 
 #: includes/class-assets.php:139
+#: templates/tickets/partials/header.php:95
+msgid "Close ticket"
+msgstr ""
+
+#: includes/class-assets.php:140
+msgid "This action requires support hours."
+msgstr ""
+
+#: includes/class-assets.php:141
+msgid "This ticket will be marked as closed. Our team will log the time spent separately."
+msgstr ""
+
+#: includes/class-assets.php:142
+msgid "This ticket will be marked as closed."
+msgstr ""
+
+#: includes/class-assets.php:143
+#: templates/tickets/partials/header.php:105
+msgid "Log support hours"
+msgstr ""
+
+#: includes/class-assets.php:144
 msgid "Enter the time actually spent on this ticket."
 msgstr ""
 
-#: includes/class-assets.php:146
+#: includes/class-assets.php:151
 msgid "Are you sure you want to delete this file?"
 msgstr ""
 
-#: includes/class-avatar.php:99
+#: includes/class-avatar.php:101
 msgid "You can only change your own avatar."
 msgstr ""
 
-#: includes/class-avatar.php:103
+#: includes/class-avatar.php:105
 msgid "No file was uploaded."
 msgstr ""
 
-#: includes/class-avatar.php:107
+#: includes/class-avatar.php:109
 msgid "File upload failed."
 msgstr ""
 
-#: includes/class-avatar.php:111
+#: includes/class-avatar.php:113
 msgid "Image must be smaller than 2MB."
 msgstr ""
 
-#: includes/class-avatar.php:126
+#: includes/class-avatar.php:128
 msgid "Only JPG, PNG, GIF or WEBP images are allowed."
 msgstr ""
 
-#: includes/class-avatar.php:134
+#: includes/class-avatar.php:136
 msgid "The uploaded file is not a valid image."
 msgstr ""
 
-#: includes/class-email-notifications.php:45
+#: includes/class-clients.php:177
+msgid "Please enter a valid email address."
+msgstr ""
+
+#. translators: %s: site name
+#: includes/class-clients.php:200
+#, php-format
+msgid "[%s] You now have access to the support portal"
+msgstr ""
+
+#. translators: 1: site name, 2: dashboard URL
+#: includes/class-clients.php:206
+#, php-format
+msgid "Hi,<br><br>You now have access to the %1$s support portal, using your existing account and password.<br><br><a href=\"%2$s\">Go to your dashboard</a>"
+msgstr ""
+
+#: includes/class-email-notifications.php:46
 #, php-format
 msgid "[Ticket #%d] Your support request has been received"
 msgstr ""
 
-#: includes/class-email-notifications.php:59
+#: includes/class-email-notifications.php:60
 #, php-format
 msgid "[New Ticket #%d] %s"
 msgstr ""
 
-#: includes/class-email-notifications.php:100
+#: includes/class-email-notifications.php:101
 #, php-format
 msgid "[Ticket #%d] New reply from support"
 msgstr ""
 
-#: includes/class-email-notifications.php:118
+#: includes/class-email-notifications.php:119
 #, php-format
 msgid "[Ticket #%d] Client replied: %s"
 msgstr ""
 
-#: includes/class-installer.php:343 includes/class-labels.php:1115
-msgid ""
-"Basic ticket: title, description and file attachments only. No categories "
-"required."
+#: includes/class-installer.php:370
+#: includes/class-labels.php:1115
+msgid "Basic ticket: title, description and file attachments only. No categories required."
 msgstr ""
 
-#: includes/class-installer.php:652
+#: includes/class-installer.php:700
 msgid "Basic ticket: title, description and file attachments only."
 msgstr ""
 
-#: includes/class-installer.php:653 includes/class-labels.php:1212
-#: includes/installers/class-supportivo-setup-wizard.php:600
-#: includes/installers/class-supportivo-setup-wizard.php:1291
+#: includes/class-installer.php:701
+#: includes/class-labels.php:1212
+#: includes/installers/class-supportivo-setup-wizard.php:709
+#: includes/installers/class-supportivo-setup-wizard.php:1448
 msgid "Developer"
 msgstr ""
 
-#: includes/class-installer.php:653 includes/class-labels.php:1490
+#: includes/class-installer.php:701
+#: includes/class-labels.php:1490
 msgid "Support template for software development and technical services"
 msgstr ""
 
-#: includes/class-installer.php:654 includes/class-labels.php:1211
-#: includes/installers/class-supportivo-setup-wizard.php:605
-#: includes/installers/class-supportivo-setup-wizard.php:1292
+#: includes/class-installer.php:702
+#: includes/class-labels.php:1211
+#: includes/installers/class-supportivo-setup-wizard.php:714
+#: includes/installers/class-supportivo-setup-wizard.php:1449
 msgid "Designer"
 msgstr ""
 
-#: includes/class-installer.php:654 includes/class-labels.php:1489
+#: includes/class-installer.php:702
+#: includes/class-labels.php:1489
 msgid "Support template for graphic design and creative services"
 msgstr ""
 
-#: includes/class-installer.php:655 includes/class-labels.php:1080
-#: includes/installers/class-supportivo-setup-wizard.php:610
-#: includes/installers/class-supportivo-setup-wizard.php:1293
+#: includes/class-installer.php:703
+#: includes/class-labels.php:1080
+#: includes/installers/class-supportivo-setup-wizard.php:719
+#: includes/installers/class-supportivo-setup-wizard.php:1450
 msgid "Accountant"
 msgstr ""
 
-#: includes/class-installer.php:655 includes/class-labels.php:1487
+#: includes/class-installer.php:703
+#: includes/class-labels.php:1487
 msgid "Support template for accounting and financial services"
 msgstr ""
 
-#: includes/class-installer.php:656 includes/class-labels.php:1488
+#: includes/class-installer.php:704
+#: includes/class-labels.php:1488
 msgid "Support template for digital marketing and creative agencies"
 msgstr ""
 
-#: includes/class-labels.php:43 includes/class-labels.php:1354
-#: templates/tickets/list/row.php:17 templates/tickets/partials/header.php:9
+#: includes/class-labels.php:43
+#: includes/class-labels.php:1354
+#: templates/tickets/list/row.php:17
+#: templates/tickets/partials/header.php:9
 #: templates/tickets/partials/header.php:47
 #: templates/tickets/sidebar/details.php:6
 msgid "Normal"
 msgstr ""
 
-#: includes/class-labels.php:45 includes/class-labels.php:1530
-#: templates/tickets/list/row.php:20 templates/tickets/partials/header.php:12
+#: includes/class-labels.php:45
+#: includes/class-labels.php:1530
+#: templates/tickets/list/row.php:20
+#: templates/tickets/partials/header.php:12
 #: templates/tickets/partials/header.php:48
 #: templates/tickets/sidebar/details.php:9
 msgid "Urgent"
 msgstr ""
 
-#: includes/class-labels.php:61 templates/dashboard/layout.php:22
-#: templates/tickets/list/row.php:9 templates/tickets/list/toolbar.php:30
+#: includes/class-labels.php:61
+#: templates/dashboard/layout.php:22
+#: templates/tickets/list/row.php:9
+#: templates/tickets/list/toolbar.php:30
 #: templates/tickets/partials/header.php:27
 #: templates/tickets/sidebar/details.php:23
 msgid "Open"
 msgstr ""
 
-#: includes/class-labels.php:62 includes/class-labels.php:1286
-#: templates/dashboard/layout.php:23 templates/tickets/list/row.php:10
+#: includes/class-labels.php:62
+#: includes/class-labels.php:1286
+#: templates/dashboard/layout.php:23
+#: templates/tickets/list/row.php:10
 #: templates/tickets/list/toolbar.php:31
 msgid "In Progress"
 msgstr ""
 
-#: includes/class-labels.php:63 includes/class-labels.php:1542
-#: templates/tickets/list/row.php:11 templates/tickets/partials/header.php:33
+#: includes/class-labels.php:63
+#: includes/class-labels.php:1542
+#: templates/tickets/list/row.php:11
+#: templates/tickets/partials/header.php:33
 #: templates/tickets/sidebar/details.php:29
 msgid "Waiting for client"
 msgstr ""
 
-#: includes/class-labels.php:64 includes/class-labels.php:1383
+#: includes/class-labels.php:64
+#: includes/class-labels.php:1383
 msgid "Pending"
 msgstr ""
 
-#: includes/class-labels.php:65 includes/class-labels.php:1430
-#: templates/tickets/list/row.php:12 templates/tickets/list/toolbar.php:32
+#: includes/class-labels.php:65
+#: includes/class-labels.php:1430
+#: templates/tickets/list/row.php:12
+#: templates/tickets/list/toolbar.php:32
 msgid "Resolved"
 msgstr ""
 
-#: includes/class-labels.php:66 templates/dashboard/layout.php:25
-#: templates/tickets/list/row.php:13 templates/tickets/list/toolbar.php:33
+#: includes/class-labels.php:66
+#: templates/dashboard/layout.php:25
+#: templates/tickets/list/row.php:13
+#: templates/tickets/list/toolbar.php:33
 #: templates/tickets/partials/header.php:36
 #: templates/tickets/sidebar/details.php:32
 msgid "Closed"
@@ -1995,7 +2211,7 @@ msgid "Business Tax Return"
 msgstr ""
 
 #: includes/class-labels.php:1143
-#: includes/installers/class-supportivo-setup-wizard.php:24
+#: includes/installers/class-supportivo-setup-wizard.php:68
 msgid "Business Type"
 msgstr ""
 
@@ -2287,7 +2503,8 @@ msgstr ""
 msgid "Documentation"
 msgstr ""
 
-#: includes/class-labels.php:1223 templates/tickets/list/new.php:138
+#: includes/class-labels.php:1223
+#: templates/tickets/list/new.php:140
 msgid "Domain"
 msgstr ""
 
@@ -2396,7 +2613,7 @@ msgid "Feature Description"
 msgstr ""
 
 #: includes/class-labels.php:1250
-#: includes/installers/class-supportivo-setup-wizard.php:27
+#: includes/installers/class-supportivo-setup-wizard.php:71
 msgid "Features"
 msgstr ""
 
@@ -3193,7 +3410,7 @@ msgid "Severity"
 msgstr ""
 
 #: includes/class-labels.php:1461
-#: includes/installers/class-supportivo-setup-wizard.php:1364
+#: includes/installers/class-supportivo-setup-wizard.php:1521
 msgid "Simple"
 msgstr ""
 
@@ -3201,7 +3418,8 @@ msgstr ""
 msgid "Sitemap"
 msgstr ""
 
-#: includes/class-labels.php:1463 templates/files/table.php:25
+#: includes/class-labels.php:1463
+#: templates/files/table.php:25
 msgid "Size"
 msgstr ""
 
@@ -3229,7 +3447,8 @@ msgstr ""
 msgid "Software Training"
 msgstr ""
 
-#: includes/class-labels.php:1470 templates/tickets/partials/header.php:30
+#: includes/class-labels.php:1470
+#: templates/tickets/partials/header.php:30
 #: templates/tickets/sidebar/details.php:26
 msgid "Staff replied"
 msgstr ""
@@ -3370,7 +3589,8 @@ msgstr ""
 msgid "Time Period"
 msgstr ""
 
-#: includes/class-labels.php:1513 templates/dashboard/layout.php:95
+#: includes/class-labels.php:1513
+#: templates/dashboard/layout.php:104
 msgid "Title"
 msgstr ""
 
@@ -3474,7 +3694,8 @@ msgstr ""
 msgid "Vulnerability Type"
 msgstr ""
 
-#: includes/class-labels.php:1541 templates/dashboard/layout.php:24
+#: includes/class-labels.php:1541
+#: templates/dashboard/layout.php:24
 msgid "Waiting"
 msgstr ""
 
@@ -3534,7 +3755,13 @@ msgstr ""
 msgid "medium"
 msgstr ""
 
-#: includes/class-logs.php:92
+#. translators: %s: login URL
+#: includes/class-login-content-migration.php:42
+#, php-format
+msgid "Please <a href=\"%s\">log in</a>."
+msgstr ""
+
+#: includes/class-logs.php:96
 msgid "Forbidden"
 msgstr ""
 
@@ -3542,17 +3769,23 @@ msgstr ""
 msgid "This ticket is closed."
 msgstr ""
 
-#: includes/class-render.php:35 includes/class-render.php:58
-#: includes/class-render.php:90 includes/class-render.php:117
-#: includes/class-render.php:130 includes/class-render.php:143
-#: includes/class-shortcodes.php:31 includes/class-shortcodes.php:46
-#: includes/class-shortcodes.php:66 includes/class-shortcodes.php:80
-#: includes/class-shortcodes.php:94 includes/class-shortcodes.php:104
+#: includes/class-render.php:35
+#: includes/class-render.php:58
+#: includes/class-render.php:90
+#: includes/class-render.php:117
+#: includes/class-render.php:130
+#: includes/class-render.php:144
+#: includes/class-shortcodes.php:33
+#: includes/class-shortcodes.php:48
+#: includes/class-shortcodes.php:68
+#: includes/class-shortcodes.php:82
+#: includes/class-shortcodes.php:96
+#: includes/class-shortcodes.php:106
 msgid "You must be logged in."
 msgstr ""
 
 #: includes/class-render.php:67
-#: includes/installers/class-supportivo-setup-wizard.php:200
+#: includes/installers/class-supportivo-setup-wizard.php:293
 msgid "Access denied"
 msgstr ""
 
@@ -3560,12 +3793,14 @@ msgstr ""
 msgid "File management is disabled."
 msgstr ""
 
-#: includes/class-routing.php:98 includes/files/class-file-download.php:25
+#: includes/class-routing.php:98
+#: includes/files/class-file-download.php:25
 #: includes/files/class-supportivo-file-preview.php:25
 msgid "Invalid file"
 msgstr ""
 
-#: includes/class-routing.php:107 includes/files/class-file-download.php:42
+#: includes/class-routing.php:107
+#: includes/files/class-file-download.php:42
 msgid "File not found"
 msgstr ""
 
@@ -3573,25 +3808,20 @@ msgstr ""
 msgid "Preview not supported"
 msgstr ""
 
-#: includes/class-settings.php:220
+#: includes/class-settings.php:242
 msgid "Please select a template"
 msgstr ""
 
-#: includes/class-settings.php:231
+#: includes/class-settings.php:253
 msgid "Please select a file to upload"
 msgstr ""
 
-#: includes/class-settings.php:334
+#: includes/class-settings.php:356
 msgid "SLA settings saved successfully"
 msgstr ""
 
-#: includes/class-shortcodes.php:52
+#: includes/class-shortcodes.php:54
 msgid "Invalid ticket."
-msgstr ""
-
-#: includes/class-staff.php:196 includes/class-staff.php:273
-#: includes/class-staff.php:306
-msgid "This feature requires Supportivo PRO."
 msgstr ""
 
 #: includes/class-template-loader.php:28
@@ -3599,7 +3829,7 @@ msgstr ""
 msgid "Template not found: %s"
 msgstr ""
 
-#: includes/class-templates.php:487
+#: includes/class-templates.php:494
 msgid "Template delete rejected (template is active)"
 msgstr ""
 
@@ -3615,12 +3845,16 @@ msgstr ""
 #: includes/files/class-supportivo-file-preview.php:47
 #: includes/files/class-supportivo-file-preview.php:60
 #: includes/files/class-supportivo-file-preview.php:64
-#: includes/files/providers/class-local-file-provider.php:149
+#: includes/files/providers/class-local-file-provider.php:154
 msgid "File missing"
 msgstr ""
 
-#: includes/files/class-ticket-files.php:90
+#: includes/files/class-ticket-files.php:92
 msgid "Ticket file upload failed"
+msgstr ""
+
+#: includes/files/class-ticket-files.php:176
+msgid "Ticket dynamic field image upload failed"
 msgstr ""
 
 #: includes/files/providers/class-local-file-provider.php:23
@@ -3663,478 +3897,434 @@ msgstr ""
 msgid "Failed to move uploaded file."
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:19
+#: includes/installers/class-supportivo-setup-wizard.php:63
 msgid "Welcome"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:31
-#: includes/support-hours/class-supportivo-support-hours.php:172
+#: includes/installers/class-supportivo-setup-wizard.php:75
+#: includes/support-hours/class-supportivo-support-hours.php:173
 #: templates/support-hours/layout.php:23
 msgid "WooCommerce"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:36
+#: includes/installers/class-supportivo-setup-wizard.php:80
 msgid "Import"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:39
+#: includes/installers/class-supportivo-setup-wizard.php:83
 msgid "Finish"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:65
-#: includes/installers/class-supportivo-setup-wizard.php:66
-#: includes/installers/class-supportivo-setup-wizard.php:228
+#: includes/installers/class-supportivo-setup-wizard.php:110
+#: includes/installers/class-supportivo-setup-wizard.php:111
+#: includes/installers/class-supportivo-setup-wizard.php:326
 msgid "Supportivo Setup"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:104
+#: includes/installers/class-supportivo-setup-wizard.php:149
 msgid "Complete your Supportivo setup"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:107
-msgid ""
-"Configure your support system in a few easy steps — choose your business "
-"type, features, and import your first template."
+#: includes/installers/class-supportivo-setup-wizard.php:152
+msgid "Configure your support system in a few easy steps — choose your business type, features, and import your first template."
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:114
+#: includes/installers/class-supportivo-setup-wizard.php:159
 msgid "Start Setup"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:118
+#: includes/installers/class-supportivo-setup-wizard.php:163
 msgid "Skip"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:252
+#: includes/installers/class-supportivo-setup-wizard.php:351
 msgid "Skip setup"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:305
+#: includes/installers/class-supportivo-setup-wizard.php:405
 msgid "Installing WooCommerce…"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:306
+#: includes/installers/class-supportivo-setup-wizard.php:406
 msgid "Downloading and installing WooCommerce. This may take a moment…"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:307
+#: includes/installers/class-supportivo-setup-wizard.php:407
 msgid "WooCommerce installed successfully! Refreshing…"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:308
+#: includes/installers/class-supportivo-setup-wizard.php:408
 msgid "Done! Refreshing…"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:309
-#: includes/installers/class-supportivo-setup-wizard.php:919
+#: includes/installers/class-supportivo-setup-wizard.php:409
+#: includes/installers/class-supportivo-setup-wizard.php:1059
 msgid "Installation failed. Please install WooCommerce manually."
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:310
+#: includes/installers/class-supportivo-setup-wizard.php:410
 msgid "Retry Installation"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:311
+#: includes/installers/class-supportivo-setup-wizard.php:411
 msgid "Network error. Please try again."
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:476
+#: includes/installers/class-supportivo-setup-wizard.php:577
 msgid "Welcome to Supportivo"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:478
+#: includes/installers/class-supportivo-setup-wizard.php:579
 msgid "We'll help you set up your client support system in a few easy steps."
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:486
+#: includes/installers/class-supportivo-setup-wizard.php:587
 msgid "Ticket System"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:487
+#: includes/installers/class-supportivo-setup-wizard.php:588
 msgid "Manage client requests in one place"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:492
-#: includes/installers/class-supportivo-setup-wizard.php:744
-#: includes/installers/class-supportivo-setup-wizard.php:1574
+#: includes/installers/class-supportivo-setup-wizard.php:593
+#: includes/installers/class-supportivo-setup-wizard.php:865
+#: includes/installers/class-supportivo-setup-wizard.php:1753
 msgid "File Manager"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:493
+#: includes/installers/class-supportivo-setup-wizard.php:594
 msgid "Secure file sharing with clients"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:499
+#: includes/installers/class-supportivo-setup-wizard.php:600
 msgid "Track and sell support time packages"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:504
-#: includes/installers/class-supportivo-setup-wizard.php:1577
+#: includes/installers/class-supportivo-setup-wizard.php:605
+#: includes/installers/class-supportivo-setup-wizard.php:1756
 msgid "WooCommerce Packages"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:505
+#: includes/installers/class-supportivo-setup-wizard.php:606
 msgid "Sell support packages as products"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:510
-msgid "Client Portal"
-msgstr ""
-
-#: includes/installers/class-supportivo-setup-wizard.php:511
+#: includes/installers/class-supportivo-setup-wizard.php:612
 msgid "Professional portal for your clients"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:516
+#: includes/installers/class-supportivo-setup-wizard.php:617
 msgid "Multilingual"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:517
+#: includes/installers/class-supportivo-setup-wizard.php:618
 msgid "Greek and English out of the box"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:523
+#: includes/installers/class-supportivo-setup-wizard.php:624
 msgid "Add support agents with their own role"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:529
+#: includes/installers/class-supportivo-setup-wizard.php:630
 msgid "Automatic alerts to clients and staff"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:534
+#: includes/installers/class-supportivo-setup-wizard.php:635
 msgid "Custom Email Templates"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:535
+#: includes/installers/class-supportivo-setup-wizard.php:636
 msgid "Design your own branded email templates"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:541
+#: includes/installers/class-supportivo-setup-wizard.php:642
 msgid "Clients can view and edit their profile"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:563
+#: includes/installers/class-supportivo-setup-wizard.php:664
 msgid "Let's get started"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:601
-msgid ""
-"Software development, APIs, servers, code reviews and technical support."
+#: includes/installers/class-supportivo-setup-wizard.php:710
+msgid "Software development, APIs, servers, code reviews and technical support."
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:606
-msgid ""
-"Branding, UI/UX, print design, social media graphics and creative work."
+#: includes/installers/class-supportivo-setup-wizard.php:715
+msgid "Branding, UI/UX, print design, social media graphics and creative work."
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:611
-msgid ""
-"Bookkeeping, tax preparation, payroll, financial statements and advisory."
+#: includes/installers/class-supportivo-setup-wizard.php:720
+msgid "Bookkeeping, tax preparation, payroll, financial statements and advisory."
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:616
-msgid ""
-"SEO, PPC, social media, email marketing, analytics and full-service digital."
+#: includes/installers/class-supportivo-setup-wizard.php:725
+msgid "SEO, PPC, social media, email marketing, analytics and full-service digital."
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:622
+#: includes/installers/class-supportivo-setup-wizard.php:731
 msgid "What type of business are you?"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:624
-msgid ""
-"We'll set up the right ticket categories and fields for your business. You "
-"can customise everything afterwards."
+#: includes/installers/class-supportivo-setup-wizard.php:733
+msgid "We'll set up the right ticket categories and fields for your business. You can customise everything afterwards."
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:660
-#: includes/installers/class-supportivo-setup-wizard.php:854
-#: includes/installers/class-supportivo-setup-wizard.php:1121
-#: includes/installers/class-supportivo-setup-wizard.php:1242
-#: includes/installers/class-supportivo-setup-wizard.php:1406
+#: includes/installers/class-supportivo-setup-wizard.php:769
+#: includes/installers/class-supportivo-setup-wizard.php:994
+#: includes/installers/class-supportivo-setup-wizard.php:1269
+#: includes/installers/class-supportivo-setup-wizard.php:1390
+#: includes/installers/class-supportivo-setup-wizard.php:1563
 msgid "Back"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:663
-#: includes/installers/class-supportivo-setup-wizard.php:857
-#: includes/installers/class-supportivo-setup-wizard.php:1124
-#: includes/installers/class-supportivo-setup-wizard.php:1245
+#: includes/installers/class-supportivo-setup-wizard.php:772
+#: includes/installers/class-supportivo-setup-wizard.php:997
+#: includes/installers/class-supportivo-setup-wizard.php:1272
+#: includes/installers/class-supportivo-setup-wizard.php:1393
 msgid "Continue"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:739
-msgid ""
-"Core ticketing system — clients submit requests and your team responds."
+#: includes/installers/class-supportivo-setup-wizard.php:860
+msgid "Core ticketing system — clients submit requests and your team responds."
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:745
-msgid ""
-"Allow clients and staff to upload and share files securely within tickets."
+#: includes/installers/class-supportivo-setup-wizard.php:866
+msgid "Allow clients and staff to upload and share files securely within tickets."
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:751
+#: includes/installers/class-supportivo-setup-wizard.php:872
 msgid "Track time spent on tickets and sell support hour packages to clients."
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:757
+#: includes/installers/class-supportivo-setup-wizard.php:878
 msgid "Add support agents with their own role to view and reply to tickets."
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:764
-msgid ""
-"Sell support hours as WooCommerce products or subscriptions. Requires "
-"WooCommerce."
+#: includes/installers/class-supportivo-setup-wizard.php:885
+msgid "Sell support hours as WooCommerce products or subscriptions. Requires WooCommerce."
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:782
-#: includes/installers/class-supportivo-setup-wizard.php:1580
+#: includes/installers/class-supportivo-setup-wizard.php:903
+#: includes/installers/class-supportivo-setup-wizard.php:1759
 msgid "Default Plugin UI"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:783
-msgid ""
-"Show the built-in plugin styling. Disable if you are using a custom theme."
+#: includes/installers/class-supportivo-setup-wizard.php:904
+msgid "Show the built-in plugin styling. Disable if you are using a custom theme."
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:790
+#: includes/installers/class-supportivo-setup-wizard.php:911
 msgid "Which features do you need?"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:792
-msgid ""
-"Enable the features that fit your workflow. You can change these at any time"
-" from Settings."
+#: includes/installers/class-supportivo-setup-wizard.php:913
+msgid "Enable the features that fit your workflow. You can change these at any time from Settings."
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:815
+#: includes/installers/class-supportivo-setup-wizard.php:936
 msgid "Required"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:823
-#: includes/installers/class-supportivo-setup-wizard.php:1104
+#: includes/installers/class-supportivo-setup-wizard.php:953
+#: includes/installers/class-supportivo-setup-wizard.php:1252
 msgid "Upgrade"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:841
-#: includes/installers/class-supportivo-setup-wizard.php:1056
-#: includes/installers/class-supportivo-setup-wizard.php:1189
+#: includes/installers/class-supportivo-setup-wizard.php:981
+#: includes/installers/class-supportivo-setup-wizard.php:1204
+#: includes/installers/class-supportivo-setup-wizard.php:1337
 msgid "Require hours to open a ticket"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:881
+#: includes/installers/class-supportivo-setup-wizard.php:1021
 msgid "Security check failed."
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:885
+#: includes/installers/class-supportivo-setup-wizard.php:1025
 msgid "You do not have permission to install plugins."
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:891
+#: includes/installers/class-supportivo-setup-wizard.php:1031
 msgid "WooCommerce is already active."
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:899
+#: includes/installers/class-supportivo-setup-wizard.php:1039
 msgid "WooCommerce activated."
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:927
+#: includes/installers/class-supportivo-setup-wizard.php:1067
 msgid "WooCommerce installed and activated."
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:976
+#: includes/installers/class-supportivo-setup-wizard.php:1124
 msgid "WooCommerce is not installed"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:977
-msgid ""
-"Install and activate WooCommerce to sell support packages as products. Click"
-" the button below — no need to leave this page."
+#: includes/installers/class-supportivo-setup-wizard.php:1125
+msgid "Install and activate WooCommerce to sell support packages as products. Click the button below — no need to leave this page."
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:988
+#: includes/installers/class-supportivo-setup-wizard.php:1136
 msgid "Install & Activate WooCommerce"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:991
+#: includes/installers/class-supportivo-setup-wizard.php:1139
 msgid "Skip for now"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:1008
-msgid ""
-"WooCommerce is active. You can sell one-time support hour packages. For "
-"recurring subscriptions, you need "
+#: includes/installers/class-supportivo-setup-wizard.php:1156
+msgid "WooCommerce is active. You can sell one-time support hour packages. For recurring subscriptions, you need "
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:1022
-#: includes/installers/class-supportivo-setup-wizard.php:1155
+#: includes/installers/class-supportivo-setup-wizard.php:1170
+#: includes/installers/class-supportivo-setup-wizard.php:1303
 msgid "Enable WooCommerce support packages"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:1023
+#: includes/installers/class-supportivo-setup-wizard.php:1171
 msgid "Sell one-time support hour packages from your store."
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:1039
-#: includes/installers/class-supportivo-setup-wizard.php:1172
+#: includes/installers/class-supportivo-setup-wizard.php:1187
+#: includes/installers/class-supportivo-setup-wizard.php:1320
 msgid "Create default products"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:1040
-msgid ""
-"Automatically create Starter, Professional, and Premium support hour "
-"packages."
+#: includes/installers/class-supportivo-setup-wizard.php:1188
+msgid "Automatically create Starter, Professional, and Premium support hour packages."
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:1057
-#: includes/installers/class-supportivo-setup-wizard.php:1190
-msgid ""
-"Clients must have available support hours before they can submit a new "
-"ticket."
+#: includes/installers/class-supportivo-setup-wizard.php:1205
+#: includes/installers/class-supportivo-setup-wizard.php:1338
+msgid "Clients must have available support hours before they can submit a new ticket."
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:1073
-#: includes/installers/class-supportivo-setup-wizard.php:1206
+#: includes/installers/class-supportivo-setup-wizard.php:1221
+#: includes/installers/class-supportivo-setup-wizard.php:1354
 msgid "Enable hours expiration"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:1092
-#: includes/installers/class-supportivo-setup-wizard.php:1225
+#: includes/installers/class-supportivo-setup-wizard.php:1240
+#: includes/installers/class-supportivo-setup-wizard.php:1373
 msgid "Hours expire after (months)"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:1093
-#: includes/installers/class-supportivo-setup-wizard.php:1226
+#: includes/installers/class-supportivo-setup-wizard.php:1241
+#: includes/installers/class-supportivo-setup-wizard.php:1374
 msgid "Set how many months before purchased hours expire."
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:1106
+#: includes/installers/class-supportivo-setup-wizard.php:1254
 msgid "Want recurring subscriptions?"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:1107
-msgid ""
-"WooCommerce Subscriptions lets you sell monthly/yearly support retainers "
-"that renew automatically."
+#: includes/installers/class-supportivo-setup-wizard.php:1255
+msgid "WooCommerce Subscriptions lets you sell monthly/yearly support retainers that renew automatically."
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:1109
+#: includes/installers/class-supportivo-setup-wizard.php:1257
 msgid "Get WooCommerce Subscriptions →"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:1143
-msgid ""
-"WooCommerce and WooCommerce Subscriptions are both active. You can sell one-"
-"time packages and recurring subscriptions."
+#: includes/installers/class-supportivo-setup-wizard.php:1291
+msgid "WooCommerce and WooCommerce Subscriptions are both active. You can sell one-time packages and recurring subscriptions."
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:1156
-msgid ""
-"Sell support hour packages (one-time and subscription) from your store."
-msgstr ""
-
-#: includes/installers/class-supportivo-setup-wizard.php:1173
-msgid ""
-"Automatically create Starter, Professional and Premium support packages "
-"(one-time + subscription)."
-msgstr ""
-
-#: includes/installers/class-supportivo-setup-wizard.php:1299
-msgid "How would you like to receive tickets?"
-msgstr ""
-
-#: includes/installers/class-supportivo-setup-wizard.php:1302
-#, php-format
-msgid ""
-"Choose how clients submit support requests. Both options include the %s "
-"template."
+#: includes/installers/class-supportivo-setup-wizard.php:1304
+msgid "Sell support hour packages (one-time and subscription) from your store."
 msgstr ""
 
 #: includes/installers/class-supportivo-setup-wizard.php:1321
+msgid "Automatically create Starter, Professional and Premium support packages (one-time + subscription)."
+msgstr ""
+
+#: includes/installers/class-supportivo-setup-wizard.php:1456
+msgid "How would you like to receive tickets?"
+msgstr ""
+
+#: includes/installers/class-supportivo-setup-wizard.php:1459
+#, php-format
+msgid "Choose how clients submit support requests. Both options include the %s template."
+msgstr ""
+
+#: includes/installers/class-supportivo-setup-wizard.php:1478
 msgid "With Categories"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:1324
+#: includes/installers/class-supportivo-setup-wizard.php:1481
 #, php-format
-msgid ""
-"Clients choose from structured categories when submitting a ticket. Uses the"
-" %s template with pre-built categories and dynamic fields. Best for "
-"organised, detailed support."
+msgid "Clients choose from structured categories when submitting a ticket. Uses the %s template with pre-built categories and dynamic fields. Best for organised, detailed support."
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:1333
+#: includes/installers/class-supportivo-setup-wizard.php:1490
 msgid "Structured categories & subcategories"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:1339
+#: includes/installers/class-supportivo-setup-wizard.php:1496
 msgid "Dynamic fields per category"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:1345
+#: includes/installers/class-supportivo-setup-wizard.php:1502
 msgid "SLA priorities built in"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:1366
-msgid ""
-"Clients fill in just a subject, description, and optional file upload. No "
-"categories — fast and frictionless. Best for smaller teams or informal "
-"support."
+#: includes/installers/class-supportivo-setup-wizard.php:1523
+msgid "Clients fill in just a subject, description, and optional file upload. No categories — fast and frictionless. Best for smaller teams or informal support."
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:1373
+#: includes/installers/class-supportivo-setup-wizard.php:1530
 msgid "Subject + description only"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:1379
+#: includes/installers/class-supportivo-setup-wizard.php:1536
 msgid "Optional file attachment"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:1385
+#: includes/installers/class-supportivo-setup-wizard.php:1542
 msgid "No setup required"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:1409
+#: includes/installers/class-supportivo-setup-wizard.php:1566
 msgid "Apply & Continue"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:1541
+#: includes/installers/class-supportivo-setup-wizard.php:1720
 msgid "Supportivo is ready!"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:1543
-msgid ""
-"Your support system has been configured. Here's a summary of what was set "
-"up."
+#: includes/installers/class-supportivo-setup-wizard.php:1722
+msgid "Your support system has been configured. Here's a summary of what was set up."
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:1549
+#: includes/installers/class-supportivo-setup-wizard.php:1728
 msgid "Templates imported"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:1553
+#: includes/installers/class-supportivo-setup-wizard.php:1732
 msgid "Categories created"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:1557
+#: includes/installers/class-supportivo-setup-wizard.php:1736
 msgid "Features enabled"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:1562
+#: includes/installers/class-supportivo-setup-wizard.php:1741
 msgid "WooCommerce packages created"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:1569
+#: includes/installers/class-supportivo-setup-wizard.php:1748
 msgid "Enabled features:"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:1599
+#: includes/installers/class-supportivo-setup-wizard.php:1778
 msgid "View Templates"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:1603
+#: includes/installers/class-supportivo-setup-wizard.php:1782
 msgid "View Tickets"
 msgstr ""
 
-#: includes/installers/class-supportivo-setup-wizard.php:1607
+#: includes/installers/class-supportivo-setup-wizard.php:1786
 msgid "Go to Settings"
 msgstr ""
 
@@ -4146,150 +4336,141 @@ msgstr ""
 msgid "Basic"
 msgstr ""
 
-#: includes/support-hours/class-supportivo-support-hours-ui.php:11
-msgid "Minutes used"
-msgstr ""
-
-#: includes/support-hours/class-supportivo-support-hours-ui.php:13
-#, php-format
-msgid "Available: %1$dh %2$dm"
-msgstr ""
-
-#: includes/support-hours/class-supportivo-support-hours-wc.php:54
+#: includes/support-hours/class-supportivo-support-hours-wc.php:66
 msgid "Support Hours (One-off)"
 msgstr ""
 
-#: includes/support-hours/class-supportivo-support-hours-wc.php:138
+#: includes/support-hours/class-supportivo-support-hours-wc.php:150
 msgid "Packages"
 msgstr ""
 
-#: includes/support-hours/class-supportivo-support-hours-wc.php:140
+#: includes/support-hours/class-supportivo-support-hours-wc.php:152
 msgid "Create customer-facing packages (label, minutes, expiration)."
 msgstr ""
 
-#: includes/support-hours/class-supportivo-support-hours-wc.php:149
+#: includes/support-hours/class-supportivo-support-hours-wc.php:161
 msgid "Default minutes (fallback)"
 msgstr ""
 
-#: includes/support-hours/class-supportivo-support-hours-wc.php:153
+#: includes/support-hours/class-supportivo-support-hours-wc.php:165
 msgid "Used only if no package is selected/available."
 msgstr ""
 
-#: includes/support-hours/class-supportivo-support-hours-wc.php:158
+#: includes/support-hours/class-supportivo-support-hours-wc.php:170
 msgid "Default expiration (fallback)"
 msgstr ""
 
-#: includes/support-hours/class-supportivo-support-hours-wc.php:160
+#: includes/support-hours/class-supportivo-support-hours-wc.php:172
 msgid "Never"
 msgstr ""
 
-#: includes/support-hours/class-supportivo-support-hours-wc.php:161
+#: includes/support-hours/class-supportivo-support-hours-wc.php:173
 msgid "After X days"
 msgstr ""
 
-#: includes/support-hours/class-supportivo-support-hours-wc.php:162
+#: includes/support-hours/class-supportivo-support-hours-wc.php:174
 msgid "After 1 year"
 msgstr ""
 
-#: includes/support-hours/class-supportivo-support-hours-wc.php:168
+#: includes/support-hours/class-supportivo-support-hours-wc.php:180
 msgid "Default expiry days (fallback)"
 msgstr ""
 
-#: includes/support-hours/class-supportivo-support-hours-wc.php:174
+#: includes/support-hours/class-supportivo-support-hours-wc.php:186
 msgid "Renewal behavior"
 msgstr ""
 
-#: includes/support-hours/class-supportivo-support-hours-wc.php:176
+#: includes/support-hours/class-supportivo-support-hours-wc.php:188
 msgid "Add to balance"
 msgstr ""
 
-#: includes/support-hours/class-supportivo-support-hours-wc.php:177
+#: includes/support-hours/class-supportivo-support-hours-wc.php:189
 #: includes/support-hours/class-supportivo-support-subscription-wc.php:62
 msgid "Reset balance then add"
 msgstr ""
 
-#: includes/support-hours/class-supportivo-support-hours-wc.php:231
+#: includes/support-hours/class-supportivo-support-hours-wc.php:244
 msgid "Select your package"
 msgstr ""
 
-#: includes/support-hours/class-supportivo-support-hours-wc.php:239
-#: templates/support-hours-packages/layout.php:84
+#: includes/support-hours/class-supportivo-support-hours-wc.php:252
+#: templates/support-hours-packages/layout.php:86
 msgid "Valid 1 year"
 msgstr ""
 
-#: includes/support-hours/class-supportivo-support-hours-wc.php:241
-#: templates/support-hours-packages/layout.php:86
+#: includes/support-hours/class-supportivo-support-hours-wc.php:254
+#: templates/support-hours-packages/layout.php:88
 #, php-format
 msgid "Valid %d days"
 msgstr ""
 
-#: includes/support-hours/class-supportivo-support-hours-wc.php:243
-#: templates/support-hours-packages/layout.php:88
+#: includes/support-hours/class-supportivo-support-hours-wc.php:256
+#: templates/support-hours-packages/layout.php:90
 msgid "Never expires"
 msgstr ""
 
-#: includes/support-hours/class-supportivo-support-hours-wc.php:343
+#: includes/support-hours/class-supportivo-support-hours-wc.php:357
 msgid "Package"
 msgstr ""
 
-#: includes/support-hours/class-supportivo-support-hours.php:173
-#: includes/support-hours/class-supportivo-support-hours.php:200
+#: includes/support-hours/class-supportivo-support-hours.php:174
+#: includes/support-hours/class-supportivo-support-hours.php:201
 #: includes/views/class-supportivo-files-dashboard-view.php:123
 #: templates/support-hours/layout.php:24
 msgid "Admin"
 msgstr ""
 
-#: includes/support-hours/class-supportivo-support-hours.php:174
+#: includes/support-hours/class-supportivo-support-hours.php:175
 #: templates/support-hours/layout.php:26
 msgid "Manual"
 msgstr ""
 
-#: includes/support-hours/class-supportivo-support-hours.php:176
+#: includes/support-hours/class-supportivo-support-hours.php:177
 #: templates/support-hours/layout.php:27
 msgid "Subscription"
 msgstr ""
 
-#: includes/support-hours/class-supportivo-support-hours.php:177
 #: includes/support-hours/class-supportivo-support-hours.php:178
+#: includes/support-hours/class-supportivo-support-hours.php:179
 msgid "Test"
 msgstr ""
 
-#: includes/support-hours/class-supportivo-support-hours.php:179
+#: includes/support-hours/class-supportivo-support-hours.php:180
 msgid "System"
 msgstr ""
 
-#: includes/support-hours/class-supportivo-support-hours.php:183
+#: includes/support-hours/class-supportivo-support-hours.php:184
 msgid "Credits added by admin"
 msgstr ""
 
-#: includes/support-hours/class-supportivo-support-hours.php:184
+#: includes/support-hours/class-supportivo-support-hours.php:185
 msgid "Hours deducted by admin"
 msgstr ""
 
-#: includes/support-hours/class-supportivo-support-hours.php:185
+#: includes/support-hours/class-supportivo-support-hours.php:186
 msgid "Used on ticket"
 msgstr ""
 
-#: includes/support-hours/class-supportivo-support-hours.php:186
 #: includes/support-hours/class-supportivo-support-hours.php:187
+#: includes/support-hours/class-supportivo-support-hours.php:188
 msgid "Balance reset"
 msgstr ""
 
-#: includes/support-hours/class-supportivo-support-hours.php:188
+#: includes/support-hours/class-supportivo-support-hours.php:189
 msgid "Renewal reset"
 msgstr ""
 
-#: includes/support-hours/class-supportivo-support-hours.php:206
+#: includes/support-hours/class-supportivo-support-hours.php:207
 #, php-format
 msgid "Subscription activated #%s"
 msgstr ""
 
-#: includes/support-hours/class-supportivo-support-hours.php:212
+#: includes/support-hours/class-supportivo-support-hours.php:213
 #, php-format
 msgid "Subscription renewal #%s"
 msgstr ""
 
-#: includes/support-hours/class-supportivo-support-hours.php:218
+#: includes/support-hours/class-supportivo-support-hours.php:219
 #, php-format
 msgid "Order #%s"
 msgstr ""
@@ -4348,83 +4529,84 @@ msgid "Unknown"
 msgstr ""
 
 #: includes/views/class-supportivo-files-dashboard-view.php:138
-#: includes/views/class-supportivo-tickets-list-view.php:125
+#: includes/views/class-supportivo-tickets-list-view.php:126
 #: templates/tickets/sidebar/details.php:81
 #, php-format
 msgid "%s ago"
 msgstr ""
 
-#: includes/views/class-supportivo-tickets-list-view.php:91
+#: includes/views/class-supportivo-tickets-list-view.php:92
 msgid "General"
 msgstr ""
 
 #: templates/dashboard/layout.php:15
-#: templates/support-hours-packages/layout.php:11
+#: templates/support-hours-packages/layout.php:13
 #: templates/support-hours/layout.php:15
 msgctxt "hour abbreviation"
 msgid "h"
 msgstr ""
 
 #: templates/dashboard/layout.php:16
-#: templates/support-hours-packages/layout.php:12
+#: templates/support-hours-packages/layout.php:14
 #: templates/support-hours/layout.php:16
 msgctxt "minute abbreviation"
 msgid "m"
 msgstr ""
 
-#: templates/dashboard/layout.php:43
+#: templates/dashboard/layout.php:52
 msgid "Remaining balance"
 msgstr ""
 
-#: templates/dashboard/layout.php:45
+#: templates/dashboard/layout.php:54
 msgid "View history & buy hours →"
 msgstr ""
 
-#: templates/dashboard/layout.php:51
+#: templates/dashboard/layout.php:60
 msgid "Open Tickets"
 msgstr ""
 
-#: templates/dashboard/layout.php:55
+#: templates/dashboard/layout.php:64
 msgid "From the last 5 (all users)"
 msgstr ""
 
-#: templates/dashboard/layout.php:56
+#: templates/dashboard/layout.php:65
 msgid "From your last 5 tickets"
 msgstr ""
 
-#: templates/dashboard/layout.php:60
+#: templates/dashboard/layout.php:69
 msgid "View all tickets →"
 msgstr ""
 
-#: templates/dashboard/layout.php:66
+#: templates/dashboard/layout.php:75
 msgid "Need help?"
 msgstr ""
 
-#: templates/dashboard/layout.php:67
+#: templates/dashboard/layout.php:76
 msgid "Open a new ticket"
 msgstr ""
 
-#: templates/dashboard/layout.php:68
+#: templates/dashboard/layout.php:77
 msgid "Our team will get back to you shortly."
 msgstr ""
 
-#: templates/dashboard/layout.php:80
+#: templates/dashboard/layout.php:89
 msgid "Recent Tickets"
 msgstr ""
 
-#: templates/dashboard/layout.php:81
+#: templates/dashboard/layout.php:90
 msgid "View all →"
 msgstr ""
 
-#: templates/dashboard/layout.php:86
+#: templates/dashboard/layout.php:95
 msgid "No tickets yet."
 msgstr ""
 
-#: templates/dashboard/layout.php:88
+#: templates/dashboard/layout.php:97
 msgid "Create your first ticket →"
 msgstr ""
 
-#: templates/files/modal-upload.php:20 templates/files/toolbar.php:65
+#: templates/files/modal-upload.php:20
+#: templates/files/toolbar.php:65
 msgid "Upload file"
 msgstr ""
 
@@ -4436,17 +4618,20 @@ msgstr ""
 msgid "Drop file here"
 msgstr ""
 
-#: templates/files/modal-upload.php:45 templates/tickets/list/new.php:182
+#: templates/files/modal-upload.php:45
+#: templates/tickets/list/new.php:184
 #: templates/tickets/partials/reply-form.php:77
 msgid "or"
 msgstr ""
 
-#: templates/files/modal-upload.php:45 templates/tickets/list/new.php:183
+#: templates/files/modal-upload.php:45
+#: templates/tickets/list/new.php:185
 #: templates/tickets/partials/reply-form.php:77
 msgid "browse"
 msgstr ""
 
-#: templates/files/modal-upload.php:49 templates/tickets/list/new.php:187
+#: templates/files/modal-upload.php:49
+#: templates/tickets/list/new.php:189
 #: templates/tickets/partials/reply-form.php:81
 msgid "PNG, JPG, PDF up to 10MB"
 msgstr ""
@@ -4455,11 +4640,13 @@ msgstr ""
 msgid "Start upload"
 msgstr ""
 
-#: templates/files/pagination.php:12 templates/tickets/list/pagination.php:6
+#: templates/files/pagination.php:12
+#: templates/tickets/list/pagination.php:6
 msgid "← Previous"
 msgstr ""
 
-#: templates/files/pagination.php:26 templates/tickets/list/pagination.php:14
+#: templates/files/pagination.php:26
+#: templates/tickets/list/pagination.php:14
 msgid "Next →"
 msgstr ""
 
@@ -4531,38 +4718,36 @@ msgstr ""
 msgid "Disable email notifications for my tickets"
 msgstr ""
 
-#: templates/support-hours-packages.php:11
+#: templates/support-hours-packages.php:13
 msgid "Support hours are not enabled."
 msgstr ""
 
-#: templates/support-hours-packages.php:18
+#: templates/support-hours-packages.php:20
 msgid "To purchase support hours, please contact us."
 msgstr ""
 
-#: templates/support-hours-packages.php:22
+#: templates/support-hours-packages.php:24
 msgid "Contact Us"
 msgstr ""
 
-#: templates/support-hours-packages/layout.php:24
+#: templates/support-hours-packages/layout.php:26
 msgid "Your current balance"
 msgstr ""
 
-#: templates/support-hours-packages/layout.php:30
+#: templates/support-hours-packages/layout.php:32
 msgid "View history →"
 msgstr ""
 
-#: templates/support-hours-packages/layout.php:36
-msgid ""
-"No support packages available at the moment. Please check back soon or "
-"contact us."
+#: templates/support-hours-packages/layout.php:38
+msgid "No support packages available at the moment. Please check back soon or contact us."
 msgstr ""
 
-#: templates/support-hours-packages/layout.php:41
+#: templates/support-hours-packages/layout.php:43
 msgid "Choose a package"
 msgstr ""
 
-#: templates/support-hours-packages/layout.php:110
-#: templates/support-hours-packages/layout.php:120
+#: templates/support-hours-packages/layout.php:115
+#: templates/support-hours-packages/layout.php:125
 msgid "Add to Cart"
 msgstr ""
 
@@ -4582,13 +4767,13 @@ msgstr ""
 msgid "No support hours available."
 msgstr ""
 
-#: templates/support-hours/layout.php:57 templates/tickets/list/new.php:51
+#: templates/support-hours/layout.php:57
+#: templates/tickets/list/new.php:52
 msgid "Buy Support Hours"
 msgstr ""
 
 #: templates/support-hours/layout.php:61
-msgid ""
-"Please contact your administrator to add support hours to your account."
+msgid "Please contact your administrator to add support hours to your account."
 msgstr ""
 
 #: templates/support-hours/layout.php:69
@@ -4599,7 +4784,7 @@ msgstr ""
 msgid "No activity yet."
 msgstr ""
 
-#: templates/tickets/layout.php:8
+#: templates/tickets/layout.php:11
 msgid "Support Ticket"
 msgstr ""
 
@@ -4612,64 +4797,60 @@ msgid "Support hours required"
 msgstr ""
 
 #: templates/tickets/list/new.php:37
-msgid ""
-"You don't have any remaining support hours to open a new ticket. Please "
-"purchase a support hours package to continue."
+msgid "You don't have any remaining support hours to open a new ticket. Please purchase a support hours package to continue."
 msgstr ""
 
 #: templates/tickets/list/new.php:39
-msgid ""
-"You don't have any remaining support hours to open a new ticket. Please "
-"contact your administrator to add support hours to your account."
+msgid "You don't have any remaining support hours to open a new ticket. Please contact your administrator to add support hours to your account."
 msgstr ""
 
 #: templates/tickets/list/new.php:46
 msgid "Close"
 msgstr ""
 
-#: templates/tickets/list/new.php:73
+#: templates/tickets/list/new.php:75
 msgid "-- Select Category --"
 msgstr ""
 
-#: templates/tickets/list/new.php:85
+#: templates/tickets/list/new.php:87
 msgid "Subcategory"
 msgstr ""
 
-#: templates/tickets/list/new.php:88
+#: templates/tickets/list/new.php:90
 msgid "-- Select Subcategory --"
 msgstr ""
 
-#: templates/tickets/list/new.php:95
+#: templates/tickets/list/new.php:97
 msgid "Specific Issue"
 msgstr ""
 
-#: templates/tickets/list/new.php:98
+#: templates/tickets/list/new.php:100
 msgid "-- Select Specific Issue --"
 msgstr ""
 
-#: templates/tickets/list/new.php:111
+#: templates/tickets/list/new.php:113
 msgid "Subject"
 msgstr ""
 
-#: templates/tickets/list/new.php:118
+#: templates/tickets/list/new.php:120
 msgid "Brief description of your issue"
 msgstr ""
 
-#: templates/tickets/list/new.php:131
+#: templates/tickets/list/new.php:133
 msgid "Provide detailed information about your issue"
 msgstr ""
 
-#: templates/tickets/list/new.php:142
+#: templates/tickets/list/new.php:144
 msgid "-- Select Domain --"
 msgstr ""
 
-#: templates/tickets/list/new.php:181
+#: templates/tickets/list/new.php:183
 #: templates/tickets/partials/reply-form.php:77
 msgid "Drop files here"
 msgstr ""
 
 #: templates/tickets/list/row.php:68
-#: templates/tickets/partials/header-card.php:31
+#: templates/tickets/partials/header-card.php:32
 #, php-format
 msgid "Created %s"
 msgstr ""
@@ -4768,22 +4949,18 @@ msgstr ""
 msgid "Last Updated"
 msgstr ""
 
-#: templates/tickets/single.php:34
+#: templates/tickets/single.php:36
 msgid "Confirm action"
 msgstr ""
 
-#: templates/tickets/single.php:38
+#: templates/tickets/single.php:40
 msgid "Are you sure you want to continue?"
 msgstr ""
 
-#: templates/tickets/single.php:44
+#: templates/tickets/single.php:46
 msgid "Minutes spent on this ticket"
 msgstr ""
 
-#: templates/tickets/single.php:57
+#: templates/tickets/single.php:59
 msgid "Enter the time spent before closing the ticket."
-msgstr ""
-
-#: templates/tickets/single.php:75
-msgid "Confirm"
 msgstr ""

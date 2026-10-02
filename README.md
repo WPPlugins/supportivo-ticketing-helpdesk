@@ -5,7 +5,7 @@
 Supportivo turns any WordPress site into a branded client support portal. Clients submit tickets, upload files, and track support hours — all from a clean frontend portal.
 
 **Plugin:** `supportivo-core`  
-**Version:** 1.0.0  
+**Version:** 1.0.1  
 **Author:** [Codiji](https://getsupportivo.com)  
 **License:** Commercial (Free + PRO via Freemius)
 

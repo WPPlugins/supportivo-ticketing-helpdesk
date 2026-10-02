@@ -4,7 +4,7 @@ Tags: support, helpdesk, tickets, customer support, woocommerce
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -67,7 +67,7 @@ Pick a Business Type template — Developer, Designer, Accountant, or Digital Ag
 2. **Activation** creates the plugin's database tables and a first set of client-portal pages automatically — you'll see a one-time admin notice listing them, each with a clickable link.
 3. **Click** Start Setup on that notice to launch the Setup Wizard, and choose which modules you need (File Manager, Support Hours, Email Notifications, Profile Page, etc). You can always change these later from Settings.
 4. **If you're on Premium** and plan to sell support-hour packages, either install WooCommerce first or let the wizard's WooCommerce step install and activate it for you.
-5. **Invite** your first client from Supportivo → Clients in your WordPress admin — they'll receive an email to set their password, and can submit their first ticket as soon as they log in.
+5. **Send** the Login page link (created automatically) to your first client so they can create an account and submit their first ticket.
 
 == Frequently Asked Questions ==
 
@@ -111,6 +111,11 @@ Supportivo ships with Greek and English translations built in, and is fully tran
 
 == Changelog ==
 
+= 1.0.1 =
+* Completed the Greek (el) translation: every translatable string in the plugin is now translated, including the Clients page and client invite flow, the client invite email, the Setup Wizard re-run prompt, and the portal's notice dialogs
+* Regenerated the bundled translation template (.pot) from the current code and removed strings that are no longer used
+* Fixed: the level filter on the Logs screen now shows translated level names (Error, Warning, Info, Debug) instead of always showing them in English
+
 = 1.0.0 =
 * Initial release
 * Ticket system with a simple submission form, threaded replies, and automatic status updates
@@ -121,13 +126,15 @@ Supportivo ships with Greek and English translations built in, and is fully tran
 * Frontend client profile page
 * Client self-service ticket closing, with staff hours follow-up
 * Guided Setup Wizard
-* Admin-only client invite flow (Supportivo → Clients), with automatic redirect to the client dashboard after login
 * Business Type templates and full category-based ticketing with automatic priorities (Premium)
 * Staff Management with CSV import/export (Premium)
 * WooCommerce support hour packages (Premium)
 * Custom email templates (Premium)
 
 == Upgrade Notice ==
+
+= 1.0.1 =
+Completes the Greek translation of the plugin.
 
 = 1.0.0 =
 Initial release.

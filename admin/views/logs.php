@@ -100,7 +100,7 @@ $all_levels = ['error', 'warning', 'info', 'debug'];
                     <option value=""><?php esc_html_e('All levels', 'supportivo-ticketing-helpdesk'); ?></option>
                     <?php foreach ($all_levels as $l): ?>
                         <option value="<?php echo esc_attr($l); ?>" <?php selected($level, $l); ?>>
-                            <?php echo esc_html(ucfirst($l)); ?>
+                            <?php echo esc_html($level_meta[$l]['label'] ?? ucfirst($l)); ?>
                         </option>
                     <?php endforeach; ?>
                 </select>
