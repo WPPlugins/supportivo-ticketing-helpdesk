@@ -4,7 +4,7 @@ Tags: support, helpdesk, tickets, customer support, woocommerce
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -109,7 +109,27 @@ Supportivo ships with Greek and English translations built in, and is fully tran
 6. The client portal ticket list — front-end submission and follow-up, with the support-hours balance visible to the client.
 7. The client portal's Buy Support Hours screen — any package size or price, with the balance auto-deducted and visible to the client. (Premium)
 
+== External services ==
+
+This plugin bundles the Freemius SDK (in `vendor/freemius/`). Freemius is a third-party service provided by Freemius, Inc. Supportivo uses it for the opt-in connection, the deactivation feedback form, the upgrade and checkout flow, and Premium licensing and updates.
+
+The SDK communicates with `api.freemius.com`, `wp.freemius.com` and `checkout.freemius.com`. The data sent, and when:
+
+* **When an administrator accepts the opt-in screen:** the administrator's first name, last name and email address; the site's homepage URL and a hashed site identifier; the plugin and SDK versions; and whether the plugin is active and whether it is the Premium version. Two further groups are optional: the WordPress and PHP versions, site language and site title; and the names, slugs, versions and active status of installed plugins and themes.
+* **After opting in:** when the plugin is deactivated or uninstalled, and during a periodic background sync, the SDK sends updated values of the data above, including whether the plugin is still active or has been uninstalled.
+* **Deactivation feedback form:** if an administrator submits the form shown when deactivating the plugin, the selected reason and any comment (up to 128 characters) are sent. On a site that has not opted in, ticking "Anonymous feedback" sends them with only the hashed site identifier; otherwise they are sent together with the opt-in data listed above.
+* **Upgrading to Premium:** the checkout is loaded from `checkout.freemius.com` when an administrator opens it, and the details entered there are sent to Freemius. Activating a Premium license sends the license key to Freemius, and the SDK's activation screen also requests the "License Essentials" permission, which covers the homepage URL, plugin version and SDK version. The Premium version contacts Freemius to check for and download updates.
+
+The opt-in data above is sent when an administrator accepts the opt-in screen, or submits the deactivation feedback form without ticking "Anonymous feedback". The background sync runs only on sites that have opted in.
+
+Freemius [Terms of Service](https://freemius.com/terms/) and [Privacy Policy](https://freemius.com/privacy/).
+
 == Changelog ==
+
+= 1.0.2 =
+* Corrected the license statement in README.md to GPLv2 or later
+* Added an External services section to this readme describing the Freemius SDK
+* Removed the inactive Staff page file and the business template data files from the free package
 
 = 1.0.1 =
 * Completed the Greek (el) translation: every translatable string in the plugin is now translated, including the Clients page and client invite flow, the client invite email, the Setup Wizard re-run prompt, and the portal's notice dialogs
