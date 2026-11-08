@@ -5,20 +5,7 @@ class Supportivo_Tickets_New_View {
 
     public static function build(): array {
 
-        // Active template — Templates/Categories are Premium only
-        // (class-supportivo.php loads them conditionally).
-        $template = class_exists('Supportivo_Templates') ? Supportivo_Templates::get_active_template() : null;
-        $template_id = $template ? (int) $template->id : 0;
-
-        // Level 1 categories
-        $categories = $template_id
-            ? Supportivo_Categories::get_all([
-                'template_id' => $template_id,
-                'level'       => 1,
-                'is_active'   => true,
-                'per_page'    => 9999,
-            ])
-            : [];
+        $form = apply_filters('supportivo_new_ticket_form_data', ['template_id' => 0, 'categories' => []]);
 
         // User domains
         $domains = class_exists('Supportivo_Domains')
@@ -26,8 +13,8 @@ class Supportivo_Tickets_New_View {
             : [];
 
         return [
-            'template_id' => $template_id,
-            'categories'  => $categories,
+            'template_id' => $form['template_id'],
+            'categories'  => $form['categories'],
             'domains'     => $domains,
             'nonce'       => wp_create_nonce('supportivo_ticket'),
         ];

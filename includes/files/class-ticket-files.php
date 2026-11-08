@@ -108,12 +108,12 @@ class Supportivo_Ticket_Files {
      * <input type="file" name="fields[FIELD_ID]"> (see
      * renderDynamicFields() in assets/js/supportivo.js) — that lands here in
      * $_FILES['fields'][...][FIELD_ID], never in $_POST['fields'][FIELD_ID]
-     * (which is what Supportivo_Dynamic_Fields::save() reads for every other
+     * (which is what the dynamic-fields handler reads for every other
      * field type), so it needs its own upload pass, reusing the same
      * provider/storage path as the attachments[] handling above. The
      * resulting file's permission-checked download URL is stored as the
      * field's meta value — 'field_' . $field_id, matching the meta key
-     * Supportivo_Dynamic_Fields::save() already uses for text-type fields —
+     * the dynamic-fields handler already uses for text-type fields —
      * so the ticket view's existing custom-fields renderer
      * (templates/tickets/partials/header-card.php) picks it up and
      * auto-links it with no template changes needed.

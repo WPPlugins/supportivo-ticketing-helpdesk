@@ -17,7 +17,7 @@ class Supportivo_Template_Loader {
         }
 
         // Plugin default
-        $plugin_path = SUPPORTIVO_PATH . 'templates/' . $template;
+        $plugin_path = apply_filters('supportivo_template_path', SUPPORTIVO_PATH . 'templates/' . $template, $template);
         if (file_exists($plugin_path)) {
             ob_start();
             extract($vars, EXTR_SKIP);

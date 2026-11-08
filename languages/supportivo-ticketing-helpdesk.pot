@@ -4964,3 +4964,9 @@ msgstr ""
 #: templates/tickets/single.php:59
 msgid "Enter the time spent before closing the ticket."
 msgstr ""
+
+msgid "Supportivo Premium is active, so the free version is not running."
+msgstr ""
+
+msgid "Supportivo Premium was activated and the free version was deactivated automatically. Your tickets, users and settings are unchanged."
+msgstr ""

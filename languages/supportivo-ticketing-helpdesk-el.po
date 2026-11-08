@@ -4987,3 +4987,9 @@ msgstr "Λεπτά που δαπανήθηκαν για αυτό το αίτημ
 #: templates/tickets/single.php:59
 msgid "Enter the time spent before closing the ticket."
 msgstr "Εισάγετε τον χρόνο που αφιερώθηκε πριν κλείσετε το αίτημα."
+
+msgid "Supportivo Premium is active, so the free version is not running."
+msgstr "Το Supportivo Premium είναι ενεργό, οπότε η δωρεάν έκδοση δεν εκτελείται."
+
+msgid "Supportivo Premium was activated and the free version was deactivated automatically. Your tickets, users and settings are unchanged."
+msgstr "Το Supportivo Premium ενεργοποιήθηκε και η δωρεάν έκδοση απενεργοποιήθηκε αυτόματα. Τα αιτήματα, οι χρήστες και οι ρυθμίσεις σας παραμένουν ως είχαν."

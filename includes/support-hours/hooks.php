@@ -2,14 +2,6 @@
 defined('ABSPATH') || exit;
 
 /**
- * Boot modules (Woo sync etc.)
- * (Αν έχεις τις κλάσεις ήδη, άφησέ το.)
- */
-if (class_exists('Supportivo_Support_Hours_WC')) {
-    Supportivo_Support_Hours_WC::init();
-}
-
-/**
  * Ensure schema supports signed minutes for debits.
  */
 add_action('admin_init', function () {

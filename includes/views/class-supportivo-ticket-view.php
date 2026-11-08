@@ -49,20 +49,7 @@ class Supportivo_Ticket_View {
             ?? $meta['category_id']
             ?? null;
 
-        if ($category_id && class_exists('Supportivo_Categories')) {
-            $visited = [];
-            $current = Supportivo_Categories::get($category_id);
-            while ($current) {
-                // Cycle guard — a corrupted parent_id chain must never hang the request.
-                if (isset($visited[$current->id])) break;
-                $visited[$current->id] = true;
-
-                array_unshift($breadcrumb, Supportivo_Labels::label($current->name));
-                $current = $current->parent_id
-                    ? Supportivo_Categories::get($current->parent_id)
-                    : null;
-            }
-        }
+        $breadcrumb = apply_filters('supportivo_ticket_breadcrumb', $breadcrumb, $category_id);
 
         /** ----------------------------------------
          * USER
@@ -101,24 +88,7 @@ class Supportivo_Ticket_View {
          * ------------------------------------- */
         $custom_fields = [];
 
-        if (!empty($meta['template_id']) && class_exists('Supportivo_Template_Fields')) {
-            $fields = Supportivo_Template_Fields::get_all([
-                'template_id' => (int) $meta['template_id'],
-                'per_page'    => 9999,
-            ]);
-
-            foreach ($fields as $field) {
-                $key = 'field_' . $field->id;
-                if (!empty($meta[$key])) {
-                    $custom_fields[] = [
-                        'label' => Supportivo_Labels::label($field->field_label),
-                        'value' => $meta[$key],
-                        'type'  => $field->field_type,
-                        'key'   => $field->field_key,
-                    ];
-                }
-            }
-        }
+        $custom_fields = apply_filters('supportivo_ticket_custom_fields', $custom_fields, $meta);
 
         /** ----------------------------------------
          * FINAL CONTEXT (LOCKED CONTRACT)

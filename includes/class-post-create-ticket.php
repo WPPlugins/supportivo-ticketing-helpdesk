@@ -72,7 +72,7 @@ class Supportivo_Post_Create_Ticket
         // every value is run through sanitize_textarea_field() (strips
         // dangerous markup, keeps line breaks) IN ADDITION TO, not instead
         // of, the type-aware sanitizer that the real listener,
-        // Supportivo_Dynamic_Fields::save(), still applies per field type
+        // the dynamic-fields handler, still applies per field type
         // (wp_kses_post for textarea, sanitize_email, esc_url_raw, etc.).
         do_action('supportivo_ticket_dynamic_fields', $ticket_id, map_deep(wp_unslash($_POST), 'sanitize_textarea_field'));
         do_action('supportivo_ticket_created',        $ticket_id, $user_id, $message_id);
