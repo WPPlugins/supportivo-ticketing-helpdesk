@@ -103,9 +103,7 @@ msgstr "Όνομα Κατηγορίας"
 msgid "e.g. Website Issues"
 msgstr "π.χ. Θέματα Ιστοσελίδας"
 
-#: admin/categories.php:228 admin/templates.php:120
-#: includes/class-labels.php:1208 templates/support-hours/layout.php:84
-#: templates/tickets/list/new.php:126
+#: admin/categories.php:228 admin/templates.php:120 includes/class-labels.php:1208 templates/support-hours/layout.php:84 templates/tickets/list/new.php:126
 msgid "Description"
 msgstr "Περιγραφή"
 
@@ -145,8 +143,7 @@ msgstr "— Μη καθορισμένο"
 msgid "Bug / Problem"
 msgstr "Σφάλμα / Πρόβλημα"
 
-#: admin/categories.php:262 admin/categories.php:448
-#: includes/class-labels.php:82 includes/class-labels.php:1154
+#: admin/categories.php:262 admin/categories.php:448 includes/class-labels.php:82 includes/class-labels.php:1154
 msgid "Change Request"
 msgstr "Αίτημα Αλλαγής"
 
@@ -166,9 +163,7 @@ msgstr "Αίτημα Λειτουργίας"
 msgid "Content Update"
 msgstr "Ενημέρωση Περιεχομένου"
 
-#: admin/categories.php:271 admin/categories.php:484
-#: admin/views/settings.php:168 admin/views/tickets.php:110
-#: includes/class-labels.php:1396 templates/tickets/sidebar/details.php:42
+#: admin/categories.php:271 admin/categories.php:484 admin/views/settings.php:168 admin/views/tickets.php:110 includes/class-labels.php:1396 templates/tickets/sidebar/details.php:42
 msgid "Priority"
 msgstr "Προτεραιότητα"
 
@@ -220,8 +215,7 @@ msgstr "Μεταδεδομένα"
 msgid "Created:"
 msgstr "Δημιουργήθηκε:"
 
-#: admin/categories.php:320 admin/categories.php:324
-#: includes/class-admin.php:444 templates/tickets/sidebar/details.php:58
+#: admin/categories.php:320 admin/categories.php:324 includes/class-admin.php:444 templates/tickets/sidebar/details.php:58
 msgid "N/A"
 msgstr "Δ/Υ"
 
@@ -233,14 +227,11 @@ msgstr "Ενημερώθηκε:"
 msgid "Delete Category"
 msgstr "Διαγραφή Κατηγορίας"
 
-#: admin/categories.php:341 admin/categories.php:388 admin/templates.php:127
-#: admin/views/logs.php:65 templates/files/modal-upload.php:62
-#: templates/tickets/list/new.php:204 templates/tickets/single.php:69
+#: admin/categories.php:341 admin/categories.php:388 admin/templates.php:127 admin/views/logs.php:65 templates/files/modal-upload.php:62 templates/tickets/list/new.php:204 templates/tickets/single.php:69
 msgid "Cancel"
 msgstr "Ακύρωση"
 
-#: admin/categories.php:346 admin/templates.php:210
-#: templates/profile/layout.php:131
+#: admin/categories.php:346 admin/templates.php:210 templates/profile/layout.php:131
 msgid "Save Changes"
 msgstr "Αποθήκευση Αλλαγών"
 
@@ -316,8 +307,7 @@ msgstr "Αναζήτηση κατηγοριών…"
 msgid "All Types"
 msgstr "Όλοι οι Τύποι"
 
-#: admin/categories.php:447 includes/class-labels.php:81
-#: includes/class-labels.php:1136
+#: admin/categories.php:447 includes/class-labels.php:81 includes/class-labels.php:1136
 msgid "Bug"
 msgstr "Σφάλμα"
 
@@ -325,8 +315,7 @@ msgstr "Σφάλμα"
 msgid "Request"
 msgstr "Αίτημα"
 
-#: admin/categories.php:450 includes/class-labels.php:83
-#: includes/class-labels.php:1485
+#: admin/categories.php:450 includes/class-labels.php:83 includes/class-labels.php:1485
 msgid "Support"
 msgstr "Υποστήριξη"
 
@@ -342,29 +331,19 @@ msgstr "Περιεχόμενο"
 msgid "All Priorities"
 msgstr "Όλες οι Προτεραιότητες"
 
-#: admin/categories.php:456 admin/views/settings.php:159
-#: includes/class-labels.php:40 includes/class-labels.php:1178
+#: admin/categories.php:456 admin/views/settings.php:159 includes/class-labels.php:40 includes/class-labels.php:1178
 msgid "Critical"
 msgstr "Κρίσιμο"
 
-#: admin/categories.php:457 admin/views/settings.php:160
-#: includes/class-labels.php:41 includes/class-labels.php:1269
-#: templates/tickets/list/row.php:19 templates/tickets/partials/header.php:11
-#: templates/tickets/sidebar/details.php:8
+#: admin/categories.php:457 admin/views/settings.php:160 includes/class-labels.php:41 includes/class-labels.php:1269 templates/tickets/list/row.php:19 templates/tickets/partials/header.php:11 templates/tickets/sidebar/details.php:8
 msgid "High"
 msgstr "Υψηλό"
 
-#: admin/categories.php:458 admin/views/settings.php:161
-#: includes/class-labels.php:42 includes/class-labels.php:1329
-#: templates/tickets/list/row.php:18 templates/tickets/partials/header.php:10
-#: templates/tickets/sidebar/details.php:7
+#: admin/categories.php:458 admin/views/settings.php:161 includes/class-labels.php:42 includes/class-labels.php:1329 templates/tickets/list/row.php:18 templates/tickets/partials/header.php:10 templates/tickets/sidebar/details.php:7
 msgid "Medium"
 msgstr "Μεσαίο"
 
-#: admin/categories.php:459 admin/views/settings.php:162
-#: includes/class-labels.php:44 includes/class-labels.php:1327
-#: templates/tickets/list/row.php:16 templates/tickets/partials/header.php:8
-#: templates/tickets/sidebar/details.php:5
+#: admin/categories.php:459 admin/views/settings.php:162 includes/class-labels.php:44 includes/class-labels.php:1327 templates/tickets/list/row.php:16 templates/tickets/partials/header.php:8 templates/tickets/sidebar/details.php:5
 msgid "Low"
 msgstr "Χαμηλό"
 
@@ -389,13 +368,11 @@ msgstr ""
 msgid "Add First Category"
 msgstr "Προσθήκη Πρώτης Κατηγορίας"
 
-#: admin/categories.php:482 templates/tickets/list/new.php:72
-#: templates/tickets/sidebar/details.php:56
+#: admin/categories.php:482 templates/tickets/list/new.php:72 templates/tickets/sidebar/details.php:56
 msgid "Category"
 msgstr "Κατηγορία"
 
-#: admin/categories.php:485 admin/views/staff.php:83
-#: templates/files/table.php:27
+#: admin/categories.php:485 admin/views/staff.php:83 templates/files/table.php:27
 msgid "Actions"
 msgstr "Ενέργειες"
 
@@ -403,8 +380,7 @@ msgstr "Ενέργειες"
 msgid "Edit"
 msgstr "Επεξεργασία"
 
-#: admin/categories.php:540 admin/categories.php:598 admin/categories.php:646
-#: admin/templates.php:305 admin/templates.php:314
+#: admin/categories.php:540 admin/categories.php:598 admin/categories.php:646 admin/templates.php:305 admin/templates.php:314
 msgid "Delete"
 msgstr "Διαγραφή"
 
@@ -412,14 +388,11 @@ msgstr "Διαγραφή"
 msgid "Custom categories are a Supportivo PRO feature."
 msgstr "Οι προσαρμοσμένες κατηγορίες είναι λειτουργία του Supportivo PRO."
 
-#: admin/categories.php:668 admin/templates.php:345 admin/views/settings.php:90
-#: admin/views/settings.php:134 admin/views/settings.php:303
+#: admin/categories.php:668 admin/templates.php:345 admin/views/settings.php:90 admin/views/settings.php:134 admin/views/settings.php:303
 msgid "Upgrade to PRO"
 msgstr "Αναβάθμιση σε PRO"
 
-#: admin/templates.php:15 includes/class-installer.php:358
-#: includes/class-installer.php:368 includes/class-installer.php:391
-#: includes/class-installer.php:700
+#: admin/templates.php:15 includes/class-installer.php:358 includes/class-installer.php:368 includes/class-installer.php:391 includes/class-installer.php:700
 msgid "Quick Ticket"
 msgstr "Γρήγορο Αίτημα"
 
@@ -468,8 +441,7 @@ msgstr "Σύντομη περιγραφή για τον σκοπό αυτού τ
 msgid "Create Template"
 msgstr "Δημιουργία Προτύπου"
 
-#: admin/templates.php:144 admin/templates.php:338 includes/class-admin.php:266
-#: includes/class-admin.php:267
+#: admin/templates.php:144 admin/templates.php:338 includes/class-admin.php:266 includes/class-admin.php:267
 msgid "Templates"
 msgstr "Πρότυπα"
 
@@ -526,9 +498,7 @@ msgstr "%d πρότυπα"
 msgid "Fields"
 msgstr "Πεδία"
 
-#: admin/templates.php:233 admin/views/tickets.php:109
-#: includes/class-labels.php:1476 templates/dashboard/layout.php:105
-#: templates/tickets/sidebar/details.php:19
+#: admin/templates.php:233 admin/views/tickets.php:109 includes/class-labels.php:1476 templates/dashboard/layout.php:105 templates/tickets/sidebar/details.php:19
 msgid "Status"
 msgstr "Κατάσταση"
 
@@ -561,14 +531,11 @@ msgid "Custom ticket templates are a Supportivo PRO feature."
 msgstr ""
 "Τα προσαρμοσμένα πρότυπα αιτημάτων είναι λειτουργία του Supportivo PRO."
 
-#: admin/views/clients.php:6 admin/views/logs.php:6 admin/views/settings.php:6
-#: admin/views/staff.php:6 admin/views/support-hours-dashboard.php:6
-#: admin/views/support-hours-user.php:6 admin/views/tickets.php:6
+#: admin/views/clients.php:6 admin/views/logs.php:6 admin/views/settings.php:6 admin/views/staff.php:6 admin/views/support-hours-dashboard.php:6 admin/views/support-hours-user.php:6 admin/views/tickets.php:6
 msgid "You do not have permission to access this page."
 msgstr "Δεν έχετε άδεια πρόσβασης σε αυτή τη σελίδα."
 
-#: admin/views/clients.php:23
-#: includes/installers/class-supportivo-setup-wizard.php:611
+#: admin/views/clients.php:23 includes/installers/class-supportivo-setup-wizard.php:611
 msgid "Client Portal"
 msgstr "Portal Πελατών"
 
@@ -606,13 +573,11 @@ msgstr "Τρέχοντες Πελάτες"
 msgid "Everyone currently holding the Support Client role."
 msgstr "Όλοι όσοι κατέχουν αυτή τη στιγμή τον ρόλο Support Client."
 
-#: admin/views/clients.php:72 admin/views/clients.php:114
-#: admin/views/staff.php:79 includes/class-labels.php:1340
+#: admin/views/clients.php:72 admin/views/clients.php:114 admin/views/staff.php:79 includes/class-labels.php:1340
 msgid "Name"
 msgstr "Όνομα"
 
-#: admin/views/clients.php:73 admin/views/clients.php:118
-#: admin/views/staff.php:80
+#: admin/views/clients.php:73 admin/views/clients.php:118 admin/views/staff.php:80
 msgid "Email"
 msgstr "Email"
 
@@ -670,8 +635,7 @@ msgstr "καταχωρήσεις"
 msgid "Download CSV"
 msgstr "Λήψη CSV"
 
-#: admin/views/logs.php:86 includes/class-admin.php:237
-#: includes/class-admin.php:238
+#: admin/views/logs.php:86 includes/class-admin.php:237 includes/class-admin.php:238
 msgid "Logs"
 msgstr "Καταγραφές"
 
@@ -687,8 +651,7 @@ msgstr "Επίπεδο"
 msgid "All levels"
 msgstr "Όλα τα επίπεδα"
 
-#: admin/views/logs.php:109 admin/views/logs.php:141
-#: admin/views/support-hours-user.php:149 templates/support-hours/layout.php:85
+#: admin/views/logs.php:109 admin/views/logs.php:141 admin/views/support-hours-user.php:149 templates/support-hours/layout.php:85
 msgid "Source"
 msgstr "Πηγή"
 
@@ -734,18 +697,15 @@ msgstr "Δεν βρέθηκαν καταχωρήσεις καταγραφής."
 msgid "Page %d of %d — %s entries"
 msgstr "Σελίδα %d από %d — %s καταχωρήσεις"
 
-#: admin/views/logs.php:196 admin/views/support-hours-dashboard.php:194
-#: admin/views/support-hours-user.php:214 admin/views/tickets.php:198
+#: admin/views/logs.php:196 admin/views/support-hours-dashboard.php:194 admin/views/support-hours-user.php:214 admin/views/tickets.php:198
 msgid "Prev"
 msgstr "Προηγ."
 
-#: admin/views/logs.php:197 admin/views/support-hours-dashboard.php:197
-#: admin/views/support-hours-user.php:215 admin/views/tickets.php:199
+#: admin/views/logs.php:197 admin/views/support-hours-dashboard.php:197 admin/views/support-hours-user.php:215 admin/views/tickets.php:199
 msgid "Next"
 msgstr "Επόμενο"
 
-#: admin/views/settings.php:16 includes/class-admin.php:194
-#: includes/class-admin.php:351 includes/class-admin.php:352
+#: admin/views/settings.php:16 includes/class-admin.php:194 includes/class-admin.php:351 includes/class-admin.php:352
 msgid "Settings"
 msgstr "Ρυθμίσεις"
 
@@ -765,13 +725,7 @@ msgstr ""
 msgid "Re-run Setup Wizard"
 msgstr "Επανεκτέλεση Οδηγού Εγκατάστασης"
 
-#: admin/views/settings.php:32 admin/views/support-hours-dashboard.php:46
-#: includes/class-admin.php:164 includes/class-admin.php:292
-#: includes/class-admin.php:293
-#: includes/installers/class-supportivo-setup-wizard.php:599
-#: includes/installers/class-supportivo-setup-wizard.php:871
-#: includes/installers/class-supportivo-setup-wizard.php:1754
-#: templates/dashboard/layout.php:48
+#: admin/views/settings.php:32 admin/views/support-hours-dashboard.php:46 includes/class-admin.php:164 includes/class-admin.php:292 includes/class-admin.php:293 includes/installers/class-supportivo-setup-wizard.php:599 includes/installers/class-supportivo-setup-wizard.php:871 includes/installers/class-supportivo-setup-wizard.php:1754 templates/dashboard/layout.php:48
 msgid "Support Hours"
 msgstr "Ώρες Υποστήριξης"
 
@@ -799,9 +753,7 @@ msgstr "Οι χρήστες δεν μπορούν να υποβάλουν αιτ
 msgid "Enable Hours Expiry"
 msgstr "Ενεργοποίηση λήξης ωρών"
 
-#: admin/views/settings.php:77
-#: includes/installers/class-supportivo-setup-wizard.php:1222
-#: includes/installers/class-supportivo-setup-wizard.php:1355
+#: admin/views/settings.php:77 includes/installers/class-supportivo-setup-wizard.php:1222 includes/installers/class-supportivo-setup-wizard.php:1355
 msgid "Purchased hours expire after a set number of months."
 msgstr "Οι αγορασμένες ώρες λήγουν μετά από συγκεκριμένο αριθμό μηνών."
 
@@ -809,19 +761,16 @@ msgstr "Οι αγορασμένες ώρες λήγουν μετά από συγ
 msgid "Save Support Hours"
 msgstr "Αποθήκευση Ωρών Υποστήριξης"
 
-#: admin/views/settings.php:106
-#: includes/installers/class-supportivo-setup-wizard.php:1109
+#: admin/views/settings.php:106 includes/installers/class-supportivo-setup-wizard.php:1109
 msgid "WooCommerce Integration"
 msgstr "Ενσωμάτωση WooCommerce"
 
-#: admin/views/settings.php:107
-#: includes/installers/class-supportivo-setup-wizard.php:1111
+#: admin/views/settings.php:107 includes/installers/class-supportivo-setup-wizard.php:1111
 msgid "Sell support hour packages directly from your WooCommerce store."
 msgstr ""
 "Πουλήστε πακέτα ωρών υποστήριξης απευθείας από το WooCommerce κατάστημά σας."
 
-#: admin/views/settings.php:116
-#: includes/installers/class-supportivo-setup-wizard.php:884
+#: admin/views/settings.php:116 includes/installers/class-supportivo-setup-wizard.php:884
 msgid "WooCommerce Support Packages"
 msgstr "Πακέτα Υποστήριξης WooCommerce"
 
@@ -885,16 +834,11 @@ msgstr ""
 "Για αξιόπιστη αποστολή email, συνιστούμε ένα αφοσιωμένο SMTP plugin όπως το "
 "%1$s ή το %2$s."
 
-#: admin/views/settings.php:246
-#: includes/installers/class-supportivo-setup-wizard.php:629
-#: includes/installers/class-supportivo-setup-wizard.php:891
-#: includes/installers/class-supportivo-setup-wizard.php:1757
-#: templates/profile/layout.php:121
+#: admin/views/settings.php:246 includes/installers/class-supportivo-setup-wizard.php:629 includes/installers/class-supportivo-setup-wizard.php:891 includes/installers/class-supportivo-setup-wizard.php:1757 templates/profile/layout.php:121
 msgid "Email Notifications"
 msgstr "Ειδοποιήσεις Email"
 
-#: admin/views/settings.php:247
-#: includes/installers/class-supportivo-setup-wizard.php:892
+#: admin/views/settings.php:247 includes/installers/class-supportivo-setup-wizard.php:892
 msgid ""
 "Send automatic email alerts to clients and staff when tickets are updated."
 msgstr ""
@@ -921,10 +865,7 @@ msgstr ""
 "Η διεύθυνση email του αποστολέα. Βεβαιωθείτε ότι ταιριάζει με τις ρυθμίσεις "
 "SMTP σας."
 
-#: admin/views/settings.php:285 admin/views/staff.php:30
-#: includes/installers/class-supportivo-setup-wizard.php:623
-#: includes/installers/class-supportivo-setup-wizard.php:877
-#: includes/installers/class-supportivo-setup-wizard.php:1755
+#: admin/views/settings.php:285 admin/views/staff.php:30 includes/installers/class-supportivo-setup-wizard.php:623 includes/installers/class-supportivo-setup-wizard.php:877 includes/installers/class-supportivo-setup-wizard.php:1755
 msgid "Staff Management"
 msgstr "Διαχείριση Προσωπικού"
 
@@ -935,15 +876,11 @@ msgstr ""
 "Ενεργοποιεί τη σελίδα Προσωπικού για διαχείριση agents υποστήριξης, εισαγωγή "
 "και εξαγωγή."
 
-#: admin/views/settings.php:311
-#: includes/installers/class-supportivo-setup-wizard.php:641
-#: includes/installers/class-supportivo-setup-wizard.php:897
-#: includes/installers/class-supportivo-setup-wizard.php:1758
+#: admin/views/settings.php:311 includes/installers/class-supportivo-setup-wizard.php:641 includes/installers/class-supportivo-setup-wizard.php:897 includes/installers/class-supportivo-setup-wizard.php:1758
 msgid "Profile Page"
 msgstr "Σελίδα Προφίλ"
 
-#: admin/views/settings.php:312
-#: includes/installers/class-supportivo-setup-wizard.php:898
+#: admin/views/settings.php:312 includes/installers/class-supportivo-setup-wizard.php:898
 msgid "Allow clients to view and edit their profile from the portal."
 msgstr ""
 "Επιτρέπει στους πελάτες να βλέπουν και να επεξεργάζονται το προφίλ τους από "
@@ -1158,18 +1095,15 @@ msgstr "Επιλογή χρήστη"
 msgid "Go →"
 msgstr "Μετάβαση →"
 
-#: admin/views/support-hours-dashboard.php:78 includes/class-labels.php:1337
-#: templates/files/toolbar.php:33
+#: admin/views/support-hours-dashboard.php:78 includes/class-labels.php:1337 templates/files/toolbar.php:33
 msgid "Month"
 msgstr "Μήνας"
 
-#: admin/views/support-hours-dashboard.php:88 includes/class-labels.php:1552
-#: templates/files/toolbar.php:48
+#: admin/views/support-hours-dashboard.php:88 includes/class-labels.php:1552 templates/files/toolbar.php:48
 msgid "Year"
 msgstr "Έτος"
 
-#: admin/views/support-hours-dashboard.php:92 admin/views/tickets.php:93
-#: includes/class-labels.php:1444
+#: admin/views/support-hours-dashboard.php:92 admin/views/tickets.php:93 includes/class-labels.php:1444
 msgid "Search"
 msgstr "Αναζήτηση"
 
@@ -1177,18 +1111,15 @@ msgstr "Αναζήτηση"
 msgid "Name or email…"
 msgstr "Όνομα ή email…"
 
-#: admin/views/support-hours-dashboard.php:109
-#: admin/views/support-hours-dashboard.php:132
+#: admin/views/support-hours-dashboard.php:109 admin/views/support-hours-dashboard.php:132
 msgid "Credited"
 msgstr "Πιστώθηκε"
 
-#: admin/views/support-hours-dashboard.php:113
-#: admin/views/support-hours-dashboard.php:133
+#: admin/views/support-hours-dashboard.php:113 admin/views/support-hours-dashboard.php:133
 msgid "Used"
 msgstr "Χρησιμοποιήθηκε"
 
-#: admin/views/support-hours-dashboard.php:117
-#: admin/views/support-hours-dashboard.php:134
+#: admin/views/support-hours-dashboard.php:117 admin/views/support-hours-dashboard.php:134
 msgid "Net"
 msgstr "Καθαρό"
 
@@ -1196,14 +1127,11 @@ msgstr "Καθαρό"
 msgid "Active Users"
 msgstr "Ενεργοί Χρήστες"
 
-#: admin/views/support-hours-dashboard.php:131
-#: includes/views/class-supportivo-files-dashboard-view.php:123
-#: templates/support-hours/layout.php:81
+#: admin/views/support-hours-dashboard.php:131 includes/views/class-supportivo-files-dashboard-view.php:123 templates/support-hours/layout.php:81
 msgid "User"
 msgstr "Χρήστης"
 
-#: admin/views/support-hours-dashboard.php:135
-#: admin/views/support-hours-user.php:72
+#: admin/views/support-hours-dashboard.php:135 admin/views/support-hours-user.php:72
 msgid "Balance"
 msgstr "Υπόλοιπο"
 
@@ -1244,8 +1172,7 @@ msgstr "Ισόβια Χρήση"
 msgid "Adjust Support Hours"
 msgstr "Προσαρμογή Ωρών Υποστήριξης"
 
-#: admin/views/support-hours-user.php:105
-#: admin/views/support-hours-user.php:148 templates/support-hours/layout.php:86
+#: admin/views/support-hours-user.php:105 admin/views/support-hours-user.php:148 templates/support-hours/layout.php:86
 msgid "Minutes"
 msgstr "Λεπτά"
 
@@ -1261,8 +1188,7 @@ msgstr "Προσθήκη λεπτών"
 msgid "Deduct minutes"
 msgstr "Αφαίρεση λεπτών"
 
-#: admin/views/support-hours-user.php:116
-#: admin/views/support-hours-user.php:151
+#: admin/views/support-hours-user.php:116 admin/views/support-hours-user.php:151
 msgid "Note"
 msgstr "Σημείωση"
 
@@ -1285,15 +1211,11 @@ msgid_plural "%d entries"
 msgstr[0] "%d καταχώρηση"
 msgstr[1] "%d καταχωρήσεις"
 
-#: admin/views/support-hours-user.php:147 includes/class-labels.php:1198
-#: templates/files/table.php:26 templates/support-hours/layout.php:83
+#: admin/views/support-hours-user.php:147 includes/class-labels.php:1198 templates/files/table.php:26 templates/support-hours/layout.php:83
 msgid "Date"
 msgstr "Ημερομηνία"
 
-#: admin/views/support-hours-user.php:150 admin/views/tickets.php:107
-#: includes/class-admin.php:162
-#: includes/support-hours/class-supportivo-support-hours.php:176
-#: templates/files/table.php:23 templates/support-hours/layout.php:25
+#: admin/views/support-hours-user.php:150 admin/views/tickets.php:107 includes/class-admin.php:162 includes/support-hours/class-supportivo-support-hours.php:176 templates/files/table.php:23 templates/support-hours/layout.php:25
 msgid "Ticket"
 msgstr "Αίτημα"
 
@@ -1305,8 +1227,7 @@ msgstr "Ημερομηνία Λήξης"
 msgid "No entries for this period."
 msgstr "Δεν υπάρχουν καταχωρήσεις για αυτή την περίοδο."
 
-#: admin/views/support-hours-user.php:212 templates/files/pagination.php:18
-#: templates/tickets/list/pagination.php:10
+#: admin/views/support-hours-user.php:212 templates/files/pagination.php:18 templates/tickets/list/pagination.php:10
 #, php-format
 msgid "Page %1$d of %2$d"
 msgstr "Σελίδα %1$d από %2$d"
@@ -1315,10 +1236,7 @@ msgstr "Σελίδα %1$d από %2$d"
 msgid "All"
 msgstr "Όλα"
 
-#: admin/views/tickets.php:62 includes/class-admin.php:161
-#: includes/class-admin.php:250 includes/class-admin.php:251
-#: includes/installers/class-supportivo-setup-wizard.php:859
-#: includes/installers/class-supportivo-setup-wizard.php:1752
+#: admin/views/tickets.php:62 includes/class-admin.php:161 includes/class-admin.php:250 includes/class-admin.php:251 includes/installers/class-supportivo-setup-wizard.php:859 includes/installers/class-supportivo-setup-wizard.php:1752
 msgid "Tickets"
 msgstr "Αιτήματα"
 
@@ -1382,8 +1300,7 @@ msgstr ""
 "Για να σταματήσετε να λαμβάνετε αυτά τα email, επισκεφθείτε το προφίλ σας "
 "στο portal υποστήριξης και απενεργοποιήστε τις ειδοποιήσεις email."
 
-#: emails/templates/new-ticket-client.php:11
-#: emails/templates/reply-to-client.php:11
+#: emails/templates/new-ticket-client.php:11 emails/templates/reply-to-client.php:11
 #, php-format
 msgid "Hi %s,"
 msgstr "Γεια σας %s,"
@@ -1396,8 +1313,7 @@ msgstr ""
 "Παραλάβαμε το αίτημα υποστήριξής σας και θα επικοινωνήσουμε μαζί σας το "
 "συντομότερο δυνατό."
 
-#: emails/templates/new-ticket-client.php:22
-#: emails/templates/new-ticket-staff.php:22
+#: emails/templates/new-ticket-client.php:22 emails/templates/new-ticket-staff.php:22
 #, php-format
 msgid "Ticket #%d"
 msgstr "Αίτημα #%d"
@@ -1533,20 +1449,15 @@ msgstr "Προσθήκη Νέας Κατηγορίας"
 msgid "Please select at least one log level."
 msgstr "Παρακαλώ επιλέξτε τουλάχιστον ένα επίπεδο καταγραφής."
 
-#: includes/class-admin.php:539 includes/class-clients.php:75
-#: includes/class-staff.php:94 includes/class-staff.php:272
-#: includes/class-staff.php:314
+#: includes/class-admin.php:539 includes/class-clients.php:75 includes/class-staff.php:94 includes/class-staff.php:272 includes/class-staff.php:314
 msgid "Unauthorized"
 msgstr "Μη εξουσιοδοτημένο"
 
-#: includes/class-admin.php:543 includes/class-ajax.php:81
-#: includes/class-ajax.php:221 includes/class-ajax.php:256
-#: includes/class-logs.php:97 includes/class-routing.php:102
+#: includes/class-admin.php:543 includes/class-ajax.php:81 includes/class-ajax.php:221 includes/class-ajax.php:256 includes/class-logs.php:97 includes/class-routing.php:102
 msgid "Invalid nonce"
 msgstr "Μη έγκυρο nonce"
 
-#: includes/class-admin.php:552 includes/class-ajax.php:36
-#: includes/class-post-handler.php:26
+#: includes/class-admin.php:552 includes/class-ajax.php:36 includes/class-post-handler.php:26
 msgid "Invalid data"
 msgstr "Μη έγκυρα δεδομένα"
 
@@ -1570,10 +1481,7 @@ msgstr "Αφαίρεση διαχειριστή"
 msgid "Invalid action"
 msgstr "Μη έγκυρη ενέργεια"
 
-#: includes/class-ajax.php:27 includes/class-ajax.php:73
-#: includes/class-ajax.php:217 includes/class-ajax.php:252
-#: includes/class-ajax.php:370 includes/class-post-create-ticket.php:17
-#: includes/class-post-handler.php:17
+#: includes/class-ajax.php:27 includes/class-ajax.php:73 includes/class-ajax.php:217 includes/class-ajax.php:252 includes/class-ajax.php:370 includes/class-post-create-ticket.php:17 includes/class-post-handler.php:17
 msgid "Not logged in"
 msgstr "Δεν είστε συνδεδεμένοι"
 
@@ -1641,8 +1549,7 @@ msgstr "Παρουσιάστηκε σφάλμα. Παρακαλώ δοκιμάσ
 msgid "Message failed"
 msgstr "Αποτυχία μηνύματος"
 
-#: includes/class-assets.php:119 templates/dashboard/layout.php:79
-#: templates/tickets/list/new.php:20 templates/tickets/list/new.php:208
+#: includes/class-assets.php:119 templates/dashboard/layout.php:79 templates/tickets/list/new.php:20 templates/tickets/list/new.php:208
 msgid "Create Ticket"
 msgstr "Δημιουργία Αιτήματος"
 
@@ -1812,9 +1719,7 @@ msgstr ""
 msgid "Basic ticket: title, description and file attachments only."
 msgstr "Βασικό αίτημα: μόνο τίτλος, περιγραφή και συνημμένα αρχεία."
 
-#: includes/class-installer.php:701 includes/class-labels.php:1212
-#: includes/installers/class-supportivo-setup-wizard.php:709
-#: includes/installers/class-supportivo-setup-wizard.php:1448
+#: includes/class-installer.php:701 includes/class-labels.php:1212 includes/installers/class-supportivo-setup-wizard.php:709 includes/installers/class-supportivo-setup-wizard.php:1448
 msgid "Developer"
 msgstr "Προγραμματιστής"
 
@@ -1822,9 +1727,7 @@ msgstr "Προγραμματιστής"
 msgid "Support template for software development and technical services"
 msgstr "Πρότυπο υποστήριξης για ανάπτυξη λογισμικού και τεχνικές υπηρεσίες"
 
-#: includes/class-installer.php:702 includes/class-labels.php:1211
-#: includes/installers/class-supportivo-setup-wizard.php:714
-#: includes/installers/class-supportivo-setup-wizard.php:1449
+#: includes/class-installer.php:702 includes/class-labels.php:1211 includes/installers/class-supportivo-setup-wizard.php:714 includes/installers/class-supportivo-setup-wizard.php:1449
 msgid "Designer"
 msgstr "Σχεδιαστής"
 
@@ -1832,9 +1735,7 @@ msgstr "Σχεδιαστής"
 msgid "Support template for graphic design and creative services"
 msgstr "Πρότυπο υποστήριξης για γραφιστική και δημιουργικές υπηρεσίες"
 
-#: includes/class-installer.php:703 includes/class-labels.php:1080
-#: includes/installers/class-supportivo-setup-wizard.php:719
-#: includes/installers/class-supportivo-setup-wizard.php:1450
+#: includes/class-installer.php:703 includes/class-labels.php:1080 includes/installers/class-supportivo-setup-wizard.php:719 includes/installers/class-supportivo-setup-wizard.php:1450
 msgid "Accountant"
 msgstr "Λογιστής"
 
@@ -1846,36 +1747,23 @@ msgstr "Πρότυπο υποστήριξης για λογιστικές και
 msgid "Support template for digital marketing and creative agencies"
 msgstr "Πρότυπο υποστήριξης για ψηφιακό μάρκετινγκ"
 
-#: includes/class-labels.php:43 includes/class-labels.php:1354
-#: templates/tickets/list/row.php:17 templates/tickets/partials/header.php:9
-#: templates/tickets/partials/header.php:47
-#: templates/tickets/sidebar/details.php:6
+#: includes/class-labels.php:43 includes/class-labels.php:1354 templates/tickets/list/row.php:17 templates/tickets/partials/header.php:9 templates/tickets/partials/header.php:47 templates/tickets/sidebar/details.php:6
 msgid "Normal"
 msgstr "Κανονικό"
 
-#: includes/class-labels.php:45 includes/class-labels.php:1530
-#: templates/tickets/list/row.php:20 templates/tickets/partials/header.php:12
-#: templates/tickets/partials/header.php:48
-#: templates/tickets/sidebar/details.php:9
+#: includes/class-labels.php:45 includes/class-labels.php:1530 templates/tickets/list/row.php:20 templates/tickets/partials/header.php:12 templates/tickets/partials/header.php:48 templates/tickets/sidebar/details.php:9
 msgid "Urgent"
 msgstr "Επείγον"
 
-#: includes/class-labels.php:61 templates/dashboard/layout.php:22
-#: templates/tickets/list/row.php:9 templates/tickets/list/toolbar.php:30
-#: templates/tickets/partials/header.php:27
-#: templates/tickets/sidebar/details.php:23
+#: includes/class-labels.php:61 templates/dashboard/layout.php:22 templates/tickets/list/row.php:9 templates/tickets/list/toolbar.php:30 templates/tickets/partials/header.php:27 templates/tickets/sidebar/details.php:23
 msgid "Open"
 msgstr "Ανοιχτό"
 
-#: includes/class-labels.php:62 includes/class-labels.php:1286
-#: templates/dashboard/layout.php:23 templates/tickets/list/row.php:10
-#: templates/tickets/list/toolbar.php:31
+#: includes/class-labels.php:62 includes/class-labels.php:1286 templates/dashboard/layout.php:23 templates/tickets/list/row.php:10 templates/tickets/list/toolbar.php:31
 msgid "In Progress"
 msgstr "Σε Εξέλιξη"
 
-#: includes/class-labels.php:63 includes/class-labels.php:1542
-#: templates/tickets/list/row.php:11 templates/tickets/partials/header.php:33
-#: templates/tickets/sidebar/details.php:29
+#: includes/class-labels.php:63 includes/class-labels.php:1542 templates/tickets/list/row.php:11 templates/tickets/partials/header.php:33 templates/tickets/sidebar/details.php:29
 msgid "Waiting for client"
 msgstr "Αναμονή πελάτη"
 
@@ -1883,15 +1771,11 @@ msgstr "Αναμονή πελάτη"
 msgid "Pending"
 msgstr "Εκκρεμές"
 
-#: includes/class-labels.php:65 includes/class-labels.php:1430
-#: templates/tickets/list/row.php:12 templates/tickets/list/toolbar.php:32
+#: includes/class-labels.php:65 includes/class-labels.php:1430 templates/tickets/list/row.php:12 templates/tickets/list/toolbar.php:32
 msgid "Resolved"
 msgstr "Επιλύθηκε"
 
-#: includes/class-labels.php:66 templates/dashboard/layout.php:25
-#: templates/tickets/list/row.php:13 templates/tickets/list/toolbar.php:33
-#: templates/tickets/partials/header.php:36
-#: templates/tickets/sidebar/details.php:32
+#: includes/class-labels.php:66 templates/dashboard/layout.php:25 templates/tickets/list/row.php:13 templates/tickets/list/toolbar.php:33 templates/tickets/partials/header.php:36 templates/tickets/sidebar/details.php:32
 msgid "Closed"
 msgstr "Κλειστό"
 
@@ -2155,8 +2039,7 @@ msgstr "Φόρος Επιχείρησης"
 msgid "Business Tax Return"
 msgstr "Φορολογική Δήλωση Επιχείρησης"
 
-#: includes/class-labels.php:1143
-#: includes/installers/class-supportivo-setup-wizard.php:68
+#: includes/class-labels.php:1143 includes/installers/class-supportivo-setup-wizard.php:68
 msgid "Business Type"
 msgstr "Είδος Επιχείρησης"
 
@@ -2556,8 +2439,7 @@ msgstr "Δημοσίευση Facebook"
 msgid "Feature Description"
 msgstr "Περιγραφή Λειτουργίας"
 
-#: includes/class-labels.php:1250
-#: includes/installers/class-supportivo-setup-wizard.php:71
+#: includes/class-labels.php:1250 includes/installers/class-supportivo-setup-wizard.php:71
 msgid "Features"
 msgstr "Λειτουργίες"
 
@@ -3353,8 +3235,7 @@ msgstr "Αποζημίωση Απόλυσης"
 msgid "Severity"
 msgstr "Σοβαρότητα"
 
-#: includes/class-labels.php:1461
-#: includes/installers/class-supportivo-setup-wizard.php:1521
+#: includes/class-labels.php:1461 includes/installers/class-supportivo-setup-wizard.php:1521
 msgid "Simple"
 msgstr "Απλό"
 
@@ -3390,8 +3271,7 @@ msgstr "Εγκατάσταση Λογισμικού"
 msgid "Software Training"
 msgstr "Εκπαίδευση Λογισμικού"
 
-#: includes/class-labels.php:1470 templates/tickets/partials/header.php:30
-#: templates/tickets/sidebar/details.php:26
+#: includes/class-labels.php:1470 templates/tickets/partials/header.php:30 templates/tickets/sidebar/details.php:26
 msgid "Staff replied"
 msgstr "Απάντηση προσωπικού"
 
@@ -3709,17 +3589,11 @@ msgstr "Απαγορεύεται η πρόσβαση."
 msgid "This ticket is closed."
 msgstr "Αυτό το αίτημα είναι κλειστό."
 
-#: includes/class-render.php:35 includes/class-render.php:58
-#: includes/class-render.php:90 includes/class-render.php:117
-#: includes/class-render.php:130 includes/class-render.php:144
-#: includes/class-shortcodes.php:33 includes/class-shortcodes.php:48
-#: includes/class-shortcodes.php:68 includes/class-shortcodes.php:82
-#: includes/class-shortcodes.php:96 includes/class-shortcodes.php:106
+#: includes/class-render.php:35 includes/class-render.php:58 includes/class-render.php:90 includes/class-render.php:117 includes/class-render.php:130 includes/class-render.php:144 includes/class-shortcodes.php:33 includes/class-shortcodes.php:48 includes/class-shortcodes.php:68 includes/class-shortcodes.php:82 includes/class-shortcodes.php:96 includes/class-shortcodes.php:106
 msgid "You must be logged in."
 msgstr "Πρέπει να είστε συνδεδεμένοι."
 
-#: includes/class-render.php:67
-#: includes/installers/class-supportivo-setup-wizard.php:293
+#: includes/class-render.php:67 includes/installers/class-supportivo-setup-wizard.php:293
 msgid "Access denied"
 msgstr "Πρόσβαση απορρίφθηκε"
 
@@ -3727,8 +3601,7 @@ msgstr "Πρόσβαση απορρίφθηκε"
 msgid "File management is disabled."
 msgstr "Η διαχείριση αρχείων είναι απενεργοποιημένη."
 
-#: includes/class-routing.php:98 includes/files/class-file-download.php:25
-#: includes/files/class-supportivo-file-preview.php:25
+#: includes/class-routing.php:98 includes/files/class-file-download.php:25 includes/files/class-supportivo-file-preview.php:25
 msgid "Invalid file"
 msgstr "Μη έγκυρο αρχείο"
 
@@ -3765,8 +3638,7 @@ msgstr "Το πρότυπο δεν βρέθηκε: %s"
 msgid "Template delete rejected (template is active)"
 msgstr "Η διαγραφή προτύπου απορρίφθηκε (το πρότυπο είναι ενεργό)"
 
-#: includes/files/class-file-download.php:36
-#: includes/files/class-supportivo-file-preview.php:36
+#: includes/files/class-file-download.php:36 includes/files/class-supportivo-file-preview.php:36
 msgid "Invalid request"
 msgstr "Μη έγκυρο αίτημα"
 
@@ -3774,10 +3646,7 @@ msgstr "Μη έγκυρο αίτημα"
 msgid "Storage provider not found"
 msgstr "Ο πάροχος αποθήκευσης δεν βρέθηκε"
 
-#: includes/files/class-supportivo-file-preview.php:47
-#: includes/files/class-supportivo-file-preview.php:60
-#: includes/files/class-supportivo-file-preview.php:64
-#: includes/files/providers/class-local-file-provider.php:154
+#: includes/files/class-supportivo-file-preview.php:47 includes/files/class-supportivo-file-preview.php:60 includes/files/class-supportivo-file-preview.php:64 includes/files/providers/class-local-file-provider.php:154
 msgid "File missing"
 msgstr "Λείπει το αρχείο"
 
@@ -3833,9 +3702,7 @@ msgstr "Αποτυχία μετακίνησης ανεβασμένου αρχε�
 msgid "Welcome"
 msgstr "Καλώς ήρθατε"
 
-#: includes/installers/class-supportivo-setup-wizard.php:75
-#: includes/support-hours/class-supportivo-support-hours.php:173
-#: templates/support-hours/layout.php:23
+#: includes/installers/class-supportivo-setup-wizard.php:75 includes/support-hours/class-supportivo-support-hours.php:173 templates/support-hours/layout.php:23
 msgid "WooCommerce"
 msgstr "WooCommerce"
 
@@ -3847,9 +3714,7 @@ msgstr "Εισαγωγή"
 msgid "Finish"
 msgstr "Ολοκλήρωση"
 
-#: includes/installers/class-supportivo-setup-wizard.php:110
-#: includes/installers/class-supportivo-setup-wizard.php:111
-#: includes/installers/class-supportivo-setup-wizard.php:326
+#: includes/installers/class-supportivo-setup-wizard.php:110 includes/installers/class-supportivo-setup-wizard.php:111 includes/installers/class-supportivo-setup-wizard.php:326
 msgid "Supportivo Setup"
 msgstr "Ρύθμιση Supportivo"
 
@@ -3893,8 +3758,7 @@ msgstr "Το WooCommerce εγκαταστάθηκε επιτυχώς! Ανανέ
 msgid "Done! Refreshing…"
 msgstr "Ολοκληρώθηκε! Ανανέωση…"
 
-#: includes/installers/class-supportivo-setup-wizard.php:409
-#: includes/installers/class-supportivo-setup-wizard.php:1059
+#: includes/installers/class-supportivo-setup-wizard.php:409 includes/installers/class-supportivo-setup-wizard.php:1059
 msgid "Installation failed. Please install WooCommerce manually."
 msgstr ""
 "Η εγκατάσταση απέτυχε. Παρακαλώ εγκαταστήστε το WooCommerce χειροκίνητα."
@@ -3925,9 +3789,7 @@ msgstr "Σύστημα Αιτημάτων"
 msgid "Manage client requests in one place"
 msgstr "Διαχείριση αιτημάτων πελατών σε ένα μέρος"
 
-#: includes/installers/class-supportivo-setup-wizard.php:593
-#: includes/installers/class-supportivo-setup-wizard.php:865
-#: includes/installers/class-supportivo-setup-wizard.php:1753
+#: includes/installers/class-supportivo-setup-wizard.php:593 includes/installers/class-supportivo-setup-wizard.php:865 includes/installers/class-supportivo-setup-wizard.php:1753
 msgid "File Manager"
 msgstr "Διαχείριση Αρχείων"
 
@@ -3939,8 +3801,7 @@ msgstr "Ασφαλής κοινή χρήση αρχείων με πελάτες"
 msgid "Track and sell support time packages"
 msgstr "Παρακολούθηση και πώληση πακέτων ωρών υποστήριξης"
 
-#: includes/installers/class-supportivo-setup-wizard.php:605
-#: includes/installers/class-supportivo-setup-wizard.php:1756
+#: includes/installers/class-supportivo-setup-wizard.php:605 includes/installers/class-supportivo-setup-wizard.php:1756
 msgid "WooCommerce Packages"
 msgstr "WooCommerce Πακέτα"
 
@@ -4021,18 +3882,11 @@ msgstr ""
 "Θα ρυθμίσουμε τις κατάλληλες κατηγορίες και πεδία για την επιχείρησή σας. "
 "Μπορείτε να τα προσαρμόσετε αργότερα."
 
-#: includes/installers/class-supportivo-setup-wizard.php:769
-#: includes/installers/class-supportivo-setup-wizard.php:994
-#: includes/installers/class-supportivo-setup-wizard.php:1269
-#: includes/installers/class-supportivo-setup-wizard.php:1390
-#: includes/installers/class-supportivo-setup-wizard.php:1563
+#: includes/installers/class-supportivo-setup-wizard.php:769 includes/installers/class-supportivo-setup-wizard.php:994 includes/installers/class-supportivo-setup-wizard.php:1269 includes/installers/class-supportivo-setup-wizard.php:1390 includes/installers/class-supportivo-setup-wizard.php:1563
 msgid "Back"
 msgstr "Πίσω"
 
-#: includes/installers/class-supportivo-setup-wizard.php:772
-#: includes/installers/class-supportivo-setup-wizard.php:997
-#: includes/installers/class-supportivo-setup-wizard.php:1272
-#: includes/installers/class-supportivo-setup-wizard.php:1393
+#: includes/installers/class-supportivo-setup-wizard.php:772 includes/installers/class-supportivo-setup-wizard.php:997 includes/installers/class-supportivo-setup-wizard.php:1272 includes/installers/class-supportivo-setup-wizard.php:1393
 msgid "Continue"
 msgstr "Συνέχεια"
 
@@ -4068,8 +3922,7 @@ msgid ""
 msgstr ""
 "Πουλήστε ώρες υποστήριξης ως προϊόντα WooCommerce. Απαιτεί WooCommerce."
 
-#: includes/installers/class-supportivo-setup-wizard.php:903
-#: includes/installers/class-supportivo-setup-wizard.php:1759
+#: includes/installers/class-supportivo-setup-wizard.php:903 includes/installers/class-supportivo-setup-wizard.php:1759
 msgid "Default Plugin UI"
 msgstr "Προεπιλεγμένο Στυλ Plugin"
 
@@ -4096,14 +3949,11 @@ msgstr ""
 msgid "Required"
 msgstr "Υποχρεωτικό"
 
-#: includes/installers/class-supportivo-setup-wizard.php:953
-#: includes/installers/class-supportivo-setup-wizard.php:1252
+#: includes/installers/class-supportivo-setup-wizard.php:953 includes/installers/class-supportivo-setup-wizard.php:1252
 msgid "Upgrade"
 msgstr "Αναβάθμιση"
 
-#: includes/installers/class-supportivo-setup-wizard.php:981
-#: includes/installers/class-supportivo-setup-wizard.php:1204
-#: includes/installers/class-supportivo-setup-wizard.php:1337
+#: includes/installers/class-supportivo-setup-wizard.php:981 includes/installers/class-supportivo-setup-wizard.php:1204 includes/installers/class-supportivo-setup-wizard.php:1337
 msgid "Require hours to open a ticket"
 msgstr "Απαιτούνται ώρες για άνοιγμα αιτήματος"
 
@@ -4155,8 +4005,7 @@ msgstr ""
 "Το WooCommerce είναι ενεργό. Μπορείτε να πουλάτε εφάπαξ πακέτα ωρών "
 "υποστήριξης. Για επαναλαμβανόμενες συνδρομές, χρειάζεστε "
 
-#: includes/installers/class-supportivo-setup-wizard.php:1170
-#: includes/installers/class-supportivo-setup-wizard.php:1303
+#: includes/installers/class-supportivo-setup-wizard.php:1170 includes/installers/class-supportivo-setup-wizard.php:1303
 msgid "Enable WooCommerce support packages"
 msgstr "Ενεργοποίηση πακέτων υποστήριξης WooCommerce"
 
@@ -4164,8 +4013,7 @@ msgstr "Ενεργοποίηση πακέτων υποστήριξης WooCommer
 msgid "Sell one-time support hour packages from your store."
 msgstr "Πουλήστε εφάπαξ πακέτα ωρών υποστήριξης από το κατάστημά σας."
 
-#: includes/installers/class-supportivo-setup-wizard.php:1187
-#: includes/installers/class-supportivo-setup-wizard.php:1320
+#: includes/installers/class-supportivo-setup-wizard.php:1187 includes/installers/class-supportivo-setup-wizard.php:1320
 msgid "Create default products"
 msgstr "Δημιουργία προεπιλεγμένων προϊόντων"
 
@@ -4175,8 +4023,7 @@ msgid ""
 "packages."
 msgstr "Αυτόματη δημιουργία πακέτων Starter, Professional και Premium."
 
-#: includes/installers/class-supportivo-setup-wizard.php:1205
-#: includes/installers/class-supportivo-setup-wizard.php:1338
+#: includes/installers/class-supportivo-setup-wizard.php:1205 includes/installers/class-supportivo-setup-wizard.php:1338
 msgid ""
 "Clients must have available support hours before they can submit a new "
 "ticket."
@@ -4184,18 +4031,15 @@ msgstr ""
 "Οι πελάτες πρέπει να έχουν διαθέσιμες ώρες υποστήριξης πριν υποβάλουν νέο "
 "αίτημα."
 
-#: includes/installers/class-supportivo-setup-wizard.php:1221
-#: includes/installers/class-supportivo-setup-wizard.php:1354
+#: includes/installers/class-supportivo-setup-wizard.php:1221 includes/installers/class-supportivo-setup-wizard.php:1354
 msgid "Enable hours expiration"
 msgstr "Ενεργοποίηση λήξης ωρών"
 
-#: includes/installers/class-supportivo-setup-wizard.php:1240
-#: includes/installers/class-supportivo-setup-wizard.php:1373
+#: includes/installers/class-supportivo-setup-wizard.php:1240 includes/installers/class-supportivo-setup-wizard.php:1373
 msgid "Hours expire after (months)"
 msgstr "Λήξη ωρών μετά από (μήνες)"
 
-#: includes/installers/class-supportivo-setup-wizard.php:1241
-#: includes/installers/class-supportivo-setup-wizard.php:1374
+#: includes/installers/class-supportivo-setup-wizard.php:1241 includes/installers/class-supportivo-setup-wizard.php:1374
 msgid "Set how many months before purchased hours expire."
 msgstr "Ορίστε πόσους μήνες πριν λήξουν οι αγορασμένες ώρες."
 
@@ -4399,8 +4243,7 @@ msgstr "Συμπεριφορά ανανέωσης"
 msgid "Add to balance"
 msgstr "Προσθήκη στο υπόλοιπο"
 
-#: includes/support-hours/class-supportivo-support-hours-wc.php:189
-#: includes/support-hours/class-supportivo-support-subscription-wc.php:62
+#: includes/support-hours/class-supportivo-support-hours-wc.php:189 includes/support-hours/class-supportivo-support-subscription-wc.php:62
 msgid "Reset balance then add"
 msgstr "Επαναφορά υπολοίπου και προσθήκη"
 
@@ -4408,19 +4251,16 @@ msgstr "Επαναφορά υπολοίπου και προσθήκη"
 msgid "Select your package"
 msgstr "Επιλέξτε το πακέτο σας"
 
-#: includes/support-hours/class-supportivo-support-hours-wc.php:252
-#: templates/support-hours-packages/layout.php:86
+#: includes/support-hours/class-supportivo-support-hours-wc.php:252 templates/support-hours-packages/layout.php:86
 msgid "Valid 1 year"
 msgstr "Ισχύει 1 χρόνο"
 
-#: includes/support-hours/class-supportivo-support-hours-wc.php:254
-#: templates/support-hours-packages/layout.php:88
+#: includes/support-hours/class-supportivo-support-hours-wc.php:254 templates/support-hours-packages/layout.php:88
 #, php-format
 msgid "Valid %d days"
 msgstr "Ισχύει %d ημέρες"
 
-#: includes/support-hours/class-supportivo-support-hours-wc.php:256
-#: templates/support-hours-packages/layout.php:90
+#: includes/support-hours/class-supportivo-support-hours-wc.php:256 templates/support-hours-packages/layout.php:90
 msgid "Never expires"
 msgstr "Δεν λήγει ποτέ"
 
@@ -4428,25 +4268,19 @@ msgstr "Δεν λήγει ποτέ"
 msgid "Package"
 msgstr "Πακέτο"
 
-#: includes/support-hours/class-supportivo-support-hours.php:174
-#: includes/support-hours/class-supportivo-support-hours.php:201
-#: includes/views/class-supportivo-files-dashboard-view.php:123
-#: templates/support-hours/layout.php:24
+#: includes/support-hours/class-supportivo-support-hours.php:174 includes/support-hours/class-supportivo-support-hours.php:201 includes/views/class-supportivo-files-dashboard-view.php:123 templates/support-hours/layout.php:24
 msgid "Admin"
 msgstr "Διαχειριστής"
 
-#: includes/support-hours/class-supportivo-support-hours.php:175
-#: templates/support-hours/layout.php:26
+#: includes/support-hours/class-supportivo-support-hours.php:175 templates/support-hours/layout.php:26
 msgid "Manual"
 msgstr "Χειροκίνητα"
 
-#: includes/support-hours/class-supportivo-support-hours.php:177
-#: templates/support-hours/layout.php:27
+#: includes/support-hours/class-supportivo-support-hours.php:177 templates/support-hours/layout.php:27
 msgid "Subscription"
 msgstr "Συνδρομή"
 
-#: includes/support-hours/class-supportivo-support-hours.php:178
-#: includes/support-hours/class-supportivo-support-hours.php:179
+#: includes/support-hours/class-supportivo-support-hours.php:178 includes/support-hours/class-supportivo-support-hours.php:179
 msgid "Test"
 msgstr "Δοκιμή"
 
@@ -4466,8 +4300,7 @@ msgstr "Ώρες που αφαιρέθηκαν από διαχειριστή"
 msgid "Used on ticket"
 msgstr "Χρησιμοποιήθηκε σε αίτημα"
 
-#: includes/support-hours/class-supportivo-support-hours.php:187
-#: includes/support-hours/class-supportivo-support-hours.php:188
+#: includes/support-hours/class-supportivo-support-hours.php:187 includes/support-hours/class-supportivo-support-hours.php:188
 msgid "Balance reset"
 msgstr "Επαναφορά υπολοίπου"
 
@@ -4538,14 +4371,11 @@ msgstr "Ο νέος κωδικός και η επιβεβαίωση δεν τα�
 msgid "New password must be at least 8 characters long."
 msgstr "Ο νέος κωδικός πρέπει να έχει τουλάχιστον 8 χαρακτήρες."
 
-#: includes/views/class-supportivo-files-dashboard-view.php:122
-#: templates/tickets/messages/list.php:41
+#: includes/views/class-supportivo-files-dashboard-view.php:122 templates/tickets/messages/list.php:41
 msgid "Unknown"
 msgstr "Άγνωστο"
 
-#: includes/views/class-supportivo-files-dashboard-view.php:138
-#: includes/views/class-supportivo-tickets-list-view.php:126
-#: templates/tickets/sidebar/details.php:81
+#: includes/views/class-supportivo-files-dashboard-view.php:138 includes/views/class-supportivo-tickets-list-view.php:126 templates/tickets/sidebar/details.php:81
 #, php-format
 msgid "%s ago"
 msgstr "πριν %s"
@@ -4554,16 +4384,12 @@ msgstr "πριν %s"
 msgid "General"
 msgstr "Γενικό"
 
-#: templates/dashboard/layout.php:15
-#: templates/support-hours-packages/layout.php:13
-#: templates/support-hours/layout.php:15
+#: templates/dashboard/layout.php:15 templates/support-hours-packages/layout.php:13 templates/support-hours/layout.php:15
 msgctxt "hour abbreviation"
 msgid "h"
 msgstr "ω"
 
-#: templates/dashboard/layout.php:16
-#: templates/support-hours-packages/layout.php:14
-#: templates/support-hours/layout.php:16
+#: templates/dashboard/layout.php:16 templates/support-hours-packages/layout.php:14 templates/support-hours/layout.php:16
 msgctxt "minute abbreviation"
 msgid "m"
 msgstr "λ"
@@ -4632,18 +4458,15 @@ msgstr "Επιλέξτε αρχείο για ανέβασμα στον ασφα�
 msgid "Drop file here"
 msgstr "Σύρετε αρχείο εδώ"
 
-#: templates/files/modal-upload.php:45 templates/tickets/list/new.php:184
-#: templates/tickets/partials/reply-form.php:77
+#: templates/files/modal-upload.php:45 templates/tickets/list/new.php:184 templates/tickets/partials/reply-form.php:77
 msgid "or"
 msgstr "ή"
 
-#: templates/files/modal-upload.php:45 templates/tickets/list/new.php:185
-#: templates/tickets/partials/reply-form.php:77
+#: templates/files/modal-upload.php:45 templates/tickets/list/new.php:185 templates/tickets/partials/reply-form.php:77
 msgid "browse"
 msgstr "αναζήτηση"
 
-#: templates/files/modal-upload.php:49 templates/tickets/list/new.php:189
-#: templates/tickets/partials/reply-form.php:81
+#: templates/files/modal-upload.php:49 templates/tickets/list/new.php:189 templates/tickets/partials/reply-form.php:81
 msgid "PNG, JPG, PDF up to 10MB"
 msgstr "PNG, JPG, PDF έως 10MB"
 
@@ -4759,8 +4582,7 @@ msgstr ""
 msgid "Choose a package"
 msgstr "Επιλέξτε πακέτο"
 
-#: templates/support-hours-packages/layout.php:115
-#: templates/support-hours-packages/layout.php:125
+#: templates/support-hours-packages/layout.php:115 templates/support-hours-packages/layout.php:125
 msgid "Add to Cart"
 msgstr "Προσθήκη στο Καλάθι"
 
@@ -4867,13 +4689,11 @@ msgstr "Παρέχετε αναλυτικές πληροφορίες για το
 msgid "-- Select Domain --"
 msgstr "-- Επιλέξτε Τομέα --"
 
-#: templates/tickets/list/new.php:183
-#: templates/tickets/partials/reply-form.php:77
+#: templates/tickets/list/new.php:183 templates/tickets/partials/reply-form.php:77
 msgid "Drop files here"
 msgstr "Σύρετε αρχεία εδώ"
 
-#: templates/tickets/list/row.php:68
-#: templates/tickets/partials/header-card.php:32
+#: templates/tickets/list/row.php:68 templates/tickets/partials/header-card.php:32
 #, php-format
 msgid "Created %s"
 msgstr "Δημιουργήθηκε %s"

@@ -160,8 +160,10 @@ class Supportivo
         Supportivo_Tickets_Schema::maybe_upgrade();
 
         // Login page content backfill (safe & idempotent) — fills an
-        // already-seeded but still-empty Login page with fallback content
-        Supportivo_Login_Content_Migration::maybe_upgrade();
+        // already-seeded but still-empty Login page with fallback content.
+        // Deferred to init: wp_update_post() needs WP_POST_REVISIONS, which
+        // WordPress defines only after plugins_loaded.
+        add_action('init', ['Supportivo_Login_Content_Migration', 'maybe_upgrade'], 20);
 
         Supportivo_Legacy_Data_Cleanup::maybe_run();
 

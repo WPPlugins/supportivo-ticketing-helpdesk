@@ -5,24 +5,34 @@ defined('ABSPATH') || exit;
  * The single place that decides which edition is running.
  *
  * The premium package ships a pro/ folder and the free package does not.
+ * The pro/ folder decides through the supportivo_premium_active filter
+ * whether its features are switched on.
  */
 
 define('SUPPORTIVO_UPGRADE_URL', 'https://getsupportivo.com');
 
-function supportivo_is_pro(): bool
+function supportivo_has_pro_package(): bool
 {
-    static $is_pro = null;
+    static $has_pro = null;
 
-    if ($is_pro === null) {
-        $is_pro = is_readable(SUPPORTIVO_PATH . 'pro/bootstrap.php');
+    if ($has_pro === null) {
+        $has_pro = is_readable(SUPPORTIVO_PATH . 'pro/bootstrap.php');
     }
 
-    return $is_pro;
+    return $has_pro;
+}
+
+/**
+ * True when the premium package is installed and its features are switched on.
+ */
+function supportivo_is_pro(): bool
+{
+    return supportivo_has_pro_package() && (bool) apply_filters('supportivo_premium_active', false);
 }
 
 function supportivo_upgrade_url(): string
 {
-    return SUPPORTIVO_UPGRADE_URL;
+    return (string) apply_filters('supportivo_upgrade_url', SUPPORTIVO_UPGRADE_URL);
 }
 
 /**
@@ -44,7 +54,7 @@ function supportivo_render_pro_field(string $key): void
 
 function supportivo_load_pro(): void
 {
-    if (!supportivo_is_pro()) {
+    if (!supportivo_has_pro_package()) {
         add_action('admin_init', 'supportivo_remember_free_edition');
         return;
     }

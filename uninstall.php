@@ -8,3 +8,7 @@
  * uninstall callback stored by an earlier version.
  */
 defined('WP_UNINSTALL_PLUGIN') || exit;
+
+if (is_file(__DIR__ . '/pro/uninstall.php')) {
+    require __DIR__ . '/pro/uninstall.php';
+}
