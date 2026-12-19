@@ -7,7 +7,18 @@ class Supportivo_Permissions {
         $user_id = $user_id ?: get_current_user_id();
         $user    = $user_id ? get_userdata($user_id) : false;
 
-        if (!$user || empty($user->roles)) {
+        if (!$user) {
+            return false;
+        }
+
+        // Whoever can manage the site is staff, as in can_view_all(): also a
+        // role other than "administrator" with manage_options, and a
+        // multisite super admin with no role on this site.
+        if (user_can($user_id, 'manage_options')) {
+            return true;
+        }
+
+        if (empty($user->roles)) {
             return false;
         }
 

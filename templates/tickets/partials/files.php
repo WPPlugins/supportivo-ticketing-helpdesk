@@ -11,11 +11,9 @@ $files = Supportivo_Files::get_files_for_ticket($ticket->id);
 
             <li>
                 <?php if (preg_match('#^(image/|application/pdf)#', $file->mime_type)) : ?>
-                    <a href="#"
-                       class="supportivo-preview"
-                       data-preview-url="<?php echo esc_url(
-                           Supportivo_Files::preview_url($file->id)
-                       ); ?>">
+                    <?php // Opens the preview (images and PDF are shown in the browser). ?>
+                    <a href="<?php echo esc_url(Supportivo_Files::preview_url($file->id)); ?>"
+                       target="_blank" rel="noopener">
                         <?php echo esc_html($file->original_name); ?>
                     </a>
                 <?php else : ?>

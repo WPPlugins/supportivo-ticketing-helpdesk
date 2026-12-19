@@ -13,7 +13,9 @@ class Supportivo_Dashboard_View
         $table     = $wpdb->prefix . 'supportivo_tickets';
         $order_col = Supportivo_Tickets::has_col('updated_at') ? 'updated_at' : 'created_at';
 
-        if (current_user_can('manage_options')) {
+        // Staff (admins and support agents) see every ticket, as on the Tickets page.
+        $view_all = Supportivo_Tickets::can_view_all();
+        if ($view_all) {
             $tickets = $wpdb->get_results( // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name is internal; no filter to bind
                 // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is internal; $order_col is whitelisted above (never raw user input)
                 "SELECT * FROM {$table} ORDER BY {$order_col} DESC LIMIT 5"
@@ -46,6 +48,12 @@ class Supportivo_Dashboard_View
             'tickets'         => $tickets,
             'balance_minutes' => $balance_minutes,
             'open_count'      => $open_count,
+            'view_all'        => $view_all,
+            // The Support Hours card shows only while hours are switched on.
+            'hours_enabled'   => class_exists('Supportivo_Support_Hours') && Supportivo_Support_Hours::enabled(),
+            // Set only where hours can be bought (premium with WooCommerce
+            // packages); otherwise the card links to the history only.
+            'buy_url'         => (string) apply_filters('supportivo_hours_view_buy_url', null),
         ];
     }
 }

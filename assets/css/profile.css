@@ -133,3 +133,62 @@
 .spv-alert--error p {
     margin: 0;
 }
+/* "Delete my data": a quiet section under the form, same colours and buttons. */
+.spv-profile-wrap--erasure {
+    padding-top: 0;
+}
+.spv-profile-erasure {
+    padding-top: 24px;
+    border-top: 1px solid #e2e8f0;
+}
+.spv-profile-erasure__title {
+    margin: 0 0 6px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #0f172a;
+}
+.spv-profile-erasure__text,
+.spv-profile-erasure__pending,
+.spv-profile-erasure__confirm p {
+    margin: 0 0 12px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #64748b;
+}
+.spv-profile-erasure__pending strong {
+    color: #0f172a;
+}
+.spv-profile-erasure__ask > summary {
+    list-style: none;
+    display: inline-block;
+}
+.spv-profile-erasure__ask > summary::-webkit-details-marker {
+    display: none;
+}
+.spv-profile-erasure__ask[open] > summary {
+    display: none;
+}
+.spv-profile-erasure .spv-btn--secondary {
+    background: #fff;
+    color: #0f172a;
+    border: 1px solid #d1d5db;
+    padding: 9px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+}
+.spv-profile-erasure .spv-btn--secondary:hover {
+    border-color: #0f172a;
+}
+.spv-profile-erasure__confirm {
+    padding: 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #f8fafc;
+}
+.spv-profile-erasure__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}

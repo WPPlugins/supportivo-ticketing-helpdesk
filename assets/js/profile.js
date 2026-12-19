@@ -8,3 +8,13 @@
         });
     }
 })();
+
+// "Request deletion of my data": Cancel closes the confirmation again.
+(function () {
+    document.addEventListener('click', function (e) {
+        var cancel = e.target.closest && e.target.closest('[data-spv-erasure-cancel]');
+        if (!cancel) return;
+        var box = cancel.closest('details');
+        if (box) box.open = false;
+    });
+})();

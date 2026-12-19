@@ -4,7 +4,7 @@
  */
 
 .supportivo-dashboard-wrap {
-
+    max-width: var(--supportivo-max-width, none); /* Settings: Frontend Max Width */
     margin: 0 auto;
     padding: 2rem 0;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -52,8 +52,9 @@
     line-height: 1;
 }
 
+/* A zero balance is information, not an error: muted, not red. */
 .supportivo-card-value.no-hours {
-    color: #f87171;
+    color: #64748b;
 }
 
 .supportivo-card.dark .supportivo-card-value {

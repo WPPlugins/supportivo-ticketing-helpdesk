@@ -4,6 +4,9 @@ defined('ABSPATH') || exit;
 // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- custom tables (no WP_Query/post-type equivalent); data changes on every write, not a caching candidate
 class Supportivo_Email_Notifications
 {
+    /** The language the email being built is written in (send_each()), for its lang attribute. */
+    protected static $email_locale = '';
+
     public static function init(): void
     {
         // Only run if enabled
@@ -43,30 +46,40 @@ class Supportivo_Email_Notifications
         // never short-circuit the staff notification below: a client muting
         // their own emails has no bearing on whether staff get notified.
         if (get_user_meta($user_id, 'supportivo_email_opt_out', true) !== 'yes') {
-            $subject = sprintf(__('[Ticket #%d] Your support request has been received', 'supportivo-ticketing-helpdesk'), $ticket_id);
-            $body    = self::render_template('new-ticket-client', [
-                'ticket_id'    => $ticket_id,
-                'ticket_title' => $ticket->title,
-                'client_name'  => $client->display_name,
-                'ticket_url'   => site_url('/ticket/?ticket_id=' . $ticket_id),
-                'site_name'    => get_bloginfo('name'),
-            ]);
-            self::send($client->user_email, $subject, $body);
+            self::send_each($client->user_email, static function () use ($ticket_id, $ticket, $client) {
+                return [
+                    /* translators: %d: ticket number */
+                    sprintf(__('[Ticket #%d] Your support request has been received', 'supportivo-ticketing-helpdesk'), $ticket_id),
+                    self::render_template('new-ticket-client', [
+                        'ticket_id'    => $ticket_id,
+                        'ticket_title' => $ticket->title,
+                        'client_name'  => $client->display_name,
+                        'ticket_url'   => self::ticket_url($ticket_id),
+                        'site_name'    => get_bloginfo('name'),
+                    ]),
+                ];
+            });
         }
 
-        // Email to all staff (one call, all recipients — see note on send())
+        // Email to all staff (send() mails each address separately)
         $staff_emails = self::get_staff_emails();
         if (!empty($staff_emails)) {
-            $subject_staff = sprintf(__('[New Ticket #%d] %s', 'supportivo-ticketing-helpdesk'), $ticket_id, $ticket->title);
-            $body_staff    = self::render_template('new-ticket-staff', [
-                'ticket_id'    => $ticket_id,
-                'ticket_title' => $ticket->title,
-                'client_name'  => $client->display_name,
-                'client_email' => $client->user_email,
-                'ticket_url'   => admin_url('admin.php?page=supportivo-tickets&ticket_id=' . $ticket_id),
-                'site_name'    => get_bloginfo('name'),
-            ]);
-            self::send($staff_emails, $subject_staff, $body_staff);
+            self::send_each($staff_emails, static function () use ($ticket_id, $ticket, $client) {
+                return [
+                    /* translators: 1: ticket number, 2: ticket title */
+                    sprintf(__('[New Ticket #%1$d] %2$s', 'supportivo-ticketing-helpdesk'), $ticket_id, self::plain_title($ticket)),
+                    self::render_template('new-ticket-staff', [
+                        'email_for_staff' => true, // the layout's footer: also for a theme's own copy of the template
+                        'ticket_id'    => $ticket_id,
+                        'ticket_title' => $ticket->title,
+                        'client_name'  => $client->display_name,
+                        'client_email' => $client->user_email,
+                        // The portal's ticket page: agents cannot open wp-admin.
+                        'ticket_url'   => self::ticket_url($ticket_id),
+                        'site_name'    => get_bloginfo('name'),
+                    ]),
+                ];
+            });
         }
     }
 
@@ -98,17 +111,21 @@ class Supportivo_Email_Notifications
             // Staff replied → notify client
             if (get_user_meta($ticket->user_id, 'supportivo_email_opt_out', true) === 'yes') return;
 
-            $subject = sprintf(__('[Ticket #%d] New reply from support', 'supportivo-ticketing-helpdesk'), $ticket_id);
-            $body    = self::render_template('reply-to-client', [
-                'ticket_id'    => $ticket_id,
-                'ticket_title' => $ticket->title,
-                'client_name'  => $client->display_name,
-                'staff_name'   => $sender->display_name,
-                'message'      => wp_strip_all_tags($message),
-                'ticket_url'   => site_url('/ticket/?ticket_id=' . $ticket_id),
-                'site_name'    => get_bloginfo('name'),
-            ]);
-            self::send($client->user_email, $subject, $body);
+            self::send_each($client->user_email, static function () use ($ticket_id, $ticket, $client, $sender, $message) {
+                return [
+                    /* translators: %d: ticket number */
+                    sprintf(__('[Ticket #%d] New reply from support', 'supportivo-ticketing-helpdesk'), $ticket_id),
+                    self::render_template('reply-to-client', [
+                        'ticket_id'    => $ticket_id,
+                        'ticket_title' => $ticket->title,
+                        'client_name'  => $client->display_name,
+                        'staff_name'   => $sender->display_name,
+                        'message'      => wp_strip_all_tags($message),
+                        'ticket_url'   => self::ticket_url($ticket_id),
+                        'site_name'    => get_bloginfo('name'),
+                    ]),
+                ];
+            });
         } else {
             // Client replied → notify only the staff already handling this
             // ticket (+ admins), not the whole team. Falls back to everyone
@@ -116,18 +133,42 @@ class Supportivo_Email_Notifications
             $staff_emails = self::get_participating_staff_emails($ticket_id);
             if (empty($staff_emails)) return;
 
-            $subject = sprintf(__('[Ticket #%d] Client replied: %s', 'supportivo-ticketing-helpdesk'), $ticket_id, $ticket->title);
-            $body    = self::render_template('reply-to-staff', [
-                'ticket_id'    => $ticket_id,
-                'ticket_title' => $ticket->title,
-                'client_name'  => $client->display_name,
-                'client_email' => $client->user_email,
-                'message'      => wp_strip_all_tags($message),
-                'ticket_url'   => admin_url('admin.php?page=supportivo-tickets&ticket_id=' . $ticket_id),
-                'site_name'    => get_bloginfo('name'),
-            ]);
-            self::send($staff_emails, $subject, $body);
+            self::send_each($staff_emails, static function () use ($ticket_id, $ticket, $client, $message) {
+                return [
+                    /* translators: 1: ticket number, 2: ticket title */
+                    sprintf(__('[Ticket #%1$d] Client replied: %2$s', 'supportivo-ticketing-helpdesk'), $ticket_id, self::plain_title($ticket)),
+                    self::render_template('reply-to-staff', [
+                        'email_for_staff' => true, // the layout's footer: also for a theme's own copy of the template
+                        'ticket_id'    => $ticket_id,
+                        'ticket_title' => $ticket->title,
+                        'client_name'  => $client->display_name,
+                        'client_email' => $client->user_email,
+                        'message'      => wp_strip_all_tags($message),
+                        // The portal's ticket page: agents cannot open wp-admin.
+                        'ticket_url'   => self::ticket_url($ticket_id),
+                        'site_name'    => get_bloginfo('name'),
+                    ]),
+                ];
+            });
         }
+    }
+
+    /** The title for an email's subject, which is plain text: "<" is stored as "&lt;". */
+    protected static function plain_title($ticket): string
+    {
+        return str_replace('&lt;', '<', (string) $ticket->title);
+    }
+
+    /**
+     * The ticket's page in the portal (the configured Ticket page; works
+     * with plain permalinks too), for the client and for staff.
+     */
+    protected static function ticket_url(int $ticket_id): string
+    {
+        $page_id = (int) get_option('supportivo_page_ticket', 0);
+        $base    = $page_id ? get_permalink($page_id) : '';
+
+        return add_query_arg('ticket_id', $ticket_id, $base ?: site_url('/ticket/'));
     }
 
     /**
@@ -214,6 +255,9 @@ class Supportivo_Email_Notifications
             return '';
         }
 
+        // The layout's lang attribute (a template may also use it).
+        $vars += ['email_locale' => self::$email_locale !== '' ? self::$email_locale : determine_locale()];
+
         extract($vars, EXTR_SKIP);
         ob_start();
         include $file;
@@ -221,9 +265,60 @@ class Supportivo_Email_Notifications
     }
 
     /**
+     * Builds and sends the email once per address, in the recipient's
+     * language: the user's own (Profile > Language) or the site's for an
+     * address with no account. Without this every email was written in the
+     * language of whoever saved the message (an admin with an English
+     * profile on a Greek site mailed the client in English).
+     *
+     * @param string|string[] $to
+     * @param callable        $build Returns [subject, body]; runs in the recipient's locale.
+     */
+    protected static function send_each($to, callable $build): bool
+    {
+        // The site's language, also when the request was switched to another.
+        $site_locale = is_locale_switched() ? ((string) get_option('WPLANG') ?: 'en_US') : get_locale();
+        $sent        = true;
+
+        foreach (array_unique(array_filter((array) $to)) as $address) {
+            $user     = get_user_by('email', $address);
+            $locale   = $user ? (string) get_user_meta($user->ID, 'locale', true) : '';
+            $locale   = $locale !== '' ? $locale : $site_locale;
+            // false when the request is already in that language, or when that
+            // language is not installed: either way the text is written in the
+            // request's language, so the lang attribute says that one.
+            $switched = switch_to_locale($locale);
+            self::$email_locale = $switched ? $locale : determine_locale();
+            try {
+                [$subject, $body] = $build();
+                $sent = self::send($address, (string) $subject, (string) $body) && $sent;
+            } finally {
+                self::$email_locale = '';
+                if ($switched) {
+                    restore_previous_locale();
+                }
+            }
+        }
+
+        return $sent;
+    }
+
+    /**
+     * Another part of Supportivo (login codes) sends one email in the
+     * recipient's language, with the same From and layout handling.
+     * $build gets the email's locale and returns [subject, body].
+     */
+    public static function send_system(string $to, callable $build): bool
+    {
+        return self::send_each($to, static function () use ($build) {
+            return $build(self::$email_locale !== '' ? self::$email_locale : determine_locale());
+        });
+    }
+
+    /**
      * Send an HTML email via wp_mail().
      * Sets Content-Type to text/html. $to may be a single address or an
-     * array of addresses (sent as one message to all of them).
+     * array of addresses (one message to each, so no recipient sees the others).
      *
      * A fresh SMTP connection is forced before every send. Some SMTP
      * providers (Mailtrap's sandbox included) throttle or reject
@@ -237,15 +332,29 @@ class Supportivo_Email_Notifications
         if (empty($to) || empty($body)) return false;
 
         $headers    = ['Content-Type: text/html; charset=UTF-8'];
-        $from_name  = get_option('supportivo_email_from_name', get_bloginfo('name'));
-        $from_email = get_option('supportivo_email_from_address', get_option('admin_email'));
+        // A sender left empty (or not a valid address) in Settings falls back
+        // to the site's; an empty From makes wp_mail() fail every send.
+        $from_name  = trim((string) get_option('supportivo_email_from_name', ''));
+        $from_email = trim((string) get_option('supportivo_email_from_address', ''));
+        if ($from_name === '') {
+            $from_name = wp_specialchars_decode(get_bloginfo('name'), ENT_QUOTES);
+        }
+        if (!is_email($from_email)) {
+            $from_email = (string) get_option('admin_email');
+        }
+        // No line breaks or angle brackets inside the header.
+        $from_name  = trim(str_replace(["\r", "\n", '<', '>'], ' ', $from_name));
         $headers[]  = 'From: ' . $from_name . ' <' . $from_email . '>';
 
-        $sent = wp_mail($to, $subject, $body, $headers);
+        // One message per address: staff do not see each other's addresses.
+        $sent = true;
+        foreach (array_unique(array_filter((array) $to)) as $address) {
+            $sent = wp_mail($address, $subject, $body, $headers) && $sent;
 
-        global $phpmailer;
-        if ($phpmailer && method_exists($phpmailer, 'smtpClose')) {
-            $phpmailer->smtpClose();
+            global $phpmailer;
+            if ($phpmailer && method_exists($phpmailer, 'smtpClose')) {
+                $phpmailer->smtpClose();
+            }
         }
 
         return $sent;

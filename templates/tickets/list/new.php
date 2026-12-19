@@ -63,6 +63,7 @@ $buy_hours_url = apply_filters('supportivo_new_ticket_buy_hours_url', null);
                     type="text"
                     id="subject"
                     name="subject"
+                    maxlength="255"
                     required
                     placeholder="<?php esc_attr_e('Brief description of your issue', 'supportivo-ticketing-helpdesk'); ?>">
             </div>
@@ -101,7 +102,8 @@ $buy_hours_url = apply_filters('supportivo_new_ticket_buy_hours_url', null);
             <!-- (Keep your list - JS may target it) -->
             <ul id="supportivo-uploaded-files" class="uploaded-files-list"></ul>
 
-            <!-- Attachments -->
+            <!-- Attachments (not shown when file uploads are turned off in Settings) -->
+            <?php if (get_option('supportivo_files_enabled')) : ?>
             <div class="form-field">
                 <input
                     type="file"
@@ -133,13 +135,25 @@ $buy_hours_url = apply_filters('supportivo_new_ticket_buy_hours_url', null);
                     </div>
 
                     <div class="dropzone-hint">
-                        <?php esc_html_e('PNG, JPG, PDF up to 10MB', 'supportivo-ticketing-helpdesk'); ?>
+                        <?php echo esc_html(Supportivo_Files::upload_hint()); ?>
                     </div>
 
                 </label>
 
-                <div id="supportivo-selected-files"></div>
+                <?php // Files uploaded before (My Files), as in a reply. ?>
+                <button type="button" class="supportivo-btn supportivo-btn-secondary supportivo-pick-files" data-open-attachments>
+                    <svg class="attach-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+                    </svg>
+                    <span><?php esc_html_e('Choose from My Files', 'supportivo-ticketing-helpdesk'); ?></span>
+                </button>
+
+                <div id="supportivo-selected-files" class="selected-files" style="display:none">
+                    <ul class="selected-files-list"></ul>
+                </div>
+
             </div>
+            <?php endif; ?>
 
             <!-- (Keep duplicate ONLY if your JS expects two lists.
                  If not needed, remove one later deliberately.) -->

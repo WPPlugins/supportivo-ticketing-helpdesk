@@ -142,4 +142,27 @@
             });
         });
     })();
+
+    /**
+     * STEP: what do you want to sell — the plans shown follow the plan types
+     * ticked; the whole part follows "Sell support hours in your store".
+     */
+    (function () {
+        var form = document.querySelector('[data-spv-sell]');
+        if (!form) return;
+        var on = form.querySelector('[data-spv-sell-on]');
+        var body = form.querySelector('[data-spv-sell-body]');
+        var types = form.querySelectorAll('[data-spv-sell-type]');
+        function sync() {
+            if (on && body) { body.hidden = !on.checked; }
+            var chosen = {};
+            Array.prototype.forEach.call(types, function (t) { chosen[t.value] = t.checked && !t.disabled; });
+            Array.prototype.forEach.call(form.querySelectorAll('[data-spv-sell-row]'), function (row) {
+                row.hidden = !chosen[row.getAttribute('data-spv-sell-row')];
+            });
+        }
+        if (on) { on.addEventListener('change', sync); }
+        Array.prototype.forEach.call(types, function (t) { t.addEventListener('change', sync); });
+        sync();
+    })();
 })();

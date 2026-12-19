@@ -12,7 +12,7 @@ class Supportivo_Tickets_List_View
         $is_staff     = Supportivo_Permissions::is_staff();
 
         $filters = [
-            'search' => sanitize_text_field(wp_unslash($_GET['q'] ?? '')),
+            'search' => supportivo_ticket_text(supportivo_request_string(wp_unslash($_GET['q'] ?? '')), true), // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- supportivo_ticket_text() cleans it, as the titles it is compared with
             'status' => sanitize_key(wp_unslash($_GET['status'] ?? 'all')),
         ];
 
@@ -82,25 +82,21 @@ class Supportivo_Tickets_List_View
     /**
      * Normalize ONE ticket for templates (NO LOGIC in row.php)
      */
-    private static function normalize_ticket($ticket, bool $is_staff): array
+    public static function normalize_ticket($ticket, bool $is_staff): array
     {
-        global $wpdb;
-
         $ticket_id = (int) $ticket->id;
 
         // category
         $category = __('General', 'supportivo-ticketing-helpdesk');
         $category_id = (int) Supportivo_Tickets::get_meta($ticket_id, 'category_id');
 
+        // Categories come with Premium, which names them through this filter;
+        // without it every ticket is "General".
         if ($category_id) {
-            $name = $wpdb->get_var(
-                $wpdb->prepare(
-                    "SELECT name FROM {$wpdb->prefix}supportivo_categories WHERE id = %d",
-                    $category_id
-                )
-            );
-            if ($name) {
-                $category = Supportivo_Labels::label($name);
+            /** The stored name of a ticket's category, or '' when it has none. */
+            $name = (string) apply_filters('supportivo_ticket_category_name', '', $category_id);
+            if ($name !== '') {
+                $category = $name;
             }
         }
 
@@ -123,7 +119,7 @@ class Supportivo_Tickets_List_View
 
         $updated_human = null;
         if ($updated_at && $created_at && $updated_at > $created_at) {
-            $updated_human = sprintf(__('%s ago', 'supportivo-ticketing-helpdesk'), human_time_diff($updated_at, current_time('timestamp')));
+            $updated_human = sprintf(/* translators: %s: time since then, e.g. 5 mins */ __('%s ago', 'supportivo-ticketing-helpdesk'), human_time_diff($updated_at, current_time('timestamp')));
         }
 
         // messages
@@ -133,8 +129,10 @@ class Supportivo_Tickets_List_View
 
         // Staff-only "needs hours review" flag — never shown to the client
         // who owns the ticket, only to staff/admin viewing the list.
+        // Only while Support Hours is on (the flag stays and returns with it).
         $needs_hours_review = $is_staff
             && $ticket->status === 'closed'
+            && Supportivo_Support_Hours::enabled()
             && Supportivo_Tickets::get_meta($ticket_id, 'hours_pending_review', false);
 
         return [

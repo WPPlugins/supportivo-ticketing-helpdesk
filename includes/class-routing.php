@@ -51,7 +51,8 @@ class Supportivo_Routing
         }
 
         // Πιάσε το request path
-        $request = trim(parse_url(sanitize_text_field(wp_unslash($_SERVER['REQUEST_URI'] ?? '')), PHP_URL_PATH), '/');
+        // A malformed URI has no path (null): treat it as empty.
+        $request = trim((string) wp_parse_url(sanitize_text_field(wp_unslash($_SERVER['REQUEST_URI'] ?? '')), PHP_URL_PATH), '/');
 
         // Supportivo pages που ΔΕΝ πρέπει να canonical-άρουν
         $blocked = [
@@ -85,35 +86,11 @@ class Supportivo_Routing
     }
 
     /**
-     * Register file preview route
+     * File preview links (?supportivo_file_preview=…): served by the one
+     * file handler, with the same rules as downloads (Supportivo_File_Access).
      */
     public static function register_file_preview()
     {
-        if (!isset($_GET['supportivo_file_preview'])) {
-            return;
-        }
-
-        $file_id = absint($_GET['supportivo_file_preview']);
-        if (!$file_id) {
-            wp_die(esc_html__('Invalid file', 'supportivo-ticketing-helpdesk'));
-        }
-
-        if (!isset($_GET['_wpnonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_GET['_wpnonce'])), 'supportivo_file_preview_' . $file_id)) {
-            wp_die(esc_html__('Invalid nonce', 'supportivo-ticketing-helpdesk'));
-        }
-
-        $file = Supportivo_Files::get($file_id);
-        if (!$file) {
-            wp_die(esc_html__('File not found', 'supportivo-ticketing-helpdesk'));
-        }
-
-        $provider = Supportivo_File_Provider_Manager::get($file->storage_driver);
-
-        if (!$provider || !$provider->supports_preview()) {
-            wp_die(esc_html__('Preview not supported', 'supportivo-ticketing-helpdesk'));
-        }
-
-        $provider->stream($file);
-        exit;
+        Supportivo_File_Access::handle('preview');
     }
 }

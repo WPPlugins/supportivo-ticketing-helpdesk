@@ -23,7 +23,7 @@ class Supportivo_Files_Dashboard_View
         // -------------------------
         // Pagination (same logic as tickets)
         // -------------------------
-        $paged = max(1, absint($_GET['paged'] ?? 1));
+        $paged = Supportivo_Pagination::get_current_page('paged');
 
         // per-page
         $per_page = (int) Supportivo_Settings::get('files_per_page');
@@ -98,10 +98,20 @@ class Supportivo_Files_Dashboard_View
         $ticket_id = null;
         $links = Supportivo_Files::get_links((int) $file->id);
 
+        // A file reaches a ticket as a ticket attachment, a ticket field image
+        // or (the usual way) an attachment of one of its messages.
         if (!empty($links)) {
             foreach ($links as $link) {
-                if ($link->object_type === 'ticket') {
+                if (in_array($link->object_type, ['ticket', 'ticket_field'], true)) {
                     $ticket_id = (int) $link->object_id;
+                } elseif ($link->object_type === 'message') {
+                    global $wpdb;
+                    $ticket_id = (int) $wpdb->get_var($wpdb->prepare( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table; one row
+                        "SELECT ticket_id FROM {$wpdb->prefix}supportivo_messages WHERE id = %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is an internal constant
+                        (int) $link->object_id
+                    ));
+                }
+                if ($ticket_id) {
                     break;
                 }
             }
@@ -120,7 +130,14 @@ class Supportivo_Files_Dashboard_View
         // ----------------------------
         $uploader = $file->uploaded_by ? get_userdata((int) $file->uploaded_by) : null;
         $uploader_name = $uploader ? $uploader->display_name : __('Unknown', 'supportivo-ticketing-helpdesk');
-        $uploader_role = ($uploader && user_can($uploader, 'manage_options')) ? __('Admin', 'supportivo-ticketing-helpdesk') : __('User', 'supportivo-ticketing-helpdesk');
+        if ($uploader && user_can($uploader, 'manage_options')) {
+            $uploader_role = __('Admin', 'supportivo-ticketing-helpdesk');
+        } elseif ($uploader && apply_filters('supportivo_is_support_agent', false, (int) $uploader->ID, 0)) {
+            // Agents, as the ticket messages mark them.
+            $uploader_role = __('Support Agent', 'supportivo-ticketing-helpdesk');
+        } else {
+            $uploader_role = __('User', 'supportivo-ticketing-helpdesk');
+        }
 
         // Initials
         $initials = 'UU';
@@ -135,6 +152,7 @@ class Supportivo_Files_Dashboard_View
         // Date human
         // ----------------------------
         $date_human = sprintf(
+            /* translators: %s: time since then, e.g. 5 mins */
             __('%s ago', 'supportivo-ticketing-helpdesk'),
             human_time_diff(
                 strtotime($file->created_at),

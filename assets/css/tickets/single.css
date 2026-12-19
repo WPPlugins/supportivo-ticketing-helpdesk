@@ -910,12 +910,28 @@
     z-index: 9999;
 }
 
+/* The whole window: a block theme's content layout gives its children a
+   max-width and auto margins (with !important), which would shrink the
+   dialog and its backdrop to the content column. */
+#supportivo-confirm-modal.supportivo-confirm-modal {
+    max-width: none !important;
+    margin: 0 !important;
+}
+
 .supportivo-confirm-modal.hidden {
     display: none;
 }
 
+/* The dimmed page behind the dialog; a click on it cancels. */
+.supportivo-confirm-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.5);
+}
+
 .supportivo-confirm-modal-box {
     position: relative;
+    z-index: 1;
     max-width: 420px;
     background: #fff;
     border-radius: 8px;
@@ -989,4 +1005,22 @@ input[type="number"] {
     padding: 8px 14px;
     border-radius: 6px;
     cursor: pointer;
+}
+
+/* Files of the last ticket or reply that could not be attached. */
+.supportivo-refused-files {
+    box-sizing: border-box;
+    max-width: var(--supportivo-max-width, 1100px);
+    margin: 0 auto 16px;
+    padding: 12px 16px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 12px;
+    color: #991b1b;
+    overflow-wrap: anywhere;
+}
+
+.supportivo-refused-files ul {
+    margin: 6px 0 0;
+    padding-left: 18px;
 }

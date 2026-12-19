@@ -70,6 +70,14 @@ class Supportivo_Setup_Wizard
         return apply_filters('supportivo_wizard_steps', $steps);
     }
 
+    /** The step before this one in the steps actually shown (free or Premium). */
+    protected static function previous_step(string $step): string
+    {
+        $keys = array_keys(self::get_steps());
+        $i    = array_search($step, $keys, true);
+        return ($i !== false && $i > 0) ? (string) $keys[$i - 1] : 'welcome';
+    }
+
     /**
      * Initialize hooks
      */
@@ -115,8 +123,9 @@ class Supportivo_Setup_Wizard
     public static function register_page(): void
     {
         // Empty callback — we handle output in admin_init like WooCommerce
+        // '' (not null): a hidden page without PHP 8.1+ notices.
         add_submenu_page(
-            null,
+            '',
             __('Supportivo Setup', 'supportivo-ticketing-helpdesk'),
             __('Supportivo Setup', 'supportivo-ticketing-helpdesk'),
             'manage_options',
@@ -142,24 +151,25 @@ class Supportivo_Setup_Wizard
             return;
         }
 
-        // Don't show notice on the wizard page itself
+        // Only on Supportivo's own pages, the Dashboard and Plugins (not on
+        // every admin page), and never on the wizard itself.
         $screen = get_current_screen();
-        if ($screen && strpos($screen->id, 'supportivo-setup') !== false) {
+        if (!$screen || strpos($screen->id, 'supportivo-setup') !== false) {
+            return;
+        }
+        if (!in_array($screen->id, ['dashboard', 'plugins'], true) && !Supportivo_Admin_UI::is_supportivo_page()) {
             return;
         }
 ?>
-        <div class="notice notice-info spv-setup-notice" style="display:flex;align-items:center;gap:16px;padding:16px 20px;border-left-color:#0f172a;">
-            <div style="flex-shrink:0;">
-                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                </svg>
-            </div>
-            <div style="flex:1;">
+        <div class="notice notice-info spv-setup-notice" style="display:flex;align-items:center;flex-wrap:wrap;gap:12px 16px;padding:14px 20px;border-left-color:#0f172a;">
+            <div style="flex:1 1 320px;">
                 <strong style="font-size:14px;color:#0f172a;">
                     <?php esc_html_e('Complete your Supportivo setup', 'supportivo-ticketing-helpdesk'); ?>
                 </strong>
                 <p style="margin:4px 0 0;color:#64748b;font-size:13px;">
-                    <?php esc_html_e('Configure your support system in a few easy steps — choose your business type, features, and import your first template.', 'supportivo-ticketing-helpdesk'); ?>
+                    <?php
+                    echo esc_html(supportivo_edition_text('setup_notice', __('Configure your support system in a few easy steps: choose the features you need.', 'supportivo-ticketing-helpdesk')));
+                    ?>
                 </p>
             </div>
             <div style="flex-shrink:0;display:flex;gap:8px;">
@@ -252,7 +262,27 @@ class Supportivo_Setup_Wizard
             $url = add_query_arg('force', '1', $url);
         }
 
+        // Finish seeds data and pages: it runs only with this nonce, so a
+        // link from another site cannot trigger it.
+        if ($step === 'finish') {
+            $url = add_query_arg('_wpnonce', wp_create_nonce(self::FINISH_NONCE), $url);
+        }
+
         return $url;
+    }
+
+    /** Nonce action of the Finish step. */
+    const FINISH_NONCE = 'supportivo_wizard_finish';
+
+    /** Whether this request may run the Finish step (capability and nonce). */
+    protected static function can_run_finish(): bool
+    {
+        if (!current_user_can('manage_options')) {
+            return false;
+        }
+        $nonce = isset($_GET['_wpnonce']) ? sanitize_text_field(wp_unslash($_GET['_wpnonce'])) : '';
+
+        return (bool) wp_verify_nonce($nonce, self::FINISH_NONCE);
     }
 
     /**
@@ -279,6 +309,8 @@ class Supportivo_Setup_Wizard
             SUPPORTIVO_VERSION
         );
         wp_enqueue_style('supportivo-setup-wizard');
+        // Small screens only (every rule is inside a max-width: 782px query).
+        wp_enqueue_style('supportivo-admin-mobile', SUPPORTIVO_URL . 'assets/css/admin/mobile.css', ['supportivo-setup-wizard'], SUPPORTIVO_VERSION);
 
         wp_register_script(
             'supportivo-setup-wizard',
@@ -300,7 +332,7 @@ class Supportivo_Setup_Wizard
         }
 
         if (!current_user_can('manage_options')) {
-            wp_die(esc_html__('Access denied', 'supportivo-ticketing-helpdesk'));
+            wp_die(esc_html__('Access denied', 'supportivo-ticketing-helpdesk'), '', ['response' => 403]);
         }
 
         // If already completed and not forcing re-run, redirect to settings
@@ -341,7 +373,11 @@ class Supportivo_Setup_Wizard
         echo '<head>';
         echo '<meta charset="' . esc_attr(get_bloginfo('charset')) . '">';
         echo '<meta name="viewport" content="width=device-width,initial-scale=1">';
-        echo '<title>Supportivo Setup</title>';
+        echo '<title>' . esc_html__('Supportivo Setup', 'supportivo-ticketing-helpdesk') . '</title>';
+        // WordPress unhooks its deprecated print_emoji_styles() on
+        // admin_enqueue_scripts, which this page does not fire (see above):
+        // without this it would run here and log a deprecation notice.
+        remove_action('admin_print_styles', 'print_emoji_styles');
         do_action('admin_print_styles');
         echo '</head>';
         echo '<body class="spv-wizard-body">';
@@ -351,10 +387,8 @@ class Supportivo_Setup_Wizard
                 <!-- Header -->
                 <div class="spv-wizard-header">
                     <div class="spv-wizard-logo">
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                        </svg>
-                        <span>Supportivo</span>
+                        <?php echo Supportivo_Brand::mark_box('sm'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in Supportivo_Brand::mark_box() ?>
+                        <span><?php echo esc_html(Supportivo_Brand::name()); ?></span>
                     </div>
                     <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=supportivo&supportivo_skip_setup=1'), 'supportivo_skip_setup')); ?>"
                         class="spv-wizard-skip">
@@ -389,6 +423,16 @@ class Supportivo_Setup_Wizard
                     <?php endforeach; ?>
                 </div>
 
+                <p class="spv-wizard-stepcap"><?php
+                    echo esc_html(sprintf(
+                        /* translators: 1: step number, 2: number of steps, 3: step name */
+                        __('Step %1$d of %2$d: %3$s', 'supportivo-ticketing-helpdesk'),
+                        (int) $current_i + 1,
+                        count($steps),
+                        $steps[$current_step] ?? ''
+                    ));
+                ?></p>
+
                 <!-- Step content -->
                 <div class="spv-wizard-content">
                     <?php self::render_step($current_step); ?>
@@ -404,13 +448,9 @@ class Supportivo_Setup_Wizard
         // proper inline script instead of a hand-rolled <script> tag, then
         // let admin_print_footer_scripts() print both in one pass, the same
         // way WordPress core prints any other footer-registered script.
-        wp_add_inline_script('supportivo-setup-wizard', 'window.SupportivoWizard = ' . wp_json_encode([
+        /** The wizard script's data; Premium adds its own steps' (business type, WooCommerce install). */
+        wp_add_inline_script('supportivo-setup-wizard', 'window.SupportivoWizard = ' . wp_json_encode(apply_filters('supportivo_wizard_script_data', [
             'ajaxUrl'           => admin_url('admin-ajax.php'),
-            'wooStepUrl'        => self::step_url('woocommerce'),
-            'savedBusinessType' => get_option('supportivo_setup_business_type', ''),
-            'installWoo'        => [
-                'nonce' => wp_create_nonce('supportivo_install_woocommerce'),
-            ],
             'i18n' => [
                 'installing'       => __('Installing WooCommerce…', 'supportivo-ticketing-helpdesk'),
                 'installingBody'   => __('Downloading and installing WooCommerce. This may take a moment…', 'supportivo-ticketing-helpdesk'),
@@ -420,7 +460,7 @@ class Supportivo_Setup_Wizard
                 'retry'            => __('Retry Installation', 'supportivo-ticketing-helpdesk'),
                 'networkError'     => __('Network error. Please try again.', 'supportivo-ticketing-helpdesk'),
             ],
-        ]) . ';', 'before');
+        ])) . ';', 'before');
 
         do_action('admin_print_footer_scripts');
         echo '</body></html>';
@@ -461,15 +501,14 @@ class Supportivo_Setup_Wizard
     {
     ?>
         <div class="spv-step-inner">
-            <div class="spv-step-icon">
-                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                </svg>
+            <div class="spv-step-icon spv-step-icon--mark">
+                <?php echo Supportivo_Brand::mark_box('lg'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in Supportivo_Brand::mark_box() ?>
             </div>
 
+            <span class="spv-wz-eyebrow"><?php esc_html_e('Setup takes about 2 minutes', 'supportivo-ticketing-helpdesk'); ?></span>
             <h1><?php esc_html_e('Welcome to Supportivo', 'supportivo-ticketing-helpdesk'); ?></h1>
             <p class="spv-subtitle">
-                <?php esc_html_e('We\'ll help you set up your client support system in a few easy steps.', 'supportivo-ticketing-helpdesk'); ?>
+                <?php esc_html_e('A client portal with tickets, files and support hours, inside your WordPress. Let\'s set it up together.', 'supportivo-ticketing-helpdesk'); ?>
             </p>
 
             <div class="spv-features-grid">
@@ -484,13 +523,13 @@ class Supportivo_Setup_Wizard
                     [
                         'icon' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/></svg>',
                         'label' => __('File Manager', 'supportivo-ticketing-helpdesk'),
-                        'desc'  => __('Secure file sharing with clients', 'supportivo-ticketing-helpdesk'),
+                        'desc'  => __('File sharing with clients', 'supportivo-ticketing-helpdesk'),
                         'pro'   => false,
                     ],
                     [
                         'icon' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
                         'label' => __('Support Hours', 'supportivo-ticketing-helpdesk'),
-                        'desc'  => __('Track and sell support time packages', 'supportivo-ticketing-helpdesk'),
+                        'desc'  => supportivo_edition_text('wizard_hours_desc', __('Track support time for each client', 'supportivo-ticketing-helpdesk')),
                         'pro'   => false,
                     ],
                     [
@@ -526,7 +565,7 @@ class Supportivo_Setup_Wizard
                     [
                         'icon' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/><line x1="8" y1="14" x2="16" y2="14"/></svg>',
                         'label' => __('Custom Email Templates', 'supportivo-ticketing-helpdesk'),
-                        'desc'  => __('Design your own branded email templates', 'supportivo-ticketing-helpdesk'),
+                        'desc'  => __('Use email templates from your theme', 'supportivo-ticketing-helpdesk'),
                         'pro'   => true,
                     ],
                     [
@@ -592,21 +631,44 @@ class Supportivo_Setup_Wizard
                 'ui'                    => isset($_POST['module_ui']),
             ];
 
+            // Premium modules have no checkbox in free: keep what was saved.
+            if (!supportivo_is_pro()) {
+                $previous = (array) get_option('supportivo_enabled_modules', []);
+                $modules['staff']                = !empty($previous['staff']);
+                $modules['woocommerce_packages'] = !empty($previous['woocommerce_packages']);
+            }
+
             update_option('supportivo_enabled_modules', $modules);
+            /**
+             * The Features step is being saved (Premium writes its own modules'
+             * settings). Before the other settings, so that what they trigger
+             * (e.g. creating the Buy Support Hours page) sees Premium's choice.
+             */
+            do_action('supportivo_wizard_modules_saved', $modules);
             update_option('supportivo_hours_enabled', !empty($modules['support_hours']) ? 1 : 0);
-            update_option('supportivo_hours_required', !empty($modules['support_hours']) && isset($_POST['module_hours_required']) ? 1 : 0);
+            // The "Require hours" box shows only while hours are on. When it
+            // was not on the page (hours were off), "required" is cleared, so
+            // switching hours on here never brings back an old, unseen value.
+            if (isset($_POST['module_hours_required_shown'])) {
+                update_option('supportivo_hours_required', !empty($modules['support_hours']) && isset($_POST['module_hours_required']) ? 1 : 0);
+            } else {
+                update_option('supportivo_hours_required', 0);
+            }
             // supportivo_hours_expiration is owned by the WooCommerce step
             // (render_step_woocommerce) — this step no longer renders that
             // checkbox, so it must not write to the option here either,
             // otherwise re-submitting this step would zero it back out.
             update_option('supportivo_files_enabled', !empty($modules['files']) ? 1 : 0);
 
-            $staff_enabled = apply_filters('supportivo_wizard_staff_enabled', 'no', $modules);
+            // Staff is a Premium module with no checkbox in free: unless
+            // Premium decides through this filter, the saved value stays.
+            $staff_enabled = apply_filters('supportivo_wizard_staff_enabled', get_option('supportivo_staff_enabled', 'no'), $modules);
             update_option('supportivo_staff_enabled', $staff_enabled);
 
             update_option('supportivo_email_notifications_enabled', !empty($modules['email_notifications']) ? 'yes' : 'no');
             update_option('supportivo_profile_enabled', !empty($modules['profile']) ? 'yes' : 'no');
             update_option('supportivo_ui_enabled', !empty($modules['ui']) ? 1 : 0);
+
             $next = apply_filters('supportivo_wizard_next_after_modules', 'finish', $modules);
             wp_safe_redirect(self::step_url($next));
             exit;
@@ -622,6 +684,23 @@ class Supportivo_Setup_Wizard
             'profile'              => true,
             'ui'                   => (bool) get_option('supportivo_ui_enabled', 1),
         ]);
+        // The toggles start from the settings as they are now: Settings may
+        // have changed them since the wizard last ran, and Continue saves them.
+        $live = [
+            'files'               => ['supportivo_files_enabled', fn($v) => (bool) (int) $v],
+            'support_hours'       => ['supportivo_hours_enabled', fn($v) => (bool) (int) $v],
+            'staff'               => ['supportivo_staff_enabled', fn($v) => $v === 'yes'],
+            'email_notifications' => ['supportivo_email_notifications_enabled', fn($v) => $v === 'yes'],
+            'profile'             => ['supportivo_profile_enabled', fn($v) => $v !== 'no'],
+            'ui'                  => ['supportivo_ui_enabled', fn($v) => (bool) (int) $v],
+            'woocommerce_packages' => ['supportivo_woocommerce_enabled', fn($v) => $v === 'yes'],
+        ];
+        foreach ($live as $module_key => [$option, $to_bool]) {
+            $value = get_option($option, null);
+            if ($value !== null && $value !== false) {
+                $saved[$module_key] = $to_bool($value);
+            }
+        }
 
         $modules = [
             'tickets' => [
@@ -632,13 +711,13 @@ class Supportivo_Setup_Wizard
             ],
             'files' => [
                 'label' => __('File Manager', 'supportivo-ticketing-helpdesk'),
-                'desc'  => __('Allow clients and staff to upload and share files securely within tickets.', 'supportivo-ticketing-helpdesk'),
+                'desc'  => __('Allow clients and staff to upload and share files within tickets.', 'supportivo-ticketing-helpdesk'),
                 'icon'  => '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
                 'required' => false,
             ],
             'support_hours' => [
                 'label' => __('Support Hours', 'supportivo-ticketing-helpdesk'),
-                'desc'  => __('Track time spent on tickets and sell support hour packages to clients.', 'supportivo-ticketing-helpdesk'),
+                'desc'  => supportivo_edition_text('module_hours_desc', __('Track time spent on tickets and keep a support hours balance for each client.', 'supportivo-ticketing-helpdesk')),
                 'icon'  => '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
                 'required' => false,
             ],
@@ -725,6 +804,7 @@ class Supportivo_Setup_Wizard
                         </label>
                         <?php if ($key === 'support_hours' && !empty($saved['support_hours'])): ?>
                         <div class="spv-module-suboptions">
+                            <input type="hidden" name="module_hours_required_shown" value="1">
                             <label class="spv-suboption">
                                 <input type="checkbox" name="module_hours_required" id="module_hours_required"
                                     <?php checked(1, get_option('supportivo_hours_required')); ?>>
@@ -736,7 +816,7 @@ class Supportivo_Setup_Wizard
                 </div>
 
                 <div class="spv-step-actions">
-                    <a href="<?php echo esc_url(self::step_url('business')); ?>" class="spv-btn spv-btn--ghost">
+                    <a href="<?php echo esc_url(self::step_url(self::previous_step('modules'))); ?>" class="spv-btn spv-btn--ghost">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                             <line x1="19" y1="12" x2="5" y2="12" />
                             <polyline points="12 19 5 12 12 5" />
@@ -768,6 +848,24 @@ class Supportivo_Setup_Wizard
      */
     protected static function render_step_finish(): void
     {
+        // Without a valid nonce nothing is seeded: the admin confirms first.
+        if (!self::can_run_finish()) {
+            ?>
+            <div class="spv-step-inner spv-step-inner--finish">
+                <h1><?php esc_html_e('Finish the setup', 'supportivo-ticketing-helpdesk'); ?></h1>
+                <p class="spv-subtitle">
+                    <?php esc_html_e('Supportivo will now create the portal pages and the data you chose in the previous steps.', 'supportivo-ticketing-helpdesk'); ?>
+                </p>
+                <div class="spv-step-actions spv-step-actions--finish">
+                    <a href="<?php echo esc_url(self::step_url('finish')); ?>" class="spv-btn spv-btn--primary">
+                        <?php esc_html_e('Finish setup', 'supportivo-ticketing-helpdesk'); ?>
+                    </a>
+                </div>
+            </div>
+            <?php
+            return;
+        }
+
         $selected_templates   = get_option('supportivo_setup_selected_templates', []);
         $ticket_mode          = get_option('supportivo_setup_ticket_mode', 'categories');
         $modules              = get_option('supportivo_enabled_modules', []);
@@ -826,7 +924,13 @@ class Supportivo_Setup_Wizard
                 'imported'   => $imported_count,
                 'categories' => $categories_count,
                 'products'   => $woo_products_created,
+                'problems'   => (array) ($seeded['problems'] ?? []),
             ]);
+            if (!empty($seeded['problems']) && !$woo_products_created) {
+                // No plan was made: the step may be opened again at once
+                // (what is there already is not made twice).
+                delete_option('supportivo_wizard_finish_ran');
+            }
         }
 
         // Load summary for display
@@ -839,45 +943,96 @@ class Supportivo_Setup_Wizard
         $categories_count     = $summary['categories'];
         $woo_products_created = $summary['products'];
 
-        $enabled_modules = array_filter($modules);
+        // Only the features this edition has (a free site may keep Premium's
+        // module flags from an earlier Premium install).
+        /** Module keys the Finish summary lists; Premium adds its own. */
+        $summary_modules = (array) apply_filters('supportivo_wizard_summary_modules', ['tickets', 'files', 'support_hours', 'email_notifications', 'profile', 'ui']);
+        $enabled_modules = array_intersect_key(array_filter((array) $modules), array_flip($summary_modules));
+        // What to do next: cards with a link each. Premium adds its own (plans, templates).
+        $dashboard_id = (int) get_option('supportivo_page_dashboard');
+        $next_steps   = [];
+        if ($dashboard_id && get_post_status($dashboard_id) === 'publish') {
+            $next_steps['portal'] = [
+                'title' => __('Open the client portal', 'supportivo-ticketing-helpdesk'),
+                'desc'  => __('See what your clients see when they sign in.', 'supportivo-ticketing-helpdesk'),
+                'url'   => (string) get_permalink($dashboard_id),
+                'icon'  => 'portal',
+                'new'   => true,
+            ];
+        }
+        $next_steps['clients'] = [
+            'title' => __('Invite your first client', 'supportivo-ticketing-helpdesk'),
+            'desc'  => __('Give a client access to the portal, or import them.', 'supportivo-ticketing-helpdesk'),
+            'url'   => admin_url('admin.php?page=supportivo-clients&view=new'),
+            'icon'  => 'clients',
+        ];
+        $next_steps['settings'] = [
+            'title' => __('Fine-tune the settings', 'supportivo-ticketing-helpdesk'),
+            'desc'  => __('Tickets, emails, login security and more.', 'supportivo-ticketing-helpdesk'),
+            'url'   => admin_url('admin.php?page=supportivo-settings'),
+            'icon'  => 'settings',
+        ];
+        /** The Finish step's "Next steps" cards: key => [title, desc, url, icon, new]. */
+        $next_steps = (array) apply_filters('supportivo_wizard_next_steps', $next_steps, $modules);
+        $next_icons = [
+            'portal'    => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>',
+            'clients'   => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>',
+            'settings'  => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>',
+            'plans'     => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+            'templates' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>',
+        ];
     ?>
         <div class="spv-step-inner spv-step-inner--finish">
-            <div class="spv-finish-icon">
-                <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                    <polyline points="22 4 12 14.01 9 11.01" />
-                </svg>
+            <div class="spv-finish-mark">
+                <?php echo Supportivo_Brand::mark_box('lg'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in Supportivo_Brand::mark_box() ?>
+                <span class="spv-finish-mark__check" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg></span>
             </div>
 
             <h1><?php esc_html_e('Supportivo is ready!', 'supportivo-ticketing-helpdesk'); ?></h1>
             <p class="spv-subtitle">
-                <?php esc_html_e('Your support system has been configured. Here\'s a summary of what was set up.', 'supportivo-ticketing-helpdesk'); ?>
+                <?php esc_html_e('Your support portal is set up. Here is what was done, and where to go next.', 'supportivo-ticketing-helpdesk'); ?>
             </p>
+
+            <?php if (!empty($summary['problems'])) : // Hours plans chosen in the wizard that could not be made. ?>
+                <div class="spv-info-card spv-info-card--error" role="alert">
+                    <p><strong><?php esc_html_e('Some of the plans you chose were not made:', 'supportivo-ticketing-helpdesk'); ?></strong></p>
+                    <ul><?php foreach ((array) $summary['problems'] as $problem) : ?><li><?php echo esc_html((string) $problem); ?></li><?php endforeach; ?></ul>
+                    <p><?php esc_html_e('You can add them in Supportivo › Hours plans.', 'supportivo-ticketing-helpdesk'); ?></p>
+                    <?php if (!$woo_products_created) : // (The setup is complete by now: force opens the step again.) ?>
+                        <p><a href="<?php echo esc_url(add_query_arg('force', '1', html_entity_decode(self::step_url('finish')))); ?>"><?php esc_html_e('Open this step again', 'supportivo-ticketing-helpdesk'); ?></a></p>
+                    <?php endif; ?>
+                </div>
+            <?php endif; ?>
 
             <div class="spv-summary-grid">
                 <div class="spv-summary-card">
-                    <div class="spv-summary-number"><?php echo (int) $imported_count; ?></div>
-                    <div class="spv-summary-label"><?php esc_html_e('Templates imported', 'supportivo-ticketing-helpdesk'); ?></div>
-                </div>
-                <div class="spv-summary-card">
-                    <div class="spv-summary-number"><?php echo (int) $categories_count; ?></div>
-                    <div class="spv-summary-label"><?php esc_html_e('Categories created', 'supportivo-ticketing-helpdesk'); ?></div>
-                </div>
-                <div class="spv-summary-card">
-                    <div class="spv-summary-number"><?php echo count($enabled_modules); ?></div>
+                    <div class="spv-summary-number"><?php echo esc_html(number_format_i18n(count(array_filter($enabled_modules)))); ?></div>
                     <div class="spv-summary-label"><?php esc_html_e('Features enabled', 'supportivo-ticketing-helpdesk'); ?></div>
                 </div>
+                <?php // Templates and categories come with Premium: shown when something was set up. ?>
+                <?php if ($imported_count > 0) : ?>
+                <div class="spv-summary-card">
+                    <div class="spv-summary-number"><?php echo esc_html(number_format_i18n((int) $imported_count)); ?></div>
+                    <div class="spv-summary-label"><?php esc_html_e('Templates imported', 'supportivo-ticketing-helpdesk'); ?></div>
+                </div>
+                <?php endif; ?>
+                <?php if ($categories_count > 0) : ?>
+                <div class="spv-summary-card">
+                    <div class="spv-summary-number"><?php echo esc_html(number_format_i18n((int) $categories_count)); ?></div>
+                    <div class="spv-summary-label"><?php esc_html_e('Categories created', 'supportivo-ticketing-helpdesk'); ?></div>
+                </div>
+                <?php endif; ?>
                 <?php if ($woo_products_created > 0) : ?>
                 <div class="spv-summary-card">
-                    <div class="spv-summary-number"><?php echo (int) $woo_products_created; ?></div>
-                    <div class="spv-summary-label"><?php esc_html_e('WooCommerce packages created', 'supportivo-ticketing-helpdesk'); ?></div>
+                    <div class="spv-summary-number"><?php echo esc_html(number_format_i18n((int) $woo_products_created)); ?></div>
+                    <div class="spv-summary-label"><?php esc_html_e('Hours plans created', 'supportivo-ticketing-helpdesk'); ?></div>
                 </div>
                 <?php endif; ?>
             </div>
 
-            <?php if (!empty($enabled_modules)) : ?>
+            <?php if (array_filter($enabled_modules)) : ?>
                 <div class="spv-modules-summary">
-                    <h3><?php esc_html_e('Enabled features:', 'supportivo-ticketing-helpdesk'); ?></h3>
+                    <h2><?php esc_html_e('Enabled features', 'supportivo-ticketing-helpdesk'); ?></h2>
                     <ul>
                         <?php
                         $labels = [
@@ -885,16 +1040,16 @@ class Supportivo_Setup_Wizard
                             'files'                => __('File Manager', 'supportivo-ticketing-helpdesk'),
                             'support_hours'        => __('Support Hours', 'supportivo-ticketing-helpdesk'),
                             'staff'                => __('Staff Management', 'supportivo-ticketing-helpdesk'),
-                            'woocommerce_packages' => __('WooCommerce Packages', 'supportivo-ticketing-helpdesk'),
+                            'woocommerce_packages' => __('Hours plans in the shop', 'supportivo-ticketing-helpdesk'),
                             'email_notifications'  => __('Email Notifications', 'supportivo-ticketing-helpdesk'),
-                            'profile'               => __('Profile Page', 'supportivo-ticketing-helpdesk'),
-                            'ui'                    => __('Default Plugin UI', 'supportivo-ticketing-helpdesk'),
+                            'profile'              => __('Profile Page', 'supportivo-ticketing-helpdesk'),
+                            'ui'                   => __('Default Plugin UI', 'supportivo-ticketing-helpdesk'),
                         ];
                         foreach ($enabled_modules as $key => $val) :
                             if (!$val) continue;
                         ?>
                             <li>
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <polyline points="20 6 9 17 4 12" />
                                 </svg>
                                 <?php echo esc_html($labels[$key] ?? $key); ?>
@@ -904,15 +1059,26 @@ class Supportivo_Setup_Wizard
                 </div>
             <?php endif; ?>
 
+            <?php if ($next_steps) : ?>
+                <h2 class="spv-next-title"><?php esc_html_e('Next steps', 'supportivo-ticketing-helpdesk'); ?></h2>
+                <div class="spv-next-grid">
+                    <?php foreach ($next_steps as $next) : ?>
+                        <a class="spv-next-card" href="<?php echo esc_url((string) $next['url']); ?>"<?php echo !empty($next['new']) ? ' target="_blank" rel="noopener"' : ''; ?>>
+                            <span class="spv-next-card__icon"><?php echo wp_kses($next_icons[$next['icon'] ?? ''] ?? $next_icons['settings'], self::svg_icon_kses()); ?></span>
+                            <span class="spv-next-card__text">
+                                <strong><?php echo esc_html((string) $next['title']); ?></strong>
+                                <span><?php echo esc_html((string) $next['desc']); ?></span>
+                            </span>
+                            <span class="spv-next-card__go" aria-hidden="true">→</span>
+                        </a>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+
             <div class="spv-step-actions spv-step-actions--finish">
                 <?php do_action('supportivo_wizard_finish_actions'); ?>
-                <a href="<?php echo esc_url(admin_url('admin.php?page=supportivo-tickets')); ?>"
-                    class="spv-btn spv-btn--ghost">
-                    <?php esc_html_e('View Tickets', 'supportivo-ticketing-helpdesk'); ?>
-                </a>
-                <a href="<?php echo esc_url(admin_url('admin.php?page=supportivo-settings')); ?>"
-                    class="spv-btn spv-btn--primary">
-                    <?php esc_html_e('Go to Settings', 'supportivo-ticketing-helpdesk'); ?>
+                <a href="<?php echo esc_url(admin_url('admin.php?page=supportivo-tickets')); ?>" class="spv-btn spv-btn--primary">
+                    <?php esc_html_e('Go to Tickets', 'supportivo-ticketing-helpdesk'); ?>
                 </a>
             </div>
         </div>

@@ -22,16 +22,16 @@ class Supportivo_Ticket_Files {
          * LINK EXISTING FILES (from modal)
          * ======================================================
          */
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce already verified by both callers (class-ajax.php create_ticket() and class-post-create-ticket.php handle()) earlier in the same request
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce already verified by the caller (class-ajax.php create_ticket()) earlier in the same request
         if (!empty($_POST['existing_files'])) {
 
-            // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce already verified by both callers (class-ajax.php create_ticket() and class-post-create-ticket.php handle()) earlier in the same request
+            // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce already verified by the caller (class-ajax.php create_ticket()) earlier in the same request
             foreach ((array) wp_unslash($_POST['existing_files']) as $file_id) {
 
                 $file_id = absint($file_id);
                 // Only link files the current user actually owns (or admin) —
-                // Supportivo_Files::get() enforces that via user_can_view().
-                if (Supportivo_Files::get($file_id, get_current_user_id())) {
+                // Supportivo_Files::get_attachable() enforces that.
+                if (Supportivo_Files::get_attachable($file_id, get_current_user_id())) {
                     Supportivo_Files::link($file_id, 'message', $message_id);
                 }
             }
@@ -42,25 +42,20 @@ class Supportivo_Ticket_Files {
          * HANDLE NEW UPLOADS (attachments[])
          * ======================================================
          */
+        // Field files (image/file fields) do not depend on the attachments input.
+        self::handle_field_uploads($ticket_id, $files);
+
         if (empty($files['attachments'])) {
             return;
         }
 
         $provider = Supportivo_File_Provider_Manager::get_default();
 
-        foreach ($files['attachments']['tmp_name'] as $index => $tmp) {
+        foreach (Supportivo_Files::normalize_uploads($files['attachments']) as $file) {
 
-            if (empty($tmp)) {
+            if (empty($file['name']) || (int) $file['error'] === UPLOAD_ERR_NO_FILE) {
                 continue;
             }
-
-            $file = [
-                'name'     => $files['attachments']['name'][$index],
-                'type'     => $files['attachments']['type'][$index],
-                'tmp_name' => $tmp,
-                'error'    => $files['attachments']['error'][$index],
-                'size'     => $files['attachments']['size'][$index],
-            ];
 
             try {
                 $meta = $provider->upload($file, [
@@ -85,19 +80,21 @@ class Supportivo_Ticket_Files {
                         'message',
                         $message_id
                     );
+                } else {
+                    Supportivo_Files::discard_stored((string) $meta['storage_path']);
+                    Supportivo_Files::refuse($file['name']);
                 }
 
             } catch (Throwable $e) {
+                Supportivo_Files::refuse($file['name'], $e);
                 Supportivo_Debug::log(
-                    __('Ticket file upload failed', 'supportivo-ticketing-helpdesk'),
+                    'Ticket file upload failed',
                     ['error' => $e->getMessage()],
                     'error',
                     'files'
                 );
             }
         }
-
-        self::handle_field_uploads($ticket_id, $files);
     }
 
     /**
@@ -124,16 +121,26 @@ class Supportivo_Ticket_Files {
             return;
         }
 
+        // Only the file fields of the ticket's template (premium).
+        $allowed = array_map('intval', (array) apply_filters('supportivo_ticket_upload_field_ids', [], $ticket_id));
+        if (!$allowed) {
+            return;
+        }
+
         $provider = Supportivo_File_Provider_Manager::get_default();
 
         foreach ($files['fields']['tmp_name'] as $field_id => $tmp) {
 
-            if (empty($tmp)) {
+
+            // Only a field id exactly as the form sends it ("fields[12]"): not
+            // "5abc" or "012", which would read another key's entries.
+            if ((string) absint($field_id) !== (string) $field_id) {
                 continue;
             }
-
             $field_id = absint($field_id);
-            if (!$field_id) {
+            if (!$field_id || !in_array($field_id, $allowed, true) || !is_string($tmp)
+                || !is_string($files['fields']['name'][$field_id] ?? null) || $files['fields']['name'][$field_id] === ''
+                || !isset($files['fields']['name'][$field_id], $files['fields']['type'][$field_id], $files['fields']['error'][$field_id], $files['fields']['size'][$field_id])) {
                 continue;
             }
 
@@ -164,16 +171,18 @@ class Supportivo_Ticket_Files {
 
                 if ($file_id) {
                     Supportivo_Files::link($file_id, 'ticket_field', $ticket_id);
-                    Supportivo_Tickets::set_meta(
-                        $ticket_id,
-                        'field_' . $field_id,
-                        Supportivo_Files::download_url($file_id)
-                    );
+                    // The file's ID, not a download link: a link carries the
+                    // uploader's nonce and would not open for anyone else.
+                    Supportivo_Tickets::set_meta($ticket_id, 'field_' . $field_id, (int) $file_id);
+                } else {
+                    Supportivo_Files::discard_stored((string) $meta['storage_path']);
+                    Supportivo_Files::refuse($file['name']);
                 }
 
             } catch (Throwable $e) {
+                Supportivo_Files::refuse($file['name'], $e);
                 Supportivo_Debug::log(
-                    __('Ticket dynamic field image upload failed', 'supportivo-ticketing-helpdesk'),
+                    'Ticket dynamic field image upload failed',
                     ['error' => $e->getMessage(), 'field_id' => $field_id],
                     'error',
                     'files'

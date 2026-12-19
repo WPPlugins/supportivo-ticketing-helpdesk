@@ -21,7 +21,7 @@ class Supportivo_Ajax
         check_ajax_referer('supportivo_chat', 'security');
 
         $ticket_id = absint($_POST['ticket_id'] ?? 0);
-        $message   = sanitize_textarea_field(trim((string) wp_unslash($_POST['message'] ?? '')));
+        $message   = supportivo_ticket_text(supportivo_request_string(wp_unslash($_POST['message'] ?? ''))); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- supportivo_ticket_text() cleans it
 
         if (!$ticket_id || $message === '') {
             wp_send_json_error(['message' => __('Invalid data', 'supportivo-ticketing-helpdesk')]);
@@ -34,10 +34,18 @@ class Supportivo_Ajax
             wp_send_json_error(['message' => __('No permission', 'supportivo-ticketing-helpdesk')]);
         }
 
+        if (!Supportivo_Tickets::user_can_reply($ticket, get_current_user_id())) {
+            wp_send_json_error(['message' => __('This ticket is closed.', 'supportivo-ticketing-helpdesk')]);
+        }
+
         $msg_id = Supportivo_Messages::save_message($ticket_id, $message);
 
         if (!$msg_id) {
-            wp_send_json_error(['message' => __('Message could not be saved', 'supportivo-ticketing-helpdesk')]);
+            // Closed by staff while the reply was on its way?
+            if (!Supportivo_Tickets::user_can_reply(Supportivo_Tickets::get_ticket($ticket_id), get_current_user_id())) {
+                wp_send_json_error(['message' => __('This ticket is closed.', 'supportivo-ticketing-helpdesk')]);
+            }
+            wp_send_json_error(['message' => Supportivo_Messages::too_long($message) ? Supportivo_Messages::too_long_text() : __('Message could not be saved', 'supportivo-ticketing-helpdesk')]);
         }
 
         if (!empty($_FILES['attachments']) && !empty($_FILES['attachments']['name'][0])) {
@@ -51,10 +59,12 @@ class Supportivo_Ajax
 
         wp_send_json_success([
             'id'      => (int) $msg_id,
-            'message' => esc_html($message),
+            // Plain text: the reply's script escapes it as it inserts it.
+            'message' => str_replace('&lt;', '<', $message),
             'user'    => wp_get_current_user()->display_name,
-            'time'    => gmdate('H:i'),
+            'time'    => wp_date('H:i'), // the site's time zone, as on reload
             'is_me'   => true,
+            'refused' => Supportivo_Files::refused_text(),
         ]);
     }
 
@@ -73,11 +83,22 @@ class Supportivo_Ajax
         }
 
         $user_id     = get_current_user_id();
-        $title       = sanitize_text_field(trim((string) wp_unslash($_POST['title'] ?? $_POST['subject'] ?? '')));
-        $description = sanitize_textarea_field(trim((string) wp_unslash($_POST['description'] ?? $_POST['message'] ?? '')));
+        $title       = supportivo_ticket_text(supportivo_request_string(wp_unslash($_POST['title'] ?? $_POST['subject'] ?? '')), true); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- supportivo_ticket_text() cleans it
+        $description = supportivo_ticket_text(supportivo_request_string(wp_unslash($_POST['description'] ?? $_POST['message'] ?? ''))); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- supportivo_ticket_text() cleans it
 
         if ($title === '' || $description === '') {
             wp_send_json_error(['message' => __('Title and description are required.', 'supportivo-ticketing-helpdesk')], 400);
+        }
+        // Before anything is written: a ticket without its message is of no use.
+        if (mb_strlen(wp_specialchars_decode($title, ENT_QUOTES)) > 255) {
+            wp_send_json_error(['message' => __('The title is too long: 255 characters at most.', 'supportivo-ticketing-helpdesk')], 400);
+        }
+        if (mb_strlen($title) > 255) {
+            // "<" is stored as "&lt;": it no longer fits.
+            wp_send_json_error(['message' => __('The title is too long: each "<" in it counts as 4 characters. Please shorten it a little.', 'supportivo-ticketing-helpdesk')], 400);
+        }
+        if (Supportivo_Messages::too_long($description)) {
+            wp_send_json_error(['message' => Supportivo_Messages::too_long_text()], 400);
         }
 
         $domain_id          = absint($_POST['domain_id'] ?? 0);
@@ -87,20 +108,30 @@ class Supportivo_Ajax
         $domain             = sanitize_text_field(wp_unslash($_POST['domain'] ?? ''));
         $category           = sanitize_text_field(wp_unslash($_POST['category'] ?? ''));
         $subcategory        = sanitize_text_field(wp_unslash($_POST['subcategory'] ?? ''));
-        $request_type       = sanitize_text_field(wp_unslash($_POST['request_type'] ?? ''));
-        $sla_priority       = sanitize_text_field(wp_unslash($_POST['sla_priority'] ?? ''));
 
+        // Request type and priority come from the chosen category (premium,
+        // supportivo_new_ticket_classification), never from the client's
+        // request: a client must not mark their own ticket "urgent".
         $final_category_id = $sub_subcategory_id ?: ($subcategory_id ?: $category_id);
         $classification = apply_filters(
             'supportivo_new_ticket_classification',
-            ['request_type' => $request_type, 'sla_priority' => $sla_priority],
-            $final_category_id
+            ['request_type' => '', 'sla_priority' => ''],
+            $final_category_id,
+            ['category_id' => $category_id, 'subcategory_id' => $subcategory_id, 'sub_subcategory_id' => $sub_subcategory_id]
         );
+        // A category the form does not offer (inactive, another template,
+        // wrong parent) is refused, so its priority cannot be borrowed.
+        if (isset($classification['valid']) && !$classification['valid']) {
+            wp_send_json_error(['message' => __('Please choose a category from the list.', 'supportivo-ticketing-helpdesk')], 400);
+        }
         $request_type = $classification['request_type'];
         $sla_priority = $classification['sla_priority'];
 
         do_action('supportivo_before_ticket_create', $user_id, map_deep(wp_unslash($_POST), 'sanitize_text_field'));
 
+        if (class_exists('Supportivo_Events')) {
+            Supportivo_Events::$ticket_source = 'portal';
+        }
         $ticket_id = Supportivo_Tickets::create_ticket($user_id, $title);
 
         if (!$ticket_id) {
@@ -129,6 +160,7 @@ class Supportivo_Ajax
         $message_id = Supportivo_Messages::save_message($ticket_id, $description);
 
         if (!$message_id) {
+            Supportivo_Tickets::discard((int) $ticket_id);
             wp_send_json_error(['message' => __('Initial message could not be saved.', 'supportivo-ticketing-helpdesk')], 500);
         }
 
@@ -143,13 +175,13 @@ class Supportivo_Ajax
             }
         });
         do_action('supportivo_ticket_attachments',    $ticket_id, $message_id, $ticket_attachments);
+        Supportivo_Files::keep_refused((int) $ticket_id);
         // General-purpose sanitization pass before firing this public hook —
-        // every value is run through sanitize_textarea_field() (strips
-        // dangerous markup, keeps line breaks) IN ADDITION TO, not instead
-        // of, the type-aware sanitizer that the real listener,
-        // the dynamic-fields handler, still applies per field type
-        // (wp_kses_post for textarea, sanitize_email, esc_url_raw, etc.).
-        do_action('supportivo_ticket_dynamic_fields', $ticket_id, map_deep(wp_unslash($_POST), 'sanitize_textarea_field'));
+        // every value is run through supportivo_ticket_text() (no HTML left,
+        // the text as typed) IN ADDITION TO, not instead of, the type-aware
+        // sanitizer that the real listener, the dynamic-fields handler, still
+        // applies per field type (sanitize_email, esc_url_raw, etc.).
+        do_action('supportivo_ticket_dynamic_fields', $ticket_id, map_deep(wp_unslash($_POST), 'supportivo_ticket_text')); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- supportivo_ticket_text() cleans it
         do_action('supportivo_ticket_created',        $ticket_id, $user_id, $message_id);
 
         // Resolve the actual configured "Ticket" page (same pattern already
@@ -167,6 +199,7 @@ class Supportivo_Ajax
             'message'   => __('Ticket created successfully!', 'supportivo-ticketing-helpdesk'),
             'redirect'  => $redirect_url,
             'ticket_id' => (int) $ticket_id,
+            'refused'   => Supportivo_Files::refused_text(), // also shown on the ticket's page
         ]);
     }
 }
@@ -210,15 +243,20 @@ function supportivo_load_messages()
         set_query_var('messages', $messages);
         get_template_part('template-parts/app/messages-list');
     } else {
-        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- output already escaped in leaf template (tickets/messages.php)
-        echo Supportivo_Template_Loader::render('tickets/messages.php', ['messages' => $messages]);
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- output already escaped in leaf template (tickets/messages/items.php)
+        echo Supportivo_Template_Loader::render('tickets/messages/items.php', ['messages' => $messages]);
     }
 
     $html = ob_get_clean();
 
+    // More only if a message older than this batch exists (a short last batch
+    // would otherwise leave a button that loads nothing).
+    $has_more = $messages
+        && Supportivo_Messages::get_messages_before($ticket_id, 1, (int) $messages[0]->id);
+
     wp_send_json_success([
         'html'     => $html,
-        'has_more' => count($messages) > 0,
+        'has_more' => (bool) $has_more,
         'first_id' => $messages ? $messages[0]->id : null,
     ]);
 }
@@ -237,7 +275,7 @@ function supportivo_filter_tickets()
 
     $user_id  = get_current_user_id();
     $filters  = [
-        'search' => sanitize_text_field(wp_unslash($_POST['search'] ?? '')),
+        'search' => supportivo_ticket_text(supportivo_request_string(wp_unslash($_POST['search'] ?? '')), true), // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- supportivo_ticket_text() cleans it, as the titles it is compared with
         'status' => sanitize_key(wp_unslash($_POST['status'] ?? 'all')),
     ];
     $page     = max(1, (int) wp_unslash($_POST['page'] ?? 1));
@@ -255,22 +293,32 @@ function supportivo_filter_tickets()
     if (empty($tickets)) {
         echo '<p class="supportivo-empty">' . esc_html__('No tickets found', 'supportivo-ticketing-helpdesk') . '</p>';
     } else {
+        $is_staff = Supportivo_Permissions::is_staff();
         foreach ($tickets as $ticket) {
-            Supportivo_Template_Loader::render('tickets/row.php', ['ticket' => $ticket]);
+            $row = Supportivo_Template_Loader::render('tickets/list/row.php', [
+                'ticket' => Supportivo_Tickets_List_View::normalize_ticket($ticket, $is_staff),
+            ]);
+            // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- output already escaped in leaf template (tickets/list/row.php)
+            echo $row;
         }
     }
     $html_rows = ob_get_clean();
 
+    // The same markup as the list page (tickets/list/pagination.php), not
+    // the data array: the script puts it into the page with .html().
     $html_pagination = '';
     if (class_exists('Supportivo_Pagination')) {
-        $html_pagination = Supportivo_Pagination::build([
+        $pagination = Supportivo_Pagination::build([
             'current_page' => $page,
             'total_items'  => $total,
             'per_page'     => $per_page,
-            'base_url'     => site_url('/tickets/'),
+            'base_url'     => supportivo_page_url('tickets'),
             'query_arg'    => 'paged',
             'extra_args'   => [],
         ]);
+        if ($pagination['total_pages'] > 1) {
+            $html_pagination = Supportivo_Template_Loader::render('tickets/list/pagination.php', ['pagination' => $pagination]);
+        }
     }
 
     wp_send_json_success([

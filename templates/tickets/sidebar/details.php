@@ -17,23 +17,7 @@ $priority_labels = [
 
     <div class="detail-row">
         <span class="detail-label"><?php esc_html_e('Status', 'supportivo-ticketing-helpdesk'); ?></span>
-        <span class="status-badge-full status-<?php echo esc_attr($ticket->status); ?>">
-
-            <?php if ($ticket->status === 'open'): ?>
-                <?php esc_html_e('Open', 'supportivo-ticketing-helpdesk'); ?>
-
-            <?php elseif ($ticket->status === 'in_progress'): ?>
-                <?php esc_html_e('Staff replied', 'supportivo-ticketing-helpdesk'); ?>
-
-            <?php elseif ($ticket->status === 'waiting'): ?>
-                <?php esc_html_e('Waiting for client', 'supportivo-ticketing-helpdesk'); ?>
-
-            <?php elseif ($ticket->status === 'closed'): ?>
-                <?php esc_html_e('Closed', 'supportivo-ticketing-helpdesk'); ?>
-
-            <?php endif; ?>
-
-        </span>
+        <span class="status-badge-full status-<?php echo esc_attr($ticket->status); ?>"><?php echo esc_html(Supportivo_Labels::status($ticket->status)); ?></span>
     </div>
 
     <div class="detail-divider"></div>
@@ -78,6 +62,6 @@ $priority_labels = [
 
     <div class="detail-row">
         <span class="detail-label"><?php esc_html_e('Last Updated', 'supportivo-ticketing-helpdesk'); ?></span>
-        <span class="detail-value"><?php printf(esc_html__('%s ago', 'supportivo-ticketing-helpdesk'), esc_html(human_time_diff(strtotime($ticket->updated_at ?? $ticket->created_at), current_time('timestamp')))); ?></span>
+        <span class="detail-value"><?php printf(/* translators: %s: time since then, e.g. 5 mins */ esc_html__('%s ago', 'supportivo-ticketing-helpdesk'), esc_html(human_time_diff(strtotime($ticket->updated_at ?? $ticket->created_at), current_time('timestamp')))); ?></span>
     </div>
 </div>

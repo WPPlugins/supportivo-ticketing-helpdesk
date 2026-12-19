@@ -12,11 +12,39 @@ class Supportivo_Shortcodes
         add_shortcode('supportivo_dashboard',     [__CLASS__, 'dashboard']);
         add_shortcode('supportivo_support_hours', [__CLASS__, 'support_hours']);
 
+        // templates/profile.php, overridable by the theme as supportivo/profile.php.
         add_shortcode('supportivo_profile', function() {
-            ob_start();
-            require SUPPORTIVO_PATH . 'templates/profile.php';
-            return ob_get_clean();
+            Supportivo_Render::activate('profile');
+            if (!supportivo_profile_enabled()) {
+                return '<p class="supportivo-notice">' . esc_html__('The profile page is turned off.', 'supportivo-ticketing-helpdesk') . '</p>';
+            }
+            $out     = Supportivo_Template_Loader::render('profile.php');
+            $erasure = Supportivo_Profile_View::erasure_context();
+            // "Delete my data": its own template, so a theme's own profile layout still gets it.
+            return $erasure ? $out . Supportivo_Template_Loader::render('profile/erasure.php', $erasure) : $out;
         });
+
+        // Priority 8: before do_blocks (9), wpautop (10) and do_shortcode
+        // (11), so it sees only the page's own text, never rendered output.
+        add_filter('the_content', [__CLASS__, 'hide_unavailable'], 8);
+    }
+
+    /**
+     * A Supportivo shortcode that this edition does not have (for example a
+     * premium page after a move to the free edition, or while the license is
+     * not valid) is left out instead of being shown as raw text.
+     */
+    public static function hide_unavailable($content)
+    {
+        if (!is_string($content) || strpos($content, '[supportivo_') === false) {
+            return $content;
+        }
+
+        // A shortcode tag only: no brackets or markup inside, at most 200
+        // characters; not one written as text ([[tag]], WordPress's own way).
+        return (string) preg_replace_callback('/(?<!\[)\[\/?(supportivo_[a-z0-9_]+)(?:\s[^\[\]<>]{0,200})?\](?!\])/', static function ($m) {
+            return shortcode_exists($m[1]) ? $m[0] : '';
+        }, $content);
     }
 
     /**

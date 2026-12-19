@@ -171,13 +171,22 @@ class Supportivo_Installer
             // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.DirectDatabaseQuery.SchemaChange -- table name is internal; one-time activation-time schema migration, no user input
             $wpdb->query("ALTER TABLE {$time_entries_table} ADD COLUMN `expired` TINYINT(1) NOT NULL DEFAULT 0 AFTER `expires_at`");
         }
+        // minutes must be signed (deductions are negative). SHOW COLUMNS reads
+        // this site's own table and its full type ("int unsigned"; DATA_TYPE
+        // in INFORMATION_SCHEMA is only "int", so that check never matched).
         // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name is an internal constant, never user input
-        if ($wpdb->get_var("SELECT DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME='{$time_entries_table}' AND COLUMN_NAME='minutes'") === 'int unsigned') {
+        $minutes_col = $wpdb->get_row("SHOW COLUMNS FROM {$time_entries_table} LIKE 'minutes'");
+        if ($minutes_col && !empty($minutes_col->Type) && stripos($minutes_col->Type, 'unsigned') !== false) {
             // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.DirectDatabaseQuery.SchemaChange -- table name is internal; one-time activation-time schema migration, no user input
             $wpdb->query("ALTER TABLE {$time_entries_table} MODIFY COLUMN `minutes` INT NOT NULL DEFAULT 0");
         }
 
         do_action('supportivo_install_tables', $charset);
+
+        // Statistics: events table and the ledger's 1.0.5 columns.
+        if (class_exists('Supportivo_Stats_Schema')) {
+            Supportivo_Stats_Schema::install();
+        }
 
         /**
          * ======================================================
@@ -187,6 +196,11 @@ class Supportivo_Installer
 
         add_option('supportivo_debug_enabled', false);
 
+        // File Manager on by default, as in the Setup Wizard. add_option() never
+        // changes a value that already exists (a site that switched it off).
+        add_option('supportivo_files_enabled', 1);
+        add_option('supportivo_files_max_size_mb', 20);
+
         // Setup wizard options — set on first install only
         if (get_option('supportivo_setup_completed') !== 'yes') {
             update_option('supportivo_needs_setup', 'yes');
@@ -194,8 +208,15 @@ class Supportivo_Installer
         }
         add_option('supportivo_debug_level', 'error');
 
-        // Seed pages always (idempotent)
-        self::seed_pages();
+        // Blocks direct web access to the file storage folder.
+        if (class_exists('Supportivo_File_Provider_Local') && get_option('supportivo_files_enabled')) {
+            Supportivo_File_Provider_Local::protect_storage();
+        }
+
+        // Pages that never existed are made (first install). A page the admin
+        // trashed, drafted or deleted stays so: only the wizard's Finish
+        // makes the portal pages again.
+        self::seed_pages([], false);
 
         do_action('supportivo_after_install');
 
@@ -208,12 +229,113 @@ class Supportivo_Installer
     }
 
     /**
+     * Ticket texts of 1.0.4 and earlier, shown as typed. Where a "<" had no ">"
+     * after it, WordPress stored what followed as HTML (&amp; &quot; &#039;),
+     * and a long field (textarea) was stored as HTML all through
+     * (wp_kses_post: &amp; &lt; &gt;, and tags it allows); now only each "<"
+     * is (supportivo_ticket_text()). Made the same once, up to the last text
+     * there was at the start: a range of ids at a time, each range once, by
+     * one request at a time, going on where it stopped.
+     */
+    public static function convert_old_texts(): void
+    {
+        global $wpdb;
+        $p    = $wpdb->prefix . 'supportivo_';
+        $lock = 'supportivo_old_texts_lock';
+        if (!add_option($lock, time(), '', 'no')) {
+            if ((int) get_option($lock) > time() - 2 * MINUTE_IN_SECONDS) {
+                return; // another request does it
+            }
+            update_option($lock, time(), false);
+        }
+        $tables = ['tickets' => ['id', 'title', 5000], 'messages' => ['id', 'message', 5000], 'ticket_meta' => ['ticket_id', 'meta_value', 1000]];
+        $state  = get_option('supportivo_old_texts');
+        // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery -- table and column names are constants of this method; a one-time conversion
+        if (!is_array($state)) {
+            $state = [];
+            foreach ($tables as $table => [$id]) {
+                if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($p . $table))) !== $p . $table) {
+                    delete_option($lock);
+                    return; // not installed yet
+                }
+                $state[$table] = [0, (int) $wpdb->get_var("SELECT MAX({$id}) FROM {$p}{$table}")];
+            }
+            $long = [];
+            if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($p . 'template_fields'))) === $p . 'template_fields') {
+                $long = array_map('intval', (array) $wpdb->get_col("SELECT id FROM {$p}template_fields WHERE field_type = 'textarea'"));
+            }
+            $state['long'] = $long;
+            update_option('supportivo_old_texts', $state, false);
+        }
+        $long  = array_flip(array_map(static function ($id) { return 'field_' . $id; }, (array) ($state['long'] ?? [])));
+        $start = microtime(true);
+        $left  = false;
+        foreach ($tables as $table => [$id, $column, $step]) {
+            while ($state[$table][0] < $state[$table][1] && microtime(true) - $start < 1) {
+                [$from, $to] = $state[$table];
+                $until = min($to, $from + $step);
+                $meta  = $table === 'ticket_meta';
+                // Table and column names come from the fixed list above, never from input.
+                if ($meta) {
+                    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- internal table and column names from the fixed list above
+                    $rows = $wpdb->get_results($wpdb->prepare("SELECT {$id} AS id, {$column} AS text, meta_key FROM {$p}{$table} WHERE {$id} > %d AND {$id} <= %d AND meta_key LIKE %s AND ({$column} LIKE %s OR {$column} LIKE %s)", $from, $until, $wpdb->esc_like('field_') . '%', '%' . $wpdb->esc_like('&lt;') . '%', '%' . $wpdb->esc_like('&') . '%'));
+                } else {
+                    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- internal table and column names from the fixed list above
+                    $rows = $wpdb->get_results($wpdb->prepare("SELECT {$id} AS id, {$column} AS text FROM {$p}{$table} WHERE {$id} > %d AND {$id} <= %d AND {$column} LIKE %s AND {$column} LIKE %s", $from, $until, '%' . $wpdb->esc_like('&lt;') . '%', '%' . $wpdb->esc_like('&') . '%'));
+                }
+                $ok = $wpdb->last_error === '';
+                foreach ((array) $rows as $row) {
+                    $text = (string) $row->text;
+                    if ($meta && isset($long[$row->meta_key])) {
+                        $new = self::old_long_text($text);
+                    } elseif (strpos($text, '&lt;') !== false) {
+                        $new = self::old_text($text);
+                    } else {
+                        continue;
+                    }
+                    $at = $meta ? ['ticket_id' => $row->id, 'meta_key' => $row->meta_key] : ['id' => $row->id]; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- one ticket's row
+                    $ok = ($new === $text || $wpdb->update($p . $table, [$column => $new], $at) !== false) && $ok;
+                }
+                if (!$ok) {
+                    set_transient('supportivo_old_texts_wait', 1, 5 * MINUTE_IN_SECONDS); // this range again later
+                    break;
+                }
+                $state[$table][0] = $until;
+            }
+            $left = $left || $state[$table][0] < $state[$table][1];
+        }
+        // phpcs:enable
+        update_option('supportivo_old_texts', $left ? $state : 'done', false);
+        delete_option($lock);
+    }
+
+    /** A title, message or one-line field of convert_old_texts(): the signs after its first "<" as they were typed. */
+    public static function old_text(string $text): string
+    {
+        $at = strpos($text, '&lt;');
+        return $at === false ? $text : substr($text, 0, $at) . preg_replace(['/&quot;/', '/&#039;/', '/&amp;(?!lt;)/'], ['"', "'", '&'], substr($text, $at));
+    }
+
+    /** A long field of convert_old_texts(), stored as HTML: as typed, with each "<" as "&lt;". */
+    public static function old_long_text(string $text): string
+    {
+        return str_replace('<', '&lt;', strtr($text, ['&lt;' => '<', '&gt;' => '>', '&amp;' => '&']));
+    }
+
+    /**
      * ======================================================
      * SEED PORTAL PAGES (runs on activation, idempotent)
      * Same pattern as WooCommerce page installer.
      * ======================================================
      */
-    public static function seed_pages(): void
+    /**
+     * @param string[] $only     Page keys to seed (all when empty).
+     * @param bool     $recreate false: a page Supportivo already made (its option
+     *                           is set) that is no longer published is left as the
+     *                           admin left it (activation, upgrade); true: it is
+     *                           made again (the wizard's Finish).
+     */
+    public static function seed_pages(array $only = [], bool $recreate = true): void
     {
         $pages = [
             'login' => [
@@ -277,6 +399,9 @@ class Supportivo_Installer
         ];
 
         $pages = apply_filters('supportivo_portal_pages', $pages);
+        if ($only) {
+            $pages = array_intersect_key($pages, array_flip($only));
+        }
 
         foreach ($pages as $page) {
 
@@ -310,11 +435,19 @@ class Supportivo_Installer
                 continue;
             }
 
+            // Trashed, drafted or deleted by the admin: kept so, unless asked.
+            if ($existing_id && !$recreate) {
+                continue;
+            }
+
             // Ψάξε με slug
             $existing = get_page_by_path($page['slug']);
             if ($existing && $existing->post_status === 'publish') {
                 update_option($page['option'], $existing->ID);
-                if (get_page_template_slug($existing->ID) !== $page['template']) {
+                // A page the site already had keeps its own template; it gets
+                // ours only when it has none and the theme has that file.
+                $own_template = get_page_template_slug($existing->ID);
+                if (($own_template === '' || $own_template === 'default') && locate_template($page['template'])) {
                     update_post_meta($existing->ID, '_wp_page_template', $page['template']);
                 }
                 if (!empty($page['shortcode']) && empty(trim($existing->post_content))) {
@@ -355,6 +488,9 @@ class Supportivo_Installer
 
             if ($page_id && !is_wp_error($page_id)) {
                 update_post_meta($page_id, '_wp_page_template', $page['template']);
+                // Made by Supportivo (not a page the site already had): only
+                // such pages go to the trash if the data is deleted on uninstall.
+                update_post_meta($page_id, '_supportivo_created_page', 1);
                 update_option($page['option'], $page_id);
 
                 Supportivo_Debug::log(

@@ -3,7 +3,7 @@ defined('ABSPATH') || exit;
 
 if (!current_user_can('manage_options')) {
     // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static string, no dynamic input
-    wp_die(__('You do not have permission to access this page.', 'supportivo-ticketing-helpdesk'));
+    wp_die(__('You do not have permission to access this page.', 'supportivo-ticketing-helpdesk'), '', ['response' => 403]);
 }
 
 $level  = isset($_GET['level'])  ? sanitize_key(wp_unslash($_GET['level']))          : '';
@@ -27,10 +27,15 @@ $level_colors = [
     'error'   => ['bg' => '#fef2f2', 'color' => '#dc2626', 'border' => '#fecaca'],
     'warning' => ['bg' => '#fffbeb', 'color' => '#d97706', 'border' => '#fde68a'],
     'info'    => ['bg' => '#eff6ff', 'color' => '#2563eb', 'border' => '#bfdbfe'],
-    'debug'   => ['bg' => '#f8fafc', 'color' => '#64748b', 'border' => '#e2e8f0'],
 ];
 
-$all_levels = ['error', 'warning', 'info', 'debug'];
+// The levels Supportivo logs at (Settings > Log level): no "debug" level exists.
+$all_levels = ['error', 'warning', 'info'];
+$level_labels = [
+    'error'   => __('Error', 'supportivo-ticketing-helpdesk'),
+    'warning' => __('Warning', 'supportivo-ticketing-helpdesk'),
+    'info'    => __('Info', 'supportivo-ticketing-helpdesk'),
+];
 ?>
 
 <!-- Export Modal -->
@@ -44,7 +49,6 @@ $all_levels = ['error', 'warning', 'info', 'debug'];
                 'error'   => ['label' => __('Error', 'supportivo-ticketing-helpdesk'),   'bg' => '#fef2f2', 'color' => '#dc2626', 'border' => '#fecaca'],
                 'warning' => ['label' => __('Warning', 'supportivo-ticketing-helpdesk'), 'bg' => '#fffbeb', 'color' => '#d97706', 'border' => '#fde68a'],
                 'info'    => ['label' => __('Info', 'supportivo-ticketing-helpdesk'),    'bg' => '#eff6ff', 'color' => '#2563eb', 'border' => '#bfdbfe'],
-                'debug'   => ['label' => __('Debug', 'supportivo-ticketing-helpdesk'),   'bg' => '#f8fafc', 'color' => '#64748b', 'border' => '#e2e8f0'],
             ];
             foreach ($level_meta as $slug => $meta):
                 $cnt = Supportivo_Logs::count(['level' => $slug]);
@@ -54,9 +58,12 @@ $all_levels = ['error', 'warning', 'info', 'debug'];
                         <?php echo ($slug === 'error' || $slug === 'warning') ? 'checked' : ''; ?>>
                     <span class="lvl-badge"
                         style="background:<?php echo esc_attr($meta['bg']); ?>;color:<?php echo esc_attr($meta['color']); ?>;border-color:<?php echo esc_attr($meta['border']); ?>">
-                        <?php echo esc_html(strtoupper($slug)); ?>
+                        <?php echo esc_html($meta['label']); ?>
                     </span>
-                    <span class="lvl-count"><?php echo number_format($cnt); ?> <?php esc_html_e('entries', 'supportivo-ticketing-helpdesk'); ?></span>
+                    <span class="lvl-count"><?php
+                        /* translators: %s: number of log entries */
+                        echo esc_html(sprintf(_n('%s entry', '%s entries', (int) $cnt, 'supportivo-ticketing-helpdesk'), number_format_i18n($cnt)));
+                    ?></span>
                 </label>
             <?php endforeach; ?>
         </div>
@@ -76,20 +83,17 @@ $all_levels = ['error', 'warning', 'info', 'debug'];
     </div>
 </div>
 
-<div id="spv-logs-wrap">
-
-    <div class="spv-admin-header">
-        <div class="spv-admin-header-left">
-            <div class="spv-admin-logo">S</div>
-            <div>
-                <h1 class="spv-admin-title">
-                    <?php esc_html_e('Logs', 'supportivo-ticketing-helpdesk'); ?>
-                    <span class="spv-total-badge"><?php echo number_format($total); ?></span>
-                </h1>
-                <div class="spv-admin-subtitle"><?php esc_html_e('System activity & debug log', 'supportivo-ticketing-helpdesk'); ?></div>
-            </div>
-        </div>
-    </div>
+<div id="spv-logs-wrap" class="spv-ui">
+    <?php
+    Supportivo_Admin_UI::header([
+        'title'    => __('Logs', 'supportivo-ticketing-helpdesk'),
+        'subtitle' => sprintf(
+            /* translators: %s: number of log entries */
+            _n('System activity & debug log · %s entry', 'System activity & debug log · %s entries', (int) $total, 'supportivo-ticketing-helpdesk'),
+            number_format_i18n((int) $total)
+        ),
+    ]);
+    ?>
 
     <form method="get">
         <input type="hidden" name="page" value="supportivo">
@@ -164,11 +168,11 @@ $all_levels = ['error', 'warning', 'info', 'debug'];
                         $clr = $level_colors[$lvl] ?? $level_colors['info'];
                     ?>
                         <tr>
-                            <td class="spv-time"><?php echo esc_html($log->created_at); ?></td>
+                            <td class="spv-time"><?php echo esc_html(mysql2date(get_option('date_format') . ' ' . get_option('time_format'), $log->created_at)); ?></td>
                             <td>
                                 <span class="spv-level-badge"
                                     style="background:<?php echo esc_attr($clr['bg']); ?>;color:<?php echo esc_attr($clr['color']); ?>;border-color:<?php echo esc_attr($clr['border']); ?>">
-                                    <?php echo esc_html(strtoupper($lvl)); ?>
+                                    <?php echo esc_html($level_labels[$lvl] ?? strtoupper($lvl)); ?>
                                 </span>
                             </td>
                             <td><span class="spv-source-tag"><?php echo esc_html($log->source ?? '—'); ?></span></td>
@@ -186,12 +190,21 @@ $all_levels = ['error', 'warning', 'info', 'debug'];
 
         <?php if ($total_pages > 1): ?>
             <?php
-            $qs   = array_filter(['level' => $level, 'source' => $source]);
+            // Encoded: add_query_arg() does not, and "&" or "#" would break the link.
+            $qs   = array_map('rawurlencode', array_filter(['level' => (string) $level, 'source' => (string) $source]));
             $prev = $page > 1            ? add_query_arg(array_merge($qs, ['paged' => $page - 1, 'page' => 'supportivo']), admin_url('admin.php')) : '';
             $next = $page < $total_pages ? add_query_arg(array_merge($qs, ['paged' => $page + 1, 'page' => 'supportivo']), admin_url('admin.php')) : '';
             ?>
             <div class="spv-pagination">
-                <span><?php printf(esc_html__('Page %d of %d — %s entries', 'supportivo-ticketing-helpdesk'), (int) $page, (int) $total_pages, esc_html(number_format($total))); ?></span>
+                <span><?php
+                    echo esc_html(
+                        /* translators: 1: current page, 2: number of pages */
+                        sprintf(__('Page %1$d of %2$d', 'supportivo-ticketing-helpdesk'), (int) $page, (int) $total_pages)
+                        . ' — '
+                        /* translators: %s: number of log entries */
+                        . sprintf(_n('%s entry', '%s entries', (int) $total, 'supportivo-ticketing-helpdesk'), number_format_i18n($total))
+                    );
+                ?></span>
                 <div class="spv-pagination-links">
                     <?php if ($prev): ?><a href="<?php echo esc_url($prev); ?>" class="spv-btn spv-btn-ghost" style="padding:5px 12px;font-size:12px;">← <?php esc_html_e('Prev', 'supportivo-ticketing-helpdesk'); ?></a><?php endif; ?>
                     <?php if ($next): ?><a href="<?php echo esc_url($next); ?>" class="spv-btn spv-btn-ghost" style="padding:5px 12px;font-size:12px;"><?php esc_html_e('Next', 'supportivo-ticketing-helpdesk'); ?> →</a><?php endif; ?>

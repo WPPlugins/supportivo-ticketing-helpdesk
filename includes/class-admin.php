@@ -19,6 +19,8 @@ class Supportivo_Admin
         // Admin page assets (moved out of inline <style>/<script> in the
         // admin/*.php view files — see enqueue_admin_page_assets()).
         add_action('admin_enqueue_scripts', [__CLASS__, 'enqueue_admin_page_assets']);
+        add_action('admin_enqueue_scripts', [__CLASS__, 'enqueue_mobile_assets'], 100);
+        add_action('wp_ajax_supportivo_hours_find_users', [__CLASS__, 'ajax_hours_find_users']);
 
         // Activation notice
         add_action('admin_notices', [__CLASS__, 'activation_notice']);
@@ -67,6 +69,19 @@ class Supportivo_Admin
                     </p>
                 </td>
             </tr>
+            <?php if (supportivo_user_has_portal_access($user) && get_option('supportivo_email_notifications_enabled') === 'yes') : ?>
+            <tr>
+                <th><?php esc_html_e('Email Notifications', 'supportivo-ticketing-helpdesk'); ?></th>
+                <td>
+                    <input type="hidden" name="supportivo_email_opt_out_shown" value="1">
+                    <label for="supportivo_email_opt_out">
+                        <input type="checkbox" name="supportivo_email_opt_out" id="supportivo_email_opt_out" value="1" <?php checked(get_user_meta($user->ID, 'supportivo_email_opt_out', true), 'yes'); ?>>
+                        <?php esc_html_e('No email notifications for this client\'s tickets', 'supportivo-ticketing-helpdesk'); ?>
+                    </label>
+                    <p class="description"><?php esc_html_e('The client can change this on their Profile in the portal.', 'supportivo-ticketing-helpdesk'); ?></p>
+                </td>
+            </tr>
+            <?php endif; ?>
         </table>
         <?php
     }
@@ -140,6 +155,9 @@ class Supportivo_Admin
             delete_user_meta($user_id, 'dwsup_vat_number');
         } elseif (preg_match('/^[A-Za-z0-9]{1,15}$/', $vat_number)) {
             update_user_meta($user_id, 'dwsup_vat_number', $vat_number);
+        }
+        if (isset($_POST['supportivo_email_opt_out_shown'])) {
+            update_user_meta($user_id, 'supportivo_email_opt_out', !empty($_POST['supportivo_email_opt_out']) ? 'yes' : 'no');
         }
         // Invalid VAT is already blocked by validate_user_profile_fields()
         // via user_profile_update_errors, so this is just defense in depth.
@@ -272,14 +290,15 @@ class Supportivo_Admin
         );
 
         // Hidden: user detail page
-        add_submenu_page(
-            null,
+        $hook = add_submenu_page(
+            '',
             __('Support Hours User', 'supportivo-ticketing-helpdesk'),
             __('Support Hours User', 'supportivo-ticketing-helpdesk'),
             'manage_options',
             'supportivo-support-hours-user',
             [__CLASS__, 'render_support_hours_user']
         );
+        self::title_hidden_page($hook, __('Support Hours', 'supportivo-ticketing-helpdesk'));
 
         do_action('supportivo_admin_menu_support_hours');
 
@@ -319,16 +338,8 @@ class Supportivo_Admin
      */
     protected static function menu_icon()
     {
-
-        $icon_path = SUPPORTIVO_PATH . 'assets/images/icon-supportivo.svg';
-
-        if (!file_exists($icon_path)) {
-            return 'dashicons-admin-generic';
-        }
-
-        $svg = file_get_contents($icon_path);
-
-        return 'data:image/svg+xml;base64,' . base64_encode($svg);
+        // The "S" of the brand; WordPress paints it in the menu's colours.
+        return Supportivo_Brand::menu_icon();
     }
 
     /**
@@ -351,21 +362,54 @@ class Supportivo_Admin
      * Enqueue assets for the admin pages — previously inline
      * <style>/<script> in the view files.
      */
+    /**
+     * Every Supportivo admin page on a small screen (up to 782px): loaded
+     * after the pages' own styles. On a desktop nothing changes.
+     */
+    public static function enqueue_mobile_assets($hook)
+    {
+        $page = isset($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- routing only
+        if (strpos($page, 'supportivo') !== 0) {
+            return;
+        }
+        wp_enqueue_style('supportivo-admin-mobile', SUPPORTIVO_URL . 'assets/css/admin/mobile.css', [], SUPPORTIVO_VERSION);
+        wp_enqueue_script('supportivo-admin-mobile', SUPPORTIVO_URL . 'assets/js/admin/mobile.js', [], SUPPORTIVO_VERSION, true);
+    }
+
     public static function enqueue_admin_page_assets($hook)
     {
         $page = isset($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : '';
 
         if ($page === 'supportivo-clients') {
             wp_enqueue_style('supportivo-admin-clients', SUPPORTIVO_URL . 'assets/css/admin/clients.css', [], SUPPORTIVO_VERSION);
+            wp_enqueue_script('supportivo-admin-client-username', SUPPORTIVO_URL . 'assets/js/admin/client-username.js', [], SUPPORTIVO_VERSION, true);
+            wp_enqueue_script('supportivo-admin-client-import', SUPPORTIVO_URL . 'assets/js/admin/client-import.js', [], SUPPORTIVO_VERSION, true);
+            wp_localize_script('supportivo-admin-client-username', 'supportivoClientUsername', [
+                'ajaxurl' => admin_url('admin-ajax.php'),
+                'nonce'   => wp_create_nonce('supportivo_invite_client'),
+            ]);
         }
 
         if ($page === 'supportivo-support-hours') {
             wp_enqueue_style('supportivo-admin-support-hours-dashboard', SUPPORTIVO_URL . 'assets/css/admin/support-hours-dashboard.css', [], SUPPORTIVO_VERSION);
+            wp_enqueue_script('supportivo-admin-hours-user-search', SUPPORTIVO_URL . 'assets/js/admin/hours-user-search.js', [], SUPPORTIVO_VERSION, true);
+            wp_localize_script('supportivo-admin-hours-user-search', 'supportivoHoursUserSearch', [
+                'ajaxurl' => admin_url('admin-ajax.php'),
+                'nonce'   => wp_create_nonce('supportivo_hours_find_users'),
+                'i18n'    => [
+                    'none'      => __('No users found.', 'supportivo-ticketing-helpdesk'),
+                    'choose'    => __('Choose a user from the list.', 'supportivo-ticketing-helpdesk'),
+                    'searching' => __('Searching…', 'supportivo-ticketing-helpdesk'),
+                    'error'     => __('The search did not work. Please try again.', 'supportivo-ticketing-helpdesk'),
+                ],
+            ]);
         }
 
         if ($page === 'supportivo-support-hours-user') {
             wp_enqueue_style('supportivo-admin-support-hours-user', SUPPORTIVO_URL . 'assets/css/admin/support-hours-user.css', [], SUPPORTIVO_VERSION);
             wp_enqueue_script('supportivo-admin-support-hours-user', SUPPORTIVO_URL . 'assets/js/admin/support-hours-user.js', [], SUPPORTIVO_VERSION, true);
+            // The Adjust form is sent once (a double click would apply it twice).
+            wp_enqueue_script('supportivo-admin-submit-once', SUPPORTIVO_URL . 'assets/js/supportivo-submit-once.js', [], SUPPORTIVO_VERSION, true);
         }
 
         // The top-level 'supportivo' slug renders EITHER logs.php OR
@@ -389,8 +433,67 @@ class Supportivo_Admin
         }
 
         if ($page === 'supportivo-settings') {
-            wp_enqueue_style('supportivo-admin-settings', SUPPORTIVO_URL . 'assets/css/admin/settings.css', [], SUPPORTIVO_VERSION);
+            // The tabs and rows are styled by admin-ui.css (Supportivo_Admin_UI).
+            wp_enqueue_script('supportivo-admin-settings-tabs', SUPPORTIVO_URL . 'assets/js/admin/settings-tabs.js', [], SUPPORTIVO_VERSION, true);
+            wp_localize_script('supportivo-admin-settings-tabs', 'supportivoSettingsTabs', [
+                'none' => __('No settings found.', 'supportivo-ticketing-helpdesk'),
+            ]);
         }
+    }
+
+    /**
+     * A page outside the menu gets no title from WordPress: the browser tab
+     * is empty and admin-header.php passes null to strip_tags() (a notice
+     * on PHP 8.1+). Set one before the header is printed.
+     */
+    public static function title_hidden_page($hook, string $page_title): void
+    {
+        if (!$hook) {
+            return;
+        }
+        add_action('load-' . $hook, function () use ($page_title) {
+            global $title;
+            if (empty($title)) {
+                $title = $page_title; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- WordPress reads it for the page title
+            }
+        });
+    }
+
+    /**
+     * Support Hours overview, "Manage user": users whose name, username or
+     * email contains the search (2 characters or more), 20 at most.
+     */
+    public static function ajax_hours_find_users()
+    {
+        check_ajax_referer('supportivo_hours_find_users', 'nonce');
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => __('You do not have permission to do this.', 'supportivo-ticketing-helpdesk')], 403);
+        }
+
+        $q = isset($_POST['q']) ? trim(sanitize_text_field(wp_unslash($_POST['q']))) : '';
+        if (function_exists('mb_strlen') ? mb_strlen($q) < 2 : strlen($q) < 2) {
+            wp_send_json_success(['users' => []]);
+        }
+
+        $found = get_users([
+            'search'         => '*' . $q . '*',
+            'search_columns' => ['user_login', 'user_email', 'user_nicename', 'display_name'],
+            'number'         => 20,
+            'orderby'        => 'display_name',
+            'order'          => 'ASC',
+            'fields'         => ['ID', 'display_name', 'user_email'],
+            'count_total'    => false,
+        ]);
+
+        $users = [];
+        foreach ($found as $u) {
+            $users[] = [
+                'id'    => (int) $u->ID,
+                'name'  => (string) $u->display_name,
+                'email' => (string) $u->user_email,
+            ];
+        }
+        wp_send_json_success(['users' => $users]);
     }
 
     /**
@@ -431,36 +534,49 @@ add_action('admin_post_supportivo_adjust_hours', 'supportivo_handle_adjust_hours
 function supportivo_handle_adjust_hours()
 {
     if (!current_user_can('manage_options')) {
-        wp_die(esc_html__('Unauthorized', 'supportivo-ticketing-helpdesk'));
+        wp_die(esc_html__('Unauthorized', 'supportivo-ticketing-helpdesk'), '', ['response' => 403]);
     }
 
     if (!isset($_POST['_wpnonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['_wpnonce'])), 'supportivo_adjust_hours')) {
-        wp_die(esc_html__('Invalid nonce', 'supportivo-ticketing-helpdesk'));
+        wp_die(esc_html__('Invalid nonce', 'supportivo-ticketing-helpdesk'), '', ['response' => 403]);
     }
 
     $user_id  = absint($_POST['user_id'] ?? 0);
     $minutes  = absint($_POST['minutes'] ?? 0);
+    // Or a duration typed as on the Support Hours page: "1h", "2h 30m", "45m".
+    if (!$minutes && class_exists('Supportivo_Support_Hours')) {
+        // A quick-add button that was clicked wins over text left in the box.
+        $typed = sanitize_text_field(wp_unslash($_POST['duration'] ?? ''));
+        if ($typed === '') {
+            $typed = sanitize_text_field(wp_unslash($_POST['duration_custom'] ?? ''));
+        }
+        $minutes = (int) Supportivo_Support_Hours::parse_duration($typed);
+    }
     $direction = sanitize_key($_POST['direction'] ?? '');
     $note     = sanitize_text_field(wp_unslash($_POST['note'] ?? ''));
 
+    if ($user_id && $minutes <= 0 && sanitize_key(wp_unslash($_POST['return'] ?? '')) === 'overview') {
+        wp_safe_redirect(add_query_arg(['page' => 'supportivo-support-hours', 'hours_error' => 1], admin_url('admin.php')));
+        exit;
+    }
     if (!$user_id || $minutes <= 0) {
-        wp_die(esc_html__('Invalid data', 'supportivo-ticketing-helpdesk'));
+        wp_die(esc_html__('Invalid data', 'supportivo-ticketing-helpdesk'), '', ['response' => 400]);
     }
 
     if (!class_exists('Supportivo_Support_Hours')) {
-        wp_die(esc_html__('Support Hours not available', 'supportivo-ticketing-helpdesk'));
+        wp_die(esc_html__('Support Hours not available', 'supportivo-ticketing-helpdesk'), '', ['response' => 404]);
     }
 
     if ($direction === 'add') {
 
         $expires_at = apply_filters('supportivo_manual_hours_expires_at', null);
 
-        Supportivo_Support_Hours::add_minutes(
+        $saved = Supportivo_Support_Hours::add_minutes(
             $user_id,
             $minutes,
             'admin_adjustment',
             null,
-            $note ?: __('Admin credit', 'supportivo-ticketing-helpdesk'),
+            $note ?: 'Admin credit', // stored in English, translated when shown
             $expires_at
         );
     } elseif ($direction === 'deduct') {
@@ -468,27 +584,50 @@ function supportivo_handle_adjust_hours()
         $balance = Supportivo_Support_Hours::get_balance_minutes($user_id);
 
         if ($balance <= 0) {
-            wp_die(esc_html__('User has no support hours.', 'supportivo-ticketing-helpdesk'));
+            wp_die(esc_html__('User has no support hours.', 'supportivo-ticketing-helpdesk'), '', ['response' => 409]);
         }
 
-        Supportivo_Support_Hours::deduct_minutes(
+        $saved = Supportivo_Support_Hours::deduct_minutes(
             $user_id,
             $minutes,
             0,
-            $note ?: __('Admin deduction', 'supportivo-ticketing-helpdesk'),
+            $note ?: 'Admin deduction', // stored in English, translated when shown
             'admin_adjustment'
         );
     } else {
-        wp_die(esc_html__('Invalid action', 'supportivo-ticketing-helpdesk'));
+        wp_die(esc_html__('Invalid action', 'supportivo-ticketing-helpdesk'), '', ['response' => 400]);
+    }
+
+    // Not saved (the client's hours were busy, e.g. an order being credited,
+    // or a database error): say so instead of returning as if it worked.
+    if (!$saved) {
+        wp_die(
+            esc_html__('The support hours could not be changed. Please go back and try again.', 'supportivo-ticketing-helpdesk'),
+            esc_html__('Support Hours', 'supportivo-ticketing-helpdesk'),
+            ['back_link' => true, 'response' => 409]
+        );
+    }
+
+    // Back to the Support Hours page when added from its "Near zero" list.
+    if (sanitize_key(wp_unslash($_POST['return'] ?? '')) === 'overview' && $direction === 'add') {
+        wp_safe_redirect(add_query_arg(['page' => 'supportivo-support-hours', 'added' => $user_id, 'added_min' => $minutes], admin_url('admin.php')));
+        exit;
     }
 
     // Redirect back to user screen
     $redirect = add_query_arg([
         'page'    => 'supportivo-support-hours-user',
         'user_id' => $user_id,
-        'year'    => absint($_POST['year'] ?? gmdate('Y')),
-        'month'   => absint($_POST['month'] ?? gmdate('m')),
+        'year'    => absint($_POST['year'] ?? current_time('Y')),
+        'month'   => absint($_POST['month'] ?? current_time('m')),
     ], admin_url('admin.php'));
+    // The overview's search and page, kept for the user screen's way back.
+    $ov_s     = sanitize_text_field(supportivo_request_string(wp_unslash($_POST['ov_s'] ?? '')));
+    $ov_paged = absint($_POST['ov_paged'] ?? 0);
+    $redirect = add_query_arg([
+        'ov_s'     => $ov_s !== '' ? rawurlencode($ov_s) : false,
+        'ov_paged' => $ov_paged > 1 ? $ov_paged : false,
+    ], $redirect);
 
     wp_safe_redirect($redirect);
     exit;

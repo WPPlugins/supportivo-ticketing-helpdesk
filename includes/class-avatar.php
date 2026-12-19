@@ -52,9 +52,24 @@ class Supportivo_Avatar
      */
     public static function get_avatar_url(int $user_id): ?string
     {
-        $url = get_user_meta($user_id, 'dwsup_avatar_url', true);
+        $url = (string) get_user_meta($user_id, 'dwsup_avatar_url', true);
+        if ($url === '') {
+            return null;
+        }
 
-        return $url !== '' ? $url : null;
+        // The stored URL keeps the site address of the day it was uploaded:
+        // after a move or an address change it points nowhere. A file in the
+        // uploads folder is addressed from today's uploads URL instead.
+        $path    = (string) get_user_meta($user_id, 'dwsup_avatar_path', true);
+        $uploads = wp_get_upload_dir();
+        $base    = wp_normalize_path((string) ($uploads['basedir'] ?? ''));
+        $path    = wp_normalize_path($path);
+        if ($path !== '' && $base !== '' && strpos($path, trailingslashit($base)) === 0 && is_file($path)) {
+            $relative = substr($path, strlen(trailingslashit($base)));
+            return trailingslashit((string) $uploads['baseurl']) . implode('/', array_map('rawurlencode', explode('/', $relative)));
+        }
+
+        return $url;
     }
 
     private static function resolve_user_id($id_or_email): int
@@ -156,9 +171,7 @@ class Supportivo_Avatar
         update_user_meta($user_id, 'dwsup_avatar_path', $result['file']);
 
         if (!empty($old_path) && $old_path !== $result['file'] && file_exists($old_path)) {
-            require_once ABSPATH . 'wp-admin/includes/file.php';
-            WP_Filesystem();
-            global $wp_filesystem;
+            $wp_filesystem = Supportivo_File_Provider_Local::filesystem();
             if ($wp_filesystem) {
                 $wp_filesystem->delete($old_path);
             }

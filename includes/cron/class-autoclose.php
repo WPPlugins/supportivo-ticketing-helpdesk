@@ -4,13 +4,27 @@ defined('ABSPATH') || exit;
 // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- custom tables (no WP_Query/post-type equivalent); data changes on every write, not a caching candidate
 class Supportivo_Autoclose
 {
+    /**
+     * Tickets with no activity since this moment are closed. last_activity_at
+     * is stored in the site's local time (current_time('mysql')), so the limit
+     * is computed in the time zone set in Settings > General
+     * (wp_timezone()), on the local calendar: "14 days ago" is the same local
+     * clock time 14 days back, also across a daylight saving change.
+     */
+    public static function inactive_limit(int $days, ?DateTimeImmutable $now = null): string
+    {
+        $now = ($now ?? new DateTimeImmutable('now'))->setTimezone(wp_timezone());
+
+        return $now->modify('-' . max(0, $days) . ' days')->format('Y-m-d H:i:s');
+    }
+
 
     public static function run()
     {
         global $wpdb;
 
         $days  = (int) get_option('supportivo_autoclose_days', 14);
-        $limit = gmdate('Y-m-d H:i:s', strtotime("-{$days} days"));
+        $limit = self::inactive_limit($days);
         $table = $wpdb->prefix . 'supportivo_tickets';
 
         $tickets = $wpdb->get_results( // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- table names are internal constants, never user input
@@ -30,6 +44,11 @@ class Supportivo_Autoclose
             'cron'
         );
 
+        // The closes below are by the autoclose, not by a person.
+        $events = class_exists('Supportivo_Events');
+        if ($events) {
+            Supportivo_Events::$close_by = 'auto';
+        }
         foreach ($tickets as $t) {
             // Never bypass the Support Hours business rule: a hard mark_closed()
             // would silently skip hours tracking. Flag for staff review instead,
@@ -41,6 +60,9 @@ class Supportivo_Autoclose
             if (!$closed) {
                 Supportivo_Debug::log('Autoclose failed for ticket', ['ticket_id' => $t->id], 'error', 'cron');
             }
+        }
+        if ($events) {
+            Supportivo_Events::$close_by = '';
         }
     }
 }

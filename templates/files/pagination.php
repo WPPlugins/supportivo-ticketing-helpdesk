@@ -15,6 +15,7 @@ defined('ABSPATH') || exit;
     <span>
         <?php
         printf(
+            /* translators: 1: current page, 2: number of pages */
             esc_html__('Page %1$d of %2$d', 'supportivo-ticketing-helpdesk'),
             (int) $pagination['current_page'],
             (int) $pagination['total_pages']

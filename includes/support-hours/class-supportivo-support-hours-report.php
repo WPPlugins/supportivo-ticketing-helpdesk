@@ -82,7 +82,8 @@ class Supportivo_Support_Hours_Report
         $table = self::table();
         $users = $wpdb->users;
 
-        $where = "te.created_at >= %s AND te.created_at < %s";
+        $where = "te.created_at >= %s AND te.created_at < %s" . Supportivo_Support_Hours::visible_rows_sql('te.');
+        $used  = Supportivo_Support_Hours::used_minutes_sql('te.');
         $bind  = [$from, $to];
 
         if ($search !== '') {
@@ -99,7 +100,7 @@ class Supportivo_Support_Hours_Report
 
         $rows = $wpdb->get_results($wpdb->prepare( // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- table names are internal; array_merge() count always matches the %s/%d tokens in the WHERE/LIMIT clause (scanner can't see through the interpolated $where)
             // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- table names are internal; $where always contains real %s tokens (set unconditionally above)
-            "SELECT te.user_id, u.display_name, u.user_email, SUM(CASE WHEN te.minutes > 0 THEN te.minutes ELSE 0 END) AS credited_minutes, SUM(CASE WHEN te.minutes < 0 THEN ABS(te.minutes) ELSE 0 END) AS used_minutes, SUM(te.minutes) AS net_minutes, (SELECT COALESCE(SUM(te2.minutes), 0) FROM {$table} te2 WHERE te2.user_id = te.user_id) AS balance_minutes FROM {$table} te INNER JOIN {$users} u ON u.ID = te.user_id WHERE {$where} GROUP BY te.user_id ORDER BY used_minutes DESC, credited_minutes DESC LIMIT %d OFFSET %d",
+            "SELECT te.user_id, u.display_name, u.user_email, SUM(CASE WHEN te.minutes > 0 THEN te.minutes ELSE 0 END) AS credited_minutes, SUM({$used}) AS used_minutes, SUM(te.minutes) AS net_minutes, (SELECT COALESCE(SUM(te2.minutes), 0) FROM {$table} te2 WHERE te2.user_id = te.user_id) AS balance_minutes FROM {$table} te INNER JOIN {$users} u ON u.ID = te.user_id WHERE {$where} GROUP BY te.user_id ORDER BY used_minutes DESC, credited_minutes DESC LIMIT %d OFFSET %d",
             array_merge($bind, [$per_page, $offset])
         ), ARRAY_A);
         if (!is_array($rows)) $rows = [];
@@ -115,7 +116,7 @@ class Supportivo_Support_Hours_Report
         // only reflects the current page.
         $totals = $wpdb->get_row($wpdb->prepare( // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- table names are internal constants, never user input
             // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- table names are internal; $where always contains real %s tokens (set unconditionally above)
-            "SELECT COALESCE(SUM(CASE WHEN te.minutes > 0 THEN te.minutes ELSE 0 END), 0) AS credited_minutes, COALESCE(SUM(CASE WHEN te.minutes < 0 THEN ABS(te.minutes) ELSE 0 END), 0) AS used_minutes, COALESCE(SUM(te.minutes), 0) AS net_minutes FROM {$table} te INNER JOIN {$users} u ON u.ID = te.user_id WHERE {$where}",
+            "SELECT COALESCE(SUM(CASE WHEN te.minutes > 0 THEN te.minutes ELSE 0 END), 0) AS credited_minutes, COALESCE(SUM({$used}), 0) AS used_minutes, COALESCE(SUM(te.minutes), 0) AS net_minutes FROM {$table} te INNER JOIN {$users} u ON u.ID = te.user_id WHERE {$where}",
             $bind
         ), ARRAY_A);
 
@@ -143,12 +144,13 @@ class Supportivo_Support_Hours_Report
 
         [$from, $to] = self::month_range($year, $month);
 
-        $table = self::table();
+        $table   = self::table();
+        $visible = Supportivo_Support_Hours::visible_rows_sql();
 
         $total = (int) $wpdb->get_var( // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name is an internal constant, never user input
             $wpdb->prepare(
                 // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is an internal constant, never user input
-                "SELECT COUNT(*) FROM {$table} WHERE user_id = %d AND created_at >= %s AND created_at < %s",
+                "SELECT COUNT(*) FROM {$table} WHERE user_id = %d AND created_at >= %s AND created_at < %s{$visible}",
                 $user_id,
                 $from,
                 $to
@@ -158,7 +160,7 @@ class Supportivo_Support_Hours_Report
         $entries = $wpdb->get_results( // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name is an internal constant, never user input
             $wpdb->prepare(
                 // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is an internal constant, never user input
-                "SELECT * FROM {$table} WHERE user_id = %d AND created_at >= %s AND created_at < %s ORDER BY created_at DESC, id DESC LIMIT %d OFFSET %d",
+                "SELECT * FROM {$table} WHERE user_id = %d AND created_at >= %s AND created_at < %s{$visible} ORDER BY created_at DESC, id DESC LIMIT %d OFFSET %d",
                 $user_id,
                 $from,
                 $to,
@@ -183,11 +185,13 @@ class Supportivo_Support_Hours_Report
 
         $user_id = absint($user_id);
         $table   = self::table();
+        $visible = Supportivo_Support_Hours::visible_rows_sql();
+        $used    = Supportivo_Support_Hours::used_minutes_sql();
 
         $row = $wpdb->get_row( // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name is an internal constant, never user input
             $wpdb->prepare(
                 // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is an internal constant, never user input
-                "SELECT COALESCE(SUM(CASE WHEN minutes > 0 THEN minutes ELSE 0 END), 0) AS credited_minutes, COALESCE(SUM(CASE WHEN minutes < 0 THEN ABS(minutes) ELSE 0 END), 0) AS used_minutes, COALESCE(SUM(minutes), 0) AS balance_minutes FROM {$table} WHERE user_id = %d",
+                "SELECT COALESCE(SUM(CASE WHEN minutes > 0 THEN minutes ELSE 0 END), 0) AS credited_minutes, COALESCE(SUM({$used}), 0) AS used_minutes, COALESCE(SUM(minutes), 0) AS balance_minutes FROM {$table} WHERE user_id = %d{$visible}",
                 $user_id
             ),
             ARRAY_A
@@ -207,6 +211,13 @@ class Supportivo_Support_Hours_Report
         $m = abs($minutes);
         $h = intdiv($m, 60);
         $r = $m % 60;
-        return sprintf('%s%dh %02dm', $sign, $h, $r);
+        return sprintf(
+            '%s%d%s %02d%s',
+            $sign,
+            $h,
+            _x('h', 'hour abbreviation', 'supportivo-ticketing-helpdesk'),
+            $r,
+            _x('m', 'minute abbreviation', 'supportivo-ticketing-helpdesk')
+        );
     }
 }

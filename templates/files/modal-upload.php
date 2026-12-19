@@ -19,12 +19,12 @@ defined('ABSPATH') || exit;
 
         <h2><?php esc_html_e('Upload file', 'supportivo-ticketing-helpdesk'); ?></h2>
         <p class="modal-subtitle">
-            <?php esc_html_e('Select a file to upload to the secure storage.', 'supportivo-ticketing-helpdesk'); ?>
+            <?php esc_html_e('Select a file to upload.', 'supportivo-ticketing-helpdesk'); ?>
         </p>
 
         <form id="supportivo-upload-form" enctype="multipart/form-data">
 
-            <input type="file" id="supportivo-upload-input" name="file[]" multiple hidden required>
+            <input type="file" id="supportivo-upload-input" name="file[]" multiple hidden>
 
             <label for="supportivo-upload-input" class="supportivo-dropzone" id="supportivo-dropzone">
 
@@ -46,7 +46,7 @@ defined('ABSPATH') || exit;
                 </div>
 
                 <div class="dropzone-hint">
-                    <?php esc_html_e('PNG, JPG, PDF up to 10MB', 'supportivo-ticketing-helpdesk'); ?>
+                    <?php echo esc_html(Supportivo_Files::upload_hint()); ?>
                 </div>
 
             </label>

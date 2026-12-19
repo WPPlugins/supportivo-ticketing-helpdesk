@@ -14,22 +14,22 @@ class Supportivo_Post_Handler
     {
 
         if (!is_user_logged_in()) {
-            wp_die(esc_html__('Not logged in', 'supportivo-ticketing-helpdesk'));
+            wp_die(esc_html__('Not logged in', 'supportivo-ticketing-helpdesk'), '', ['response' => 401]);
         }
 
         check_admin_referer('supportivo_post_message', 'security');
 
         $ticket_id = absint($_POST['ticket_id'] ?? 0);
-        $message   = sanitize_textarea_field(trim((string) wp_unslash($_POST['message'] ?? '')));
+        $message   = supportivo_ticket_text(supportivo_request_string(wp_unslash($_POST['message'] ?? ''))); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- supportivo_ticket_text() cleans it
 
         if (!$ticket_id || $message === '') {
-            wp_die(esc_html__('Invalid data', 'supportivo-ticketing-helpdesk'));
+            wp_die(esc_html__('Invalid data', 'supportivo-ticketing-helpdesk'), '', ['response' => 400]);
         }
 
         $ticket = Supportivo_Tickets::get_ticket($ticket_id);
 
         if (!Supportivo_Tickets::user_can_view($ticket, get_current_user_id())) {
-            wp_die(esc_html__('No permission', 'supportivo-ticketing-helpdesk'));
+            wp_die(esc_html__('No permission', 'supportivo-ticketing-helpdesk'), '', ['response' => 403]);
         }
 
         /**
@@ -37,11 +37,8 @@ class Supportivo_Post_Handler
          * BLOCK CLIENT REPLY ON CLOSED TICKET
          * =========================================
          */
-        if (
-            $ticket->status === 'closed'
-            && !current_user_can('manage_options')
-        ) {
-            wp_die(esc_html__('This ticket is closed.', 'supportivo-ticketing-helpdesk'));
+        if (!Supportivo_Tickets::user_can_reply($ticket, get_current_user_id())) {
+            wp_die(esc_html__('This ticket is closed.', 'supportivo-ticketing-helpdesk'), '', ['response' => 409]);
         }
 
         /**
@@ -52,7 +49,14 @@ class Supportivo_Post_Handler
         $message_id = Supportivo_Messages::save_message($ticket_id, $message);
 
         if (!$message_id) {
-            wp_die(esc_html__('Message could not be saved', 'supportivo-ticketing-helpdesk'));
+            // Closed by staff while the reply was on its way?
+            if (!Supportivo_Tickets::user_can_reply(Supportivo_Tickets::get_ticket($ticket_id), get_current_user_id())) {
+                wp_die(esc_html__('This ticket is closed.', 'supportivo-ticketing-helpdesk'), '', ['response' => 409]);
+            }
+            if (Supportivo_Messages::too_long($message)) {
+                wp_die(esc_html(Supportivo_Messages::too_long_text()), '', ['response' => 400, 'back_link' => true]);
+            }
+            wp_die(esc_html__('Message could not be saved', 'supportivo-ticketing-helpdesk'), '', ['response' => 500]);
         }
 
         /**
@@ -64,8 +68,8 @@ class Supportivo_Post_Handler
             foreach ((array) wp_unslash($_POST['existing_files']) as $file_id) {
                 $file_id = absint($file_id);
                 // Only link files the current user actually owns (or admin) —
-                // Supportivo_Files::get() enforces that via user_can_view().
-                if (Supportivo_Files::get($file_id, get_current_user_id())) {
+                // Supportivo_Files::get_attachable() enforces that.
+                if (Supportivo_Files::get_attachable($file_id, get_current_user_id())) {
                     Supportivo_Files::link($file_id, 'message', $message_id);
                 }
             }
@@ -83,6 +87,7 @@ class Supportivo_Post_Handler
                 'object_type' => 'message',
                 'object_id'   => $message_id,
             ]);
+            Supportivo_Files::keep_refused($ticket_id);
         }
 
         /**
@@ -90,8 +95,7 @@ class Supportivo_Post_Handler
          * REDIRECT
          * =========================================
          */
-        // Same fix as includes/class-ajax.php create_ticket() and
-        // includes/class-post-create-ticket.php — resolve the actual
+        // Same fix as includes/class-ajax.php create_ticket() — resolve the actual
         // configured "Ticket" page instead of a hardcoded '/ticket/' path,
         // which assumed pretty permalinks and 404'd on a plain-permalink
         // site even though the reply had already saved (confirmed live:

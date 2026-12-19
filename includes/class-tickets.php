@@ -97,6 +97,10 @@ class Supportivo_Tickets
             $value = (string) $value;
         }
 
+        // Priority and category: a change is recorded (Supportivo_Events).
+        $watched = in_array($key, ['sla_priority', 'final_category_id'], true);
+        $old     = $watched ? self::get_meta($ticket_id, $key, null) : null;
+
         $ok = $wpdb->query( // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name is an internal constant, never user input
             $wpdb->prepare(
                 // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is an internal constant, never user input
@@ -114,6 +118,8 @@ class Supportivo_Tickets
                 'error',
                 'tickets'
             );
+        } elseif ($watched && class_exists('Supportivo_Events')) {
+            Supportivo_Events::meta_changed($ticket_id, $key, $old, $value);
         }
 
         return (bool) $ok;
@@ -233,14 +239,14 @@ class Supportivo_Tickets
         if (self::can_view_all()) {
             $rows = $wpdb->get_results($wpdb->prepare( // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name is an internal constant, never user input
                 // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is internal; $order_col is whitelisted above (never raw user input)
-                "SELECT * FROM {$table} ORDER BY {$order_col} DESC LIMIT %d OFFSET %d",
+                "SELECT * FROM {$table} ORDER BY {$order_col} DESC, id DESC LIMIT %d OFFSET %d",
                 $per_page,
                 $offset
             ));
         } else {
             $rows = $wpdb->get_results($wpdb->prepare( // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name is an internal constant, never user input
                 // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is internal; $order_col is whitelisted above (never raw user input)
-                "SELECT * FROM {$table} WHERE user_id = %d ORDER BY {$order_col} DESC LIMIT %d OFFSET %d",
+                "SELECT * FROM {$table} WHERE user_id = %d ORDER BY {$order_col} DESC, id DESC LIMIT %d OFFSET %d",
                 $user_id,
                 $per_page,
                 $offset
@@ -252,6 +258,58 @@ class Supportivo_Tickets
         }
 
         return is_array($rows) ? $rows : [];
+    }
+
+    /**
+     * The extra filters of the admin Tickets list: client, priority,
+     * category and how recent. Only for those who see every ticket.
+     *
+     * @param array<string, mixed> $args
+     * @param string[]             $where
+     * @param array<int, mixed>    $bind
+     */
+    protected static function admin_filters(array $args, array &$where, array &$bind): void
+    {
+        if (!self::can_view_all()) {
+            return;
+        }
+        $meta = self::meta_table();
+        $tid  = self::table() . '.id'; // the outer row, not the meta row
+        if (!empty($args['client'])) {
+            $where[] = 'user_id = %d';
+            $bind[]  = absint($args['client']);
+        }
+        if (!empty($args['priority'])) {
+            $priority = sanitize_key((string) $args['priority']);
+            if ($priority === 'medium') {
+                // The list shows a ticket with no priority as Medium.
+                $where[] = "NOT EXISTS (SELECT 1 FROM {$meta} m WHERE m.ticket_id = {$tid} AND m.meta_key = 'sla_priority' AND m.meta_value <> '' AND LOWER(m.meta_value) <> 'medium')";
+            } else {
+                $where[] = "EXISTS (SELECT 1 FROM {$meta} m WHERE m.ticket_id = {$tid} AND m.meta_key = 'sla_priority' AND LOWER(m.meta_value) = %s)";
+                $bind[]  = $priority;
+            }
+        }
+        if (!empty($args['category'])) {
+            $where[] = "EXISTS (SELECT 1 FROM {$meta} m WHERE m.ticket_id = {$tid} AND m.meta_key = 'final_category_id' AND m.meta_value = %s)";
+            $bind[]  = (string) absint($args['category']);
+        }
+        $days = ['today' => 1, '7d' => 7, '30d' => 30, '90d' => 90];
+        if (!empty($args['since']) && isset($days[$args['since']])) {
+            $col     = self::has_col('updated_at') ? 'COALESCE(updated_at, created_at)' : 'created_at';
+            $where[] = "{$col} >= %s";
+            $bind[]  = $args['since'] === 'today'
+                ? current_time('Y-m-d') . ' 00:00:00'
+                : gmdate('Y-m-d H:i:s', (int) current_time('timestamp') - $days[$args['since']] * DAY_IN_SECONDS); // phpcs:ignore WordPress.DateTime.CurrentTimeTimestamp.Requested -- compared with site-time columns
+        }
+    }
+
+    /** IDs of everyone who has opened a ticket (for the admin Client filter). */
+    public static function client_ids_with_tickets(): array
+    {
+        global $wpdb;
+        $table = self::table();
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- internal table name, admin list
+        return array_map('intval', (array) $wpdb->get_col("SELECT user_id FROM {$table} WHERE user_id > 0 GROUP BY user_id ORDER BY MAX(id) DESC LIMIT 500"));
     }
 
     public static function get_tickets_for_user_filtered($user_id, $args = [], $page = 1, $per_page = 20)
@@ -288,12 +346,14 @@ class Supportivo_Tickets
             }
         }
 
+        self::admin_filters($args, $where, $bind);
+
         $where_sql = $where ? ('WHERE ' . implode(' AND ', $where)) : '';
 
         return $wpdb->get_results( // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name is an internal constant, never user input
             $wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- array_merge() count always matches the %d/%s tokens in the WHERE/LIMIT clause (scanner can't see through the interpolated $where_sql)
                 // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is an internal constant, never user input
-                "SELECT * FROM {$table} {$where_sql} ORDER BY created_at DESC LIMIT %d OFFSET %d",
+                "SELECT * FROM {$table} {$where_sql} ORDER BY created_at DESC, id DESC LIMIT %d OFFSET %d",
                 array_merge($bind, [$per_page, $offset])
             )
         ) ?: [];
@@ -328,6 +388,8 @@ class Supportivo_Tickets
                 $bind[]  = '%' . $wpdb->esc_like($search) . '%';
             }
         }
+
+        self::admin_filters($args, $where, $bind);
 
         $where_sql = $where ? ('WHERE ' . implode(' AND ', $where)) : '';
 
@@ -382,16 +444,41 @@ class Supportivo_Tickets
         return ((int) $ticket->user_id === (int) absint($user_id));
     }
 
+    /**
+     * A closed ticket takes replies only from support (administrators and
+     * agents); the client sees it but cannot reopen it with a reply.
+     */
+    public static function user_can_reply($ticket, $user_id)
+    {
+        if (!self::user_can_view($ticket, $user_id)) return false;
+        if (($ticket->status ?? '') !== 'closed') return true;
+
+        $user_id = absint($user_id);
+        return (bool) apply_filters('supportivo_is_support_agent', user_can($user_id, 'manage_options'), $user_id, (int) $ticket->id);
+    }
+
     /* =====================================================
      * STATE-CHANGING OPERATIONS (logged at info)
      * ===================================================== */
+
+    /** A new ticket whose first message could not be saved: nothing of it stays. */
+    public static function discard(int $ticket_id): void
+    {
+        global $wpdb;
+        if ($ticket_id <= 0 || Supportivo_Messages::count_messages_for_ticket($ticket_id) > 0) {
+            return;
+        }
+        $wpdb->delete(self::meta_table(), ['ticket_id' => $ticket_id], ['%d']); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+        $wpdb->delete($wpdb->prefix . 'supportivo_events', ['ticket_id' => $ticket_id], ['%d']); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+        $wpdb->delete(self::table(), ['id' => $ticket_id], ['%d']); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+    }
 
     public static function create_ticket($user_id, $title, $description = '')
     {
         global $wpdb;
 
         $user_id     = absint($user_id);
-        $title       = sanitize_text_field($title);
+        $title       = supportivo_ticket_text($title, true);
         $description = wp_kses_post($description);
 
         if (!$user_id || $title === '') {
@@ -456,7 +543,7 @@ class Supportivo_Tickets
 
         Supportivo_Debug::log(
             'Ticket created',
-            ['ticket_id' => $ticket_id, 'user_id' => $user_id, 'title' => $title],
+            ['ticket_id' => $ticket_id, 'user_id' => $user_id],
             'info',
             'tickets'
         );
@@ -507,6 +594,9 @@ class Supportivo_Tickets
         $table = self::table();
         $now   = current_time('mysql');
 
+        $before = self::get_ticket($ticket_id);
+        $from   = $before ? (string) ($before->status ?? '') : '';
+
         if (self::has_col('status')) {
             $wpdb->update($table, ['status' => 'closed'], ['id' => $ticket_id], ['%s'], ['%d']);
         }
@@ -518,6 +608,10 @@ class Supportivo_Tickets
 
         if (self::has_col('updated_at')) {
             $wpdb->update($table, ['updated_at' => $now], ['id' => $ticket_id], ['%s'], ['%d']);
+        }
+
+        if (class_exists('Supportivo_Events')) {
+            Supportivo_Events::status_changed($ticket_id, $from, 'closed');
         }
 
         do_action('supportivo_ticket_closed', $ticket_id);
@@ -560,6 +654,9 @@ class Supportivo_Tickets
         $table = self::table();
         $now   = current_time('mysql');
 
+        $before = self::get_ticket($ticket_id);
+        $from   = $before ? (string) ($before->status ?? '') : '';
+
         $updated = $wpdb->update(
             $table,
             ['status' => $status],
@@ -579,6 +676,10 @@ class Supportivo_Tickets
             $wpdb->update($table, ['updated_at' => $now], ['id' => $ticket_id], ['%s'], ['%d']);
         }
 
+        if (class_exists('Supportivo_Events')) {
+            Supportivo_Events::status_changed($ticket_id, $from, $status);
+        }
+
         do_action('supportivo_ticket_status_changed', $ticket_id, $status);
 
         return true;
@@ -592,16 +693,10 @@ class Supportivo_Tickets
             return false;
         }
 
-        // Idempotency guard — a double-submit (double-click, network retry)
-        // on an already-closed ticket must never deduct hours a second time.
-        if (($ticket->status ?? '') === 'closed') {
-            Supportivo_Debug::log('close_with_hours — already closed, skipped', ['ticket_id' => $ticket_id], 'warning', 'tickets');
-            return false;
-        }
-
-        $user_id = (int) $ticket->user_id;
-
         if (!Supportivo_Support_Hours::enabled()) {
+            if (($ticket->status ?? '') === 'closed') {
+                return false;
+            }
             return self::mark_closed($ticket_id);
         }
 
@@ -610,29 +705,68 @@ class Supportivo_Tickets
             return false;
         }
 
-        $ok = Supportivo_Support_Hours::deduct_minutes(
-            $user_id,
-            $minutes,
-            $ticket_id,
-            $note ?: 'Ticket closed'
-        );
+        // The check and the deduction run under the lock of the ticket's
+        // owner (the hours' lock), so two requests at the same moment
+        // (double-click, two staff tabs) cannot both see the ticket open and
+        // both deduct.
+        return (bool) Supportivo_Support_Hours::with_user_lock((int) $ticket->user_id, function () use ($ticket_id, $minutes, $note) {
+            $ticket = self::get_ticket($ticket_id);
+            if (!$ticket || ($ticket->status ?? '') === 'closed') {
+                Supportivo_Debug::log('close_with_hours — already closed, skipped', ['ticket_id' => $ticket_id], 'warning', 'tickets');
+                return false;
+            }
 
-        if (!$ok) {
-            Supportivo_Debug::log(
-                'close_with_hours — deduct_minutes failed',
-                ['ticket_id' => $ticket_id, 'user_id' => $user_id, 'minutes' => $minutes],
-                'error',
-                'support-hours'
-            );
-            return false;
+            $taken = self::deduct_for_ticket((int) $ticket->user_id, $minutes, $ticket_id, $note ?: 'Ticket closed', 'close_with_hours');
+            if ($taken === null) {
+                return false;
+            }
+
+            self::set_meta_many($ticket_id, [
+                'hours_deducted_minutes' => $taken,
+                'hours_deducted_at'      => current_time('mysql'),
+                // A review left from an earlier close by the client is done.
+                'hours_pending_review'   => 0,
+            ]);
+
+            return self::mark_closed($ticket_id);
+        });
+    }
+
+    /**
+     * Deducts a ticket's minutes from its owner. Returns what was really
+     * taken: less than asked, or 0, when the client has no more hours (the
+     * ticket is still closed or logged: staff did the work, and a client
+     * without hours must not keep a ticket open); null on a lock timeout or
+     * a database error.
+     */
+    protected static function deduct_for_ticket(int $user_id, int $minutes, int $ticket_id, string $note, string $context): ?int
+    {
+        if (Supportivo_Support_Hours::deduct_minutes($user_id, $minutes, $ticket_id, $note)) {
+            $taken = (int) Supportivo_Support_Hours::$last_deducted;
+            if (class_exists('Supportivo_Events')) {
+                Supportivo_Events::hours_uncovered($ticket_id, $user_id, $minutes, $taken);
+            }
+            if ($taken < $minutes) {
+                Supportivo_Debug::log($context . ' — not enough hours, deducted what was left', ['ticket_id' => $ticket_id, 'user_id' => $user_id, 'asked' => $minutes, 'deducted' => $taken], 'warning', 'support-hours');
+            }
+            return $taken;
         }
 
-        self::set_meta_many($ticket_id, [
-            'hours_deducted_minutes' => $minutes,
-            'hours_deducted_at'      => current_time('mysql'),
-        ]);
+        if (Supportivo_Support_Hours::get_balance_minutes($user_id) <= 0) {
+            if (class_exists('Supportivo_Events')) {
+                Supportivo_Events::hours_uncovered($ticket_id, $user_id, $minutes, 0);
+            }
+            Supportivo_Debug::log($context . ' — client has no hours left, nothing deducted', ['ticket_id' => $ticket_id, 'user_id' => $user_id, 'asked' => $minutes], 'warning', 'support-hours');
+            return 0;
+        }
 
-        return self::mark_closed($ticket_id);
+        Supportivo_Debug::log(
+            $context . ' — deduct_minutes failed',
+            ['ticket_id' => $ticket_id, 'user_id' => $user_id, 'minutes' => $minutes],
+            'error',
+            'support-hours'
+        );
+        return null;
     }
 
     /**
@@ -650,11 +784,28 @@ class Supportivo_Tickets
             return false;
         }
 
-        if (!self::mark_closed($ticket_id)) {
+        // Under the owner's hours lock, and only for a ticket that is open:
+        // a client's stale tab must not re-close a ticket staff already
+        // closed with hours and open a second billing round for that work.
+        $done = Supportivo_Support_Hours::with_user_lock((int) $ticket->user_id, function () use ($ticket_id) {
+            $current = self::get_ticket($ticket_id);
+            if (!$current || ($current->status ?? '') === 'closed') {
+                Supportivo_Debug::log('close_pending_hours_review — already closed, skipped', ['ticket_id' => $ticket_id], 'warning', 'tickets');
+                return false;
+            }
+            if (!self::mark_closed($ticket_id)) {
+                return false;
+            }
+
+            self::set_meta($ticket_id, 'hours_pending_review', 1);
+            // A new round of work (the ticket was reopened after hours were
+            // deducted): staff can log hours for it again.
+            self::set_meta($ticket_id, 'hours_deducted_at', '');
+            return true;
+        });
+        if (!$done) {
             return false;
         }
-
-        self::set_meta($ticket_id, 'hours_pending_review', 1);
 
         Supportivo_Debug::log(
             'Ticket closed by client — hours pending staff review',
@@ -685,44 +836,32 @@ class Supportivo_Tickets
             return false;
         }
 
-        // Idempotency guard — hours for this ticket were already logged
-        // (double-submit / network retry); never deduct a second time.
-        if (self::get_meta($ticket_id, 'hours_deducted_at')) {
-            Supportivo_Debug::log('log_pending_hours — hours already logged, skipped', ['ticket_id' => $ticket_id], 'warning', 'support-hours');
-            return false;
-        }
+        // The check and the deduction run under the lock of the ticket's
+        // owner, so a double-submit or two staff at once cannot both deduct.
+        return (bool) Supportivo_Support_Hours::with_user_lock((int) $ticket->user_id, function () use ($ticket, $ticket_id, $minutes, $note) {
+            // Hours for this round were already logged: never deduct twice.
+            if (self::get_meta($ticket_id, 'hours_deducted_at')) {
+                Supportivo_Debug::log('log_pending_hours — hours already logged, skipped', ['ticket_id' => $ticket_id], 'warning', 'support-hours');
+                return false;
+            }
 
-        // Deduct from the ticket's OWNER (the client) — never from whichever
-        // staff member happens to be doing the logging.
-        $owner_id = (int) $ticket->user_id;
+            // Deduct from the ticket's OWNER (the client), never from the
+            // staff member doing the logging.
+            $taken = self::deduct_for_ticket((int) $ticket->user_id, $minutes, $ticket_id, $note ?: 'Hours logged', 'log_pending_hours');
+            if ($taken === null) {
+                return false;
+            }
 
-        $ok = Supportivo_Support_Hours::deduct_minutes(
-            $owner_id,
-            $minutes,
-            $ticket_id,
-            $note ?: 'Hours logged'
-        );
+            self::set_meta_many($ticket_id, [
+                'hours_deducted_minutes' => $taken,
+                'hours_deducted_at'      => current_time('mysql'),
+            ]);
 
-        if (!$ok) {
-            Supportivo_Debug::log(
-                'log_pending_hours — deduct_minutes failed',
-                ['ticket_id' => $ticket_id, 'user_id' => $owner_id, 'minutes' => $minutes],
-                'error',
-                'support-hours'
-            );
-            return false;
-        }
+            // Clear the pending-review flag, or the "Needs hours review"
+            // badge would stay on this ticket.
+            self::set_meta($ticket_id, 'hours_pending_review', 0);
 
-        self::set_meta_many($ticket_id, [
-            'hours_deducted_minutes' => $minutes,
-            'hours_deducted_at'      => current_time('mysql'),
-        ]);
-
-        // Clear the pending-review flag now that hours have actually been
-        // logged — otherwise the "Needs hours review" badge would stay
-        // stuck on this ticket forever.
-        self::set_meta($ticket_id, 'hours_pending_review', 0);
-
-        return true;
+            return true;
+        });
     }
 }

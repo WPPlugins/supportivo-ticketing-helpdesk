@@ -39,7 +39,10 @@ class Supportivo_Pagination {
         $next_page = $has_next ? $current_page + 1 : null;
 
         $make_url = function($page) use ($a) {
-            $args = (array) $a['extra_args'];
+            // add_query_arg() does not encode: a search such as "R&D" would split.
+            $args = array_map(function ($v) {
+                return is_scalar($v) ? rawurlencode((string) $v) : $v;
+            }, (array) $a['extra_args']);
             $args[$a['query_arg']] = (int) $page;
 
             // base_url can be absolute or relative
@@ -69,10 +72,16 @@ class Supportivo_Pagination {
     }
 
     /**
-     * Read integer page param safely from request.
+     * The current page number. WordPress may move "?paged=2" into the path
+     * ("/page/2/"), where only the query var has it; the request is read last.
      */
     public static function get_current_page($key = 'paged') {
-        $raw = wp_unslash($_GET[$key] ?? 1);
-        return max(1, absint($raw));
+        foreach (['paged', 'page'] as $var) {
+            $value = absint(get_query_var($var));
+            if ($value > 0) {
+                return $value;
+            }
+        }
+        return max(1, absint(wp_unslash($_GET[$key] ?? 1)));
     }
 }

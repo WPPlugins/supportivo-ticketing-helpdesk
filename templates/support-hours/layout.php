@@ -6,6 +6,7 @@ defined('ABSPATH') || exit;
  *
  * @var int    $balance_minutes
  * @var array  $entries
+ * @var array|null $pagination
  * @var string $buy_url
  * @var bool   $hours_enabled
  */
@@ -30,6 +31,10 @@ $source_labels = [
 
 <div class="supportivo-hours-wrap">
 
+    <?php if (isset($hours_enabled) && !$hours_enabled) : ?>
+    <?php // With Support Hours off no balance applies: say so, as the packages page does. ?>
+    <div class="supportivo-empty"><?php esc_html_e('Support hours are not enabled.', 'supportivo-ticketing-helpdesk'); ?></div>
+    <?php else : ?>
     <!-- Balance card -->
     <div class="supportivo-hours-balance">
         <div class="supportivo-hours-balance-info">
@@ -47,12 +52,14 @@ $source_labels = [
                 ?>
             </span>
         </div>
-        <?php if (has_action('supportivo_hours_buy_cta')) : ?>
+        <?php // A buy button only where there is somewhere to buy: otherwise the contact line. ?>
+        <?php if (has_action('supportivo_hours_buy_cta') && !empty($buy_url)) : ?>
             <?php do_action('supportivo_hours_buy_cta', $buy_url); ?>
         <?php else : ?>
             <p class="supportivo-hours-contact"><?php esc_html_e('Please contact your administrator to add support hours to your account.', 'supportivo-ticketing-helpdesk'); ?></p>
         <?php endif; ?>
     </div>
+    <?php endif; ?>
 
     <!-- History -->
     <div class="supportivo-hours-history">
@@ -120,6 +127,21 @@ $source_labels = [
                     <?php endforeach; ?>
                 </tbody>
             </table>
+
+            <?php if (!empty($pagination) && $pagination['total_pages'] > 1) : ?>
+                <div class="supportivo-pagination">
+                    <?php if ($pagination['has_prev']) : ?>
+                        <a href="<?php echo esc_url($pagination['prev_url']); ?>"><?php esc_html_e('← Previous', 'supportivo-ticketing-helpdesk'); ?></a>
+                    <?php endif; ?>
+                    <span><?php
+                        /* translators: 1: current page, 2: number of pages */
+                        printf(esc_html__('Page %1$d of %2$d', 'supportivo-ticketing-helpdesk'), (int) $pagination['current_page'], (int) $pagination['total_pages']);
+                    ?></span>
+                    <?php if ($pagination['has_next']) : ?>
+                        <a href="<?php echo esc_url($pagination['next_url']); ?>"><?php esc_html_e('Next →', 'supportivo-ticketing-helpdesk'); ?></a>
+                    <?php endif; ?>
+                </div>
+            <?php endif; ?>
         <?php endif; ?>
 
     </div>

@@ -5,6 +5,8 @@ class Supportivo_Render
 {
     protected static $active = false;
     protected static $section = null;
+    /** @var array<string,bool> Every section rendered on this request. */
+    protected static $sections = [];
 
     public static function is_active()
     {
@@ -20,6 +22,30 @@ class Supportivo_Render
     {
         self::$active  = true;
         self::$section = $section;
+
+        $new_section = $section !== null && !isset(self::$sections[$section]);
+        if ($section !== null) {
+            self::$sections[$section] = true;
+        }
+
+        // A portal section on any page: that page is not kept by page caches.
+        if (!is_admin() && class_exists('Supportivo_Page_Cache')) {
+            Supportivo_Page_Cache::no_cache();
+        }
+
+        // A section shown after the page's head (a widget, a theme file, a
+        // classic theme's template) missed wp_enqueue_scripts: its scripts
+        // and styles are added now (printed in the footer).
+        if ($new_section && did_action('wp_enqueue_scripts') && !doing_action('wp_enqueue_scripts') && !is_admin()) {
+            /** Enqueue a portal section's assets late (Premium adds its own). */
+            do_action('supportivo_enqueue_late_assets', $section);
+        }
+    }
+
+    /** Whether a section (e.g. 'files', 'profile') was rendered on this request. */
+    public static function has_section($section)
+    {
+        return isset(self::$sections[$section]);
     }
 
     /**
@@ -29,7 +55,7 @@ class Supportivo_Render
      */
     public static function tickets_list()
     {
-        self::activate();
+        self::activate('tickets');
 
         if (!is_user_logged_in()) {
             return esc_html__('You must be logged in.', 'supportivo-ticketing-helpdesk');
@@ -52,7 +78,7 @@ class Supportivo_Render
      */
     public static function single_ticket($ticket_id)
     {
-        self::activate();
+        self::activate('ticket');
 
         if (!is_user_logged_in()) {
             return esc_html__('You must be logged in.', 'supportivo-ticketing-helpdesk');
@@ -71,7 +97,7 @@ class Supportivo_Render
         // it re-derives everything (messages included) via
         // Supportivo_Ticket_View::single($ticket), so fetching messages here
         // too was a wasted, discarded query.
-        return Supportivo_Template_Loader::render(
+        return Supportivo_Files::refused_notice((int) $ticket->id) . Supportivo_Template_Loader::render(
             'tickets/single.php',
             compact('ticket')
         );
@@ -84,7 +110,7 @@ class Supportivo_Render
      */
     public static function files_dashboard()
     {
-        self::activate();
+        self::activate('files');
 
         if (!is_user_logged_in()) {
             return esc_html__('You must be logged in.', 'supportivo-ticketing-helpdesk');
@@ -111,7 +137,7 @@ class Supportivo_Render
      */
     public static function dashboard()
     {
-        self::activate();
+        self::activate('dashboard');
 
         if (!is_user_logged_in()) {
             return esc_html__('You must be logged in.', 'supportivo-ticketing-helpdesk');
@@ -124,7 +150,7 @@ class Supportivo_Render
 
     public static function support_hours()
     {
-        self::activate();
+        self::activate('support-hours');
 
         if (!is_user_logged_in()) {
             return esc_html__('You must be logged in.', 'supportivo-ticketing-helpdesk');

@@ -37,6 +37,15 @@ jQuery(function ($) {
         e.preventDefault();
 
         const $form = $(this);
+
+        // The file input is hidden, so the browser cannot point at it when
+        // nothing is chosen (e.g. every file was rejected or removed): say so.
+        const fileInput = $form[0].querySelector('input[type="file"]');
+        if (fileInput && !fileInput.files.length) {
+            (window.supportivoToast || window.alert)(supportivoUiI18n.selectFileFirst || 'Select a file to upload.', 'error');
+            return;
+        }
+
         const formData = new FormData($form[0]);
 
         // ensure nonce exists
@@ -44,21 +53,38 @@ jQuery(function ($) {
             formData.append('nonce', SupportivoFiles.nonce);
         }
 
+        // One upload at a time: a second click (or Enter) while this one
+        // runs would store every file twice.
+        const $submit = $form.find('[type="submit"]');
+        if ($form.data('spvUploading')) {
+            return;
+        }
+        $form.data('spvUploading', true);
+        $submit.prop('disabled', true);
+
         $.ajax({
             url: SupportivoFiles.ajax_url,
             type: 'POST',
             data: formData,
             contentType: false,
             processData: false,
+            complete(xhr) {
+                const res = xhr && xhr.responseJSON;
+                // On success the page reloads: keep the button off until then.
+                if (!(res && res.success)) {
+                    $form.data('spvUploading', false);
+                    $submit.prop('disabled', false);
+                }
+            },
             success(res) {
                 if (res && res.success) {
                     location.reload();
                 } else {
-                    alert((res && res.data) ? res.data : (supportivoUiI18n.uploadFailed || 'Upload failed'));
+                    (window.supportivoToast || window.alert)((res && res.data) ? res.data : (supportivoUiI18n.uploadFailed || 'Upload failed'), 'error');
                 }
             },
             error() {
-                alert(supportivoUiI18n.uploadError || 'Upload error');
+                (window.supportivoToast || window.alert)(supportivoUiI18n.uploadError || 'Upload error', 'error');
             }
         });
     });
@@ -76,10 +102,11 @@ jQuery(function ($) {
 
         const confirmMsg =
             $btn.data('confirm') ||
+            SupportivoFiles.confirm_delete ||
             'Delete this file permanently?';
 
         if (!fileId) {
-            alert(supportivoUiI18n.missingFileId || 'Missing file id');
+            (window.supportivoToast || window.alert)(supportivoUiI18n.missingFileId || 'Missing file id', 'error');
             return;
         }
 
@@ -98,8 +125,10 @@ jQuery(function ($) {
                     location.reload();
                 }
             } else {
-                alert((res && res.data) ? res.data : (supportivoUiI18n.deleteError || 'Error deleting file'));
+                (window.supportivoToast || window.alert)((res && res.data) ? res.data : (supportivoUiI18n.deleteError || 'Error deleting file'), 'error');
             }
+        }).fail(function () {
+            (window.supportivoToast || window.alert)(supportivoUiI18n.deleteError || 'Error deleting file', 'error');
         });
     });
 
@@ -120,7 +149,7 @@ jQuery(function ($) {
             $content.append(
                 $('<img>', {
                     src: url,
-                    alt: 'Preview'
+                    alt: (window.supportivoUiI18n && supportivoUiI18n.preview) || 'Preview'
                 })
             );
         }

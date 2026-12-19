@@ -25,7 +25,7 @@ class Supportivo_Messages
         $rows = $wpdb->get_results( // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name is an internal constant, never user input
             $wpdb->prepare(
                 // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is internal; $order is forced to ASC/DESC above (never raw user input)
-                "SELECT * FROM {$table} WHERE ticket_id = %d ORDER BY created_at {$order} LIMIT %d OFFSET %d",
+                "SELECT * FROM {$table} WHERE ticket_id = %d ORDER BY created_at {$order}, id {$order} LIMIT %d OFFSET %d",
                 $ticket_id,
                 $per_page,
                 $offset
@@ -76,14 +76,58 @@ class Supportivo_Messages
         return array_reverse($rows ?: []);
     }
 
+    /** More than the database keeps in one message (bytes: a Greek letter is two). */
+    public static function too_long($message): bool
+    {
+        return strlen((string) $message) > 65535;
+    }
+
+    public static function too_long_text(): string
+    {
+        return __('The message is too long. Please shorten it, or attach the text as a file.', 'supportivo-ticketing-helpdesk');
+    }
+
     public static function save_message($ticket_id, $message)
     {
-        global $wpdb;
-
         $ticket_id = absint($ticket_id);
         $message   = trim((string) $message);
 
         if (!$ticket_id || $message === '') return 0;
+
+        $user_id    = get_current_user_id();
+        $is_support = apply_filters('supportivo_is_support_agent', current_user_can('manage_options'), $user_id, $ticket_id);
+        if ($is_support || !class_exists('Supportivo_Support_Hours')) {
+            return self::save_message_now($ticket_id, $message);
+        }
+
+        // A client's reply reopens the ticket. It is checked and saved under
+        // the lock staff take to close a ticket with hours (the owner's hours
+        // lock), so a reply that was started before the close cannot reopen
+        // the closed ticket.
+        $owner = Supportivo_Tickets::get_ticket($ticket_id);
+        if (!$owner) {
+            return 0;
+        }
+        $id = Supportivo_Support_Hours::with_user_lock((int) $owner->user_id, function () use ($ticket_id, $message, $user_id) {
+            $ticket = Supportivo_Tickets::get_ticket($ticket_id);
+            if (!$ticket || !Supportivo_Tickets::user_can_reply($ticket, $user_id)) {
+                return 0;
+            }
+            return self::save_message_now($ticket_id, $message, false);
+        });
+
+        // Notifications (emails) after the lock, so a slow mail server does
+        // not hold up staff closing the ticket.
+        if ($id) {
+            do_action('supportivo_message_saved', (int) $id, $ticket_id, $user_id, $message);
+        }
+
+        return (int) $id;
+    }
+
+    protected static function save_message_now($ticket_id, $message, $notify = true)
+    {
+        global $wpdb;
 
         $table   = self::table();
         $user_id = get_current_user_id();
@@ -108,13 +152,19 @@ class Supportivo_Messages
         $msg_id = (int) $wpdb->insert_id;
 
         // Touch ticket + auto-status
+        $old_status = '';
+        $new_status = '';
+        $first_team = false;
         if (class_exists('Supportivo_Tickets')) {
+            $before     = Supportivo_Tickets::get_ticket($ticket_id);
+            $old_status = $before ? (string) ($before->status ?? '') : '';
             Supportivo_Tickets::touch($ticket_id);
 
             if (Supportivo_Tickets::has_col('status')) {
                 $is_support = apply_filters('supportivo_is_support_agent', current_user_can('manage_options'), $user_id, $ticket_id);
 
                 global $wpdb;
+                $new_status = $is_support ? 'in_progress' : 'open';
                 if ($is_support) {
                     $wpdb->update(Supportivo_Tickets::table(), ['status' => 'in_progress'], ['id' => $ticket_id], ['%s'], ['%d']);
                     Supportivo_Tickets::set_meta($ticket_id, 'last_staff_reply_at', $now);
@@ -129,10 +179,17 @@ class Supportivo_Messages
             $is_support = apply_filters('supportivo_is_support_agent', current_user_can('manage_options'), $user_id, $ticket_id);
             if ($is_support && !Supportivo_Tickets::get_meta($ticket_id, 'first_reply_at')) {
                 Supportivo_Tickets::set_meta($ticket_id, 'first_reply_at', $now);
+                $first_team = true;
             }
         }
 
-        do_action('supportivo_message_saved', $msg_id, $ticket_id, $user_id, $message);
+        if (class_exists('Supportivo_Events')) {
+            Supportivo_Events::ticket_message((int) $ticket_id, $msg_id, (int) $user_id, $old_status, $new_status, $first_team);
+        }
+
+        if ($notify) {
+            do_action('supportivo_message_saved', $msg_id, $ticket_id, $user_id, $message);
+        }
 
         // Only log staff replies (client replies are implicit from ticket status change)
         $is_support = apply_filters('supportivo_is_support_agent', current_user_can('manage_options'), $user_id, $ticket_id);

@@ -38,8 +38,9 @@ class Supportivo_Staff
                 // Look the string up directly in our own domain's catalog —
                 // calling translate_with_gettext_context() here instead would
                 // re-fire this same 'gettext_with_context' filter and recurse
-                // forever.
-                return get_translations_for_domain('supportivo-ticketing-helpdesk')->translate($label, $context);
+                // forever. Looked up without the context: the catalog holds the
+                // plain "Support Agent" entry (the role context is not extractable).
+                return get_translations_for_domain('supportivo-ticketing-helpdesk')->translate($label);
             }
             return $translation;
         }, 10, 4);

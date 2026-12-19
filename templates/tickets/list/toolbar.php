@@ -6,6 +6,7 @@ defined('ABSPATH') || exit;
 
     <div class="supportivo-toolbar-left">
         <form method="get" action="<?php echo esc_url(get_permalink()); ?>">
+            <?php supportivo_form_query_fields((string) get_permalink()); ?>
 
             <div class="supportivo-search-ui">
                 <svg viewBox="0 0 24 24" class="icon">
@@ -17,7 +18,7 @@ defined('ABSPATH') || exit;
                     type="text"
                     name="q"
                     value="<?php echo esc_attr($filters['search'] ?? ''); ?>"
-                    placeholder="<?php esc_attr_e('Search by subject or IDâ¦', 'supportivo-ticketing-helpdesk'); ?>" />
+                    placeholder="<?php esc_attr_e('Search tickets', 'supportivo-ticketing-helpdesk'); ?>" />
             </div>
 
             <div class="supportivo-filter-ui">
@@ -29,7 +30,6 @@ defined('ABSPATH') || exit;
                     <option value="all" <?php selected($filters['status'], 'all'); ?>><?php esc_html_e('All Tickets', 'supportivo-ticketing-helpdesk'); ?></option>
                     <option value="open" <?php selected($filters['status'], 'open'); ?>><?php esc_html_e('Open', 'supportivo-ticketing-helpdesk'); ?></option>
                     <option value="in_progress" <?php selected($filters['status'], 'in_progress'); ?>><?php esc_html_e('In Progress', 'supportivo-ticketing-helpdesk'); ?></option>
-                    <option value="resolved" <?php selected($filters['status'], 'resolved'); ?>><?php esc_html_e('Resolved', 'supportivo-ticketing-helpdesk'); ?></option>
                     <option value="closed" <?php selected($filters['status'], 'closed'); ?>><?php esc_html_e('Closed', 'supportivo-ticketing-helpdesk'); ?></option>
                 </select>
             </div>

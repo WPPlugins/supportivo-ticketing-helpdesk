@@ -9,7 +9,8 @@ defined('ABSPATH') || exit;
 <div class="supportivo-toolbar-ui">
 
     <div class="supportivo-toolbar-left">
-        <form method="get">
+        <form method="get" action="<?php echo esc_url(get_permalink()); ?>">
+            <?php supportivo_form_query_fields((string) get_permalink()); ?>
 
             <div class="supportivo-search-ui">
                 <svg viewBox="0 0 24 24" class="icon">
@@ -47,7 +48,7 @@ defined('ABSPATH') || exit;
                 <select name="year" onchange="this.form.submit()">
                     <option value=""><?php esc_html_e('Year', 'supportivo-ticketing-helpdesk'); ?></option>
                     <?php
-                    $y = (int) gmdate('Y');
+                    $y = (int) current_time('Y');
                     for ($i = 0; $i < 6; $i++):
                     ?>
                         <option value="<?php echo (int) ($y - $i); ?>" <?php selected($filters['year'], $y - $i); ?>>

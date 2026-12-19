@@ -24,7 +24,14 @@ require_once SUPPORTIVO_PATH . 'includes/class-permissions.php';
  * Admin / Settings (needed early)
  */
 require_once SUPPORTIVO_PATH . 'includes/class-settings.php';
+require_once SUPPORTIVO_PATH . 'includes/class-brand.php';
+require_once SUPPORTIVO_PATH . 'includes/class-admin-ui.php';
+require_once SUPPORTIVO_PATH . 'includes/class-csv-text.php';
+require_once SUPPORTIVO_PATH . 'includes/class-client-import.php';
 require_once SUPPORTIVO_PATH . 'includes/class-admin.php';
+require_once SUPPORTIVO_PATH . 'includes/class-review-request.php';
+require_once SUPPORTIVO_PATH . 'includes/class-privacy.php';
+require_once SUPPORTIVO_PATH . 'includes/class-login-codes.php';
 require_once SUPPORTIVO_PATH . 'includes/class-staff.php';
 require_once SUPPORTIVO_PATH . 'includes/class-clients.php';
 
@@ -32,6 +39,8 @@ require_once SUPPORTIVO_PATH . 'includes/class-clients.php';
  * Schema migrations
  */
 require_once SUPPORTIVO_PATH . 'includes/class-tickets-schema.php';
+require_once SUPPORTIVO_PATH . 'includes/class-stats-schema.php';
+require_once SUPPORTIVO_PATH . 'includes/class-events.php';
 require_once SUPPORTIVO_PATH . 'includes/class-login-content-migration.php';
 require_once SUPPORTIVO_PATH . 'includes/class-legacy-data-cleanup.php';
 
@@ -53,8 +62,17 @@ register_activation_hook(SUPPORTIVO_FILE, function () {
     }
 });
 
+// Also where the activation hook never ran: the other sites of a network.
+add_action('init', function () {
+    if (!wp_next_scheduled('supportivo_autoclose')) {
+        wp_schedule_event(time(), 'daily', 'supportivo_autoclose');
+    }
+});
+
 register_deactivation_hook(SUPPORTIVO_FILE, function () {
     wp_clear_scheduled_hook('supportivo_autoclose');
+    wp_clear_scheduled_hook('supportivo_cleanup_logs');
+    wp_clear_scheduled_hook('supportivo_files_daily_check');
 });
 
 add_action('supportivo_autoclose', ['Supportivo_Autoclose', 'run']);
@@ -99,7 +117,7 @@ require_once SUPPORTIVO_PATH . 'includes/files/class-file-provider-registry.php'
 require_once SUPPORTIVO_PATH . 'includes/files/class-file-provider-manager.php';
 require_once SUPPORTIVO_PATH . 'includes/files/providers/class-local-file-provider.php';
 require_once SUPPORTIVO_PATH . 'includes/files/class-supportivo-files.php';
-require_once SUPPORTIVO_PATH . 'includes/files/class-supportivo-file-preview.php';
+require_once SUPPORTIVO_PATH . 'includes/files/class-file-access.php';
 require_once SUPPORTIVO_PATH . 'includes/files/class-file-download.php';
 require_once SUPPORTIVO_PATH . 'includes/ajax/class-files-ajax.php';
 require_once SUPPORTIVO_PATH . 'includes/ajax/class-ticket-actions.php';
@@ -110,8 +128,8 @@ require_once SUPPORTIVO_PATH . 'includes/files/class-ticket-files.php';
  */
 require_once SUPPORTIVO_PATH . 'includes/class-ajax.php';
 require_once SUPPORTIVO_PATH . 'includes/class-post-handler.php';
-require_once SUPPORTIVO_PATH . 'includes/class-post-create-ticket.php';
 require_once SUPPORTIVO_PATH . 'includes/class-assets.php';
+require_once SUPPORTIVO_PATH . 'includes/class-page-cache.php';
 require_once SUPPORTIVO_PATH . 'includes/class-avatar.php';
 
 supportivo_load_pro();
@@ -123,10 +141,14 @@ class Supportivo
      */
     public static function init()
     {
-        // Translations: no load_plugin_textdomain() call — wp.org-hosted
-        // plugins get their translations loaded automatically by WordPress
-        // core based on the Text Domain header, and an explicit call here
-        // is both redundant and flagged by plugin review.
+        // Translations: WordPress 6.7+ loads the bundled languages/ files by
+        // itself (Domain Path header) and language packs from
+        // translate.wordpress.org. Older versions only load language packs,
+        // so there the bundled files are loaded here.
+        self::load_bundled_translations();
+        // WordPress 6.0 only: after switch_to_locale() (emails are written in
+        // each recipient's language) reload them for the new locale.
+        add_action('change_locale', [__CLASS__, 'reload_translations_for_locale']);
 
         // Routing / Canonical fixes
         Supportivo_Routing::init();
@@ -134,6 +156,10 @@ class Supportivo
         // Settings/Admin/Logs
         Supportivo_Settings::init();
         Supportivo_Admin::init();
+        Supportivo_Admin_UI::init();
+        Supportivo_Review_Request::init();
+        Supportivo_Privacy::init();
+        Supportivo_Login_Codes::init();
         Supportivo_Logs::init();
 
         // Registers the support agent role
@@ -145,19 +171,38 @@ class Supportivo
         // pattern as 'supportivo_agent'). Always wired up, no premium gate —
         // this is base functionality of the portal, not a PRO add-on.
         Supportivo_Clients::init();
+        Supportivo_Client_Import::init();
 
         // Files: providers + ajax + ticket attachments hook
         Supportivo_File_Provider_Manager::init();
         Supportivo_Files_Ajax::init();
         Supportivo_Ticket_Files::init();
-        Supportivo_File_Preview::init();
         Supportivo_File_Download::init();
+
+        // Blocks direct web access to uploads/supportivo-files (once per site,
+        // also right after an update from 1.0.4, on any page load).
+        add_action('init', ['Supportivo_File_Provider_Local', 'maybe_protect_storage']);
+        // Once a day: a missing .htaccess or index.php is written again
+        // (e.g. removed by a cleanup or a migration plugin).
+        add_action('init', ['Supportivo_File_Provider_Local', 'schedule_daily_check']);
+        add_action('supportivo_files_daily_check', ['Supportivo_File_Provider_Local', 'daily_check']);
+        // Tells the admin when the server ignores that protection (nginx).
+        add_action('admin_notices', ['Supportivo_File_Provider_Local', 'direct_access_notice']);
+
+        // A site that never ran the activation (a subsite of a network
+        // where the plugin is network-activated) gets its tables and pages.
+        add_action('init', [__CLASS__, 'maybe_install_site'], 4);
 
         // Support Hours schema upgrade (safe & idempotent)
         Supportivo_Support_Hours_Schema::maybe_upgrade();
 
         // Tickets schema upgrade (safe & idempotent)
         Supportivo_Tickets_Schema::maybe_upgrade();
+
+        // Statistics tables (events, hours ledger columns): safe & idempotent,
+        // also for a site updated from 1.0.4 without reactivation.
+        Supportivo_Stats_Schema::maybe_upgrade();
+        Supportivo_Events::init();
 
         // Login page content backfill (safe & idempotent) — fills an
         // already-seeded but still-empty Login page with fallback content.
@@ -170,12 +215,13 @@ class Supportivo
         // Runtime
         Supportivo_Ajax::init();
         Supportivo_Post_Handler::init();
-        Supportivo_Post_Create_Ticket::init();
         Supportivo_Assets::init();
+        Supportivo_Page_Cache::init();
         Supportivo_Avatar::init();
 
         // Shortcodes / Render flags
         Supportivo_Shortcodes::init();
+        Supportivo_Profile_View::init();
 
         // Email Notifications
         Supportivo_Email_Notifications::init();
@@ -209,8 +255,82 @@ class Supportivo
     }
 
     /**
-     * Plugin activation
+     * Network activation runs the activation hook on the main site only, so
+     * the other sites of the network would have no tables or portal pages.
+     * Checked once per site and version: the installer runs when the
+     * tickets table is missing.
      */
+    public static function maybe_install_site(): void
+    {
+        if (get_option('supportivo_old_texts') !== 'done' && !get_transient('supportivo_old_texts_wait')) {
+            Supportivo_Installer::convert_old_texts();
+        }
+        if (get_option('supportivo_site_checked_version') === SUPPORTIVO_VERSION) {
+            return;
+        }
+
+        global $wpdb;
+        $table = $wpdb->prefix . 'supportivo_tickets';
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- one check per site and version
+        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($table))) !== $table) {
+            if (get_transient('supportivo_site_installing')) {
+                return;
+            }
+            set_transient('supportivo_site_installing', 1, MINUTE_IN_SECONDS);
+            Supportivo_Installer::install();
+            delete_transient('supportivo_site_installing');
+            // Not installed (e.g. a database error): tried again later.
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- one check per site and version
+            if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($table))) !== $table) {
+                set_transient('supportivo_site_installing', 1, MINUTE_IN_SECONDS);
+                return;
+            }
+        }
+
+        update_option('supportivo_site_checked_version', SUPPORTIVO_VERSION);
+    }
+
+    /**
+     * Loads languages/supportivo-ticketing-helpdesk-{locale}.mo on WordPress
+     * before 6.7 only. load_plugin_textdomain() still prefers a language pack
+     * in wp-content/languages/plugins when one exists.
+     */
+    public static function load_bundled_translations(?string $wp_version = null): bool
+    {
+        $wp_version = $wp_version ?? (string) get_bloginfo('version');
+        if (version_compare($wp_version, '6.7', '>=')) {
+            return false;
+        }
+
+        // phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound -- WordPress < 6.7 does not load bundled translations by itself
+        return load_plugin_textdomain('supportivo-ticketing-helpdesk', false, dirname(plugin_basename(SUPPORTIVO_FILE)) . '/languages');
+    }
+
+    /**
+     * On WordPress before 6.1, switch_to_locale() unloads the plugin's
+     * translations and looks for them only in wp-content/languages/plugins
+     * (6.1+ remembers the languages/ folder given to load_plugin_textdomain()).
+     * Without this a recipient's email, and every string after it in that
+     * request, would be in English. Loads the language pack when there is
+     * one, else the bundled file; none for the locale (e.g. en_US) = English.
+     */
+    public static function reload_translations_for_locale($locale, ?string $wp_version = null): bool
+    {
+        $wp_version = $wp_version ?? (string) get_bloginfo('version');
+        if (version_compare($wp_version, '6.1', '>=') || !is_string($locale) || $locale === '') {
+            return false;
+        }
+
+        $domain = 'supportivo-ticketing-helpdesk';
+        unload_textdomain($domain);
+        foreach ([WP_LANG_DIR . '/plugins/' . $domain . '-' . $locale . '.mo', SUPPORTIVO_PATH . 'languages/' . $domain . '-' . $locale . '.mo'] as $mofile) {
+            if (is_readable($mofile)) {
+                return load_textdomain($domain, $mofile);
+            }
+        }
+        return false;
+    }
+
     public static function activate()
     {
         Supportivo_Installer::install();

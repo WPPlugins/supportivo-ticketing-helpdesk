@@ -6,13 +6,67 @@ class Supportivo_Settings
     public static function init()
     {
         add_action('admin_init', [__CLASS__, 'register']);
+        add_action('update_option_supportivo_hours_expiration', [__CLASS__, 'expiry_switch_updated'], 10, 2);
+        add_action('add_option_supportivo_hours_expiration', [__CLASS__, 'expiry_switch_added'], 10, 2);
         add_action('admin_init', [__CLASS__, 'handle_files_toggle']);
+        add_filter('allowed_options', [__CLASS__, 'only_this_tab'], 99); // after WordPress adds the registered options
+    }
+
+    /** The Settings tabs' forms and the option groups they save. */
+    const TAB_GROUPS = ['supportivo_settings_general', 'supportivo_support_hours'];
+
+    /**
+     * The Settings page is in tabs, each its own form, and several tabs save
+     * to one option group. options.php writes every option of the group, and
+     * one not in the form as empty: each tab form lists the options it shows
+     * (spv_fields[]), and only those are saved. The list can only narrow the
+     * group, never add to it; the nonce and the group are checked by
+     * options.php as before.
+     */
+    public static function only_this_tab($allowed)
+    {
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- options.php verifies the nonce of this group before it saves
+        if (!is_array($allowed) || !isset($_POST['option_page'], $_POST['spv_fields']) || !is_array($_POST['spv_fields'])) {
+            return $allowed;
+        }
+        $page = sanitize_key(wp_unslash($_POST['option_page']));
+        if (!in_array($page, self::TAB_GROUPS, true) || empty($allowed[$page])) {
+            return $allowed;
+        }
+        $fields = array_map('sanitize_key', array_map('strval', wp_unslash($_POST['spv_fields'])));
+        // phpcs:enable
+        $allowed[$page] = array_values(array_intersect((array) $allowed[$page], $fields));
+        return $allowed;
     }
 
     public static function register()
     {
         $checkbox_sanitizer = function ($v) {
             return ($v === '1' || $v === 1 || $v === true) ? '1' : '0';
+        };
+
+        // Premium fields (staff, WooCommerce packages, hours expiration) are
+        // in the form only when premium supplies them; each then sends a
+        // hidden "0" plus the checkbox. When the field is not shown (free
+        // edition, or premium off without a valid license), options.php
+        // still saves the option with null: the stored value is kept then.
+        $keep_when_absent = function (string $option, callable $sanitize) {
+            return function ($v) use ($option, $sanitize) {
+                if ($v === null) {
+                    $stored = get_option($option, null);
+                    return $stored === null ? $sanitize($v) : $stored;
+                }
+                return $sanitize($v);
+            };
+        };
+        // A number field left empty: the stored number stays.
+        $number = function (string $option, int $default, callable $sanitize) {
+            return function ($v) use ($option, $default, $sanitize) {
+                return $sanitize(trim(is_scalar($v) ? (string) $v : '') === '' ? get_option($option, $default) : $v);
+            };
+        };
+        $yes_no = function ($v) {
+            return in_array($v, ['1', 'yes'], true) ? 'yes' : 'no';
         };
 
         // Every option below used to share one 'supportivo_settings' group
@@ -40,7 +94,25 @@ class Supportivo_Settings
         register_setting('supportivo_settings_general', 'supportivo_log_retention_days', [
             'type'              => 'integer',
             'default'           => 30,
-            'sanitize_callback' => fn($v) => max(1, absint($v)),
+            'sanitize_callback' => $number('supportivo_log_retention_days', 30, fn($v) => max(1, absint($v))),
+        ]);
+        // Login codes by email for portal clients: off by default, and only
+        // once a test email was confirmed (Supportivo_Login_Codes).
+        register_setting('supportivo_settings_general', Supportivo_Login_Codes::OPT_CODE, [
+            'type'              => 'string',
+            'default'           => '0',
+            'sanitize_callback' => [Supportivo_Login_Codes::class, 'sanitize_setting'],
+        ]);
+        register_setting('supportivo_settings_general', Supportivo_Login_Codes::OPT_VERIFY, [
+            'type'              => 'string',
+            'default'           => '0',
+            'sanitize_callback' => [Supportivo_Login_Codes::class, 'sanitize_setting'],
+        ]);
+        // Off by default: deleting the plugin keeps every piece of data.
+        register_setting('supportivo_settings_general', 'supportivo_delete_data_on_uninstall', [
+            'type'              => 'string',
+            'default'           => '0',
+            'sanitize_callback' => $checkbox_sanitizer,
         ]);
         register_setting('supportivo_settings_general', 'supportivo_ui_enabled', [
             'type'              => 'string',
@@ -68,29 +140,24 @@ class Supportivo_Settings
         register_setting('supportivo_settings_general', 'supportivo_email_from_address', [
             'type' => 'string',
             'default' => '',
-            'sanitize_callback' => 'sanitize_email',
+            'sanitize_callback' => function ($v) {
+                return sanitize_email(supportivo_request_string($v));
+            },
         ]);
 
         // Staff Management
+        // Accepts both the raw HTML checkbox value ('1', from the Settings
+        // page form) and an already-correct 'yes' (written directly via
+        // update_option() from the setup wizard).
         register_setting('supportivo_settings_general', 'supportivo_staff_enabled', [
-            'type'    => 'string',
-            'sanitize_callback' => function ($v) {
-                // Accepts both the raw HTML checkbox value ('1', from the
-                // Settings page form) and an already-correct 'yes' (written
-                // directly via update_option() from the setup wizard) —
-                // register_setting()'s sanitize callback intercepts every
-                // update_option() call for this option, not just form saves.
-                return in_array($v, ['1', 'yes'], true) ? 'yes' : 'no';
-            },
+            'type'              => 'string',
+            'sanitize_callback' => $keep_when_absent('supportivo_staff_enabled', $yes_no),
         ]);
 
-        // WooCommerce Integration — its own form, its own group (see the
-        // note above the first register_setting() call in this method).
-        register_setting('supportivo_settings_woocommerce', 'supportivo_woocommerce_enabled', [
-            'type'    => 'string',
-            'sanitize_callback' => function ($v) {
-                return in_array($v, ['1', 'yes'], true) ? 'yes' : 'no';
-            },
+        // WooCommerce packages: saved with the Support Hours tab (same group).
+        register_setting('supportivo_support_hours', 'supportivo_woocommerce_enabled', [
+            'type'              => 'string',
+            'sanitize_callback' => $keep_when_absent('supportivo_woocommerce_enabled', $yes_no),
         ]);
 
         // File settings
@@ -100,23 +167,20 @@ class Supportivo_Settings
         ]);
         register_setting('supportivo_settings_general', 'supportivo_files_max_size_mb', [
             'type' => 'integer',
-            'sanitize_callback' => function ($v) {
+            'sanitize_callback' => $number('supportivo_files_max_size_mb', 20, function ($v) {
                 $v = (int) $v;
                 return $v > 0 ? $v : 20;
-            }
+            }),
         ]);
 
         register_setting('supportivo_settings_general', 'supportivo_files_allowed_exts', [
             'type' => 'string',
             'sanitize_callback' => function ($v) {
-                // accepts: "png,jpg,pdf,zip"
-                $v = strtolower((string) $v);
-                $parts = array_filter(array_map('trim', explode(',', $v)));
-                // keep only a-z0-9
-                $parts = array_map(function ($x) {
-                    return preg_replace('/[^a-z0-9]/', '', $x);
-                }, $parts);
-                $parts = array_values(array_unique(array_filter($parts)));
+                // "png,jpg,pdf,zip"; spaces, semicolons and dots separate too
+                // ("PNG, .pdf; zip"), so no two types run together.
+                $parts = Supportivo_Files::split_extensions(supportivo_request_string($v));
+                // Types a browser or server may run (html, svg, php, ...) are dropped.
+                $parts = Supportivo_Files::without_blocked_extensions($parts);
                 if (empty($parts)) {
                     $parts = ['png', 'jpg', 'jpeg', 'pdf', 'zip'];
                 }
@@ -126,7 +190,7 @@ class Supportivo_Settings
 
         register_setting('supportivo_settings_general', 'supportivo_autoclose_days', [
             'type' => 'integer',
-            'sanitize_callback' => fn($v) => max(1, (int) $v),
+            'sanitize_callback' => $number('supportivo_autoclose_days', 14, fn($v) => max(1, (int) $v)),
             'default' => 14,
         ]);
 
@@ -134,27 +198,26 @@ class Supportivo_Settings
         register_setting('supportivo_settings_general', 'supportivo_settings', [
             'type'              => 'array',
             'sanitize_callback' => function ($v) {
-                $v = is_array($v) ? $v : [];
+                // Its keys are on two Settings tabs: a key not sent, or left
+                // empty, keeps the stored value.
+                $v      = is_array($v) ? array_filter($v, static fn($one) => is_scalar($one) && trim((string) $one) !== '') : [];
+                $stored = get_option('supportivo_settings', []);
+                $stored = is_array($stored) ? $stored : [];
+                $pick   = function (string $k, int $def) use ($v, $stored) {
+                    return absint($v[$k] ?? $stored[$k] ?? $def);
+                };
                 return [
-                    'tickets_per_page'  => max(1, min(200, absint($v['tickets_per_page'] ?? 20))),
-                    'messages_per_page' => max(1, min(200, absint($v['messages_per_page'] ?? 30))),
-                    'files_per_page'    => max(1, min(200, absint($v['files_per_page'] ?? 20))),
-                    'max_width'         => max(900, min(1920, absint($v['max_width'] ?? 1280))),
+                    'tickets_per_page'  => max(1, min(200, $pick('tickets_per_page', 20))),
+                    'messages_per_page' => max(1, min(200, $pick('messages_per_page', 30))),
+                    'files_per_page'    => max(1, min(200, $pick('files_per_page', 20))),
+                    'max_width'         => max(900, min(1920, $pick('max_width', 1280))),
                 ];
             },
         ]);
 
-        // supportivo_sla_hours is intentionally NOT registered via
-        // register_setting() at all (it used to sit in the 'supportivo_settings'
-        // group despite never being part of either form built on the
-        // Settings API — the SLA Priority card posts to itself and is saved
-        // by handle_sla_settings() below via a plain update_option() call,
-        // never through options.php). Being registered to a group meant it
-        // got silently reset to its hardcoded defaults (2/8/24/48) on every
-        // save of the WooCommerce or General Settings forms, since it was
-        // never present in either form's own POST. handle_sla_settings()
-        // already clamps/sanitizes the value itself, so no sanitize callback
-        // is lost by removing the registration.
+        // supportivo_sla_hours is not registered: the SLA Priority card that
+        // wrote it was removed in 1.0.5 (no code used the value). A stored
+        // value is kept as it is.
 
         // Support Hours settings (separate settings group, own form —
         // unaffected by the group-collision bug above; all 3 of its fields
@@ -169,7 +232,15 @@ class Supportivo_Settings
         ]);
         register_setting('supportivo_support_hours', 'supportivo_hours_expiration', [
             'type'              => 'string',
-            'sanitize_callback' => $checkbox_sanitizer,
+            'sanitize_callback' => $keep_when_absent('supportivo_hours_expiration', $checkbox_sanitizer),
+        ]);
+        // How long the hours of a new one-off plan last by default (months);
+        // set by the setup wizard too. Each plan can still be changed on its own.
+        register_setting('supportivo_support_hours', 'supportivo_hours_expire_months', [
+            'type'              => 'integer',
+            'sanitize_callback' => $number('supportivo_hours_expire_months', 12, static function ($v) {
+                return max(1, min(60, absint($v ?: 12)));
+            }),
         ]);
 
         // Profile page
@@ -180,6 +251,21 @@ class Supportivo_Settings
                 return in_array($v, ['1', 'yes'], true) ? 'yes' : 'no';
             },
         ]);
+    }
+
+    /**
+     * supportivo_hours_expire_enabled is the setup wizard's older copy of the
+     * Hours Expiry switch (yes/no): it follows supportivo_hours_expiration, so
+     * the two never disagree.
+     */
+    public static function expiry_switch_updated($old, $value): void
+    {
+        update_option('supportivo_hours_expire_enabled', (string) $value === '1' ? 'yes' : 'no');
+    }
+
+    public static function expiry_switch_added($option, $value): void
+    {
+        update_option('supportivo_hours_expire_enabled', (string) $value === '1' ? 'yes' : 'no');
     }
 
     public static function defaults()
@@ -249,7 +335,8 @@ class Supportivo_Settings
         }
 
         // checkbox: if missing, it's disabled
-        $enabled = isset($_POST['supportivo_files_enabled']) ? 1 : 0;
+        // (the form sends a hidden "0" before the checkbox)
+        $enabled = isset($_POST['supportivo_files_enabled']) && $_POST['supportivo_files_enabled'] === '1' ? 1 : 0;
 
         // if not enabled -> do nothing (do NOT delete tables)
         if (!$enabled) {

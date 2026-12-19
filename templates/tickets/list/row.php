@@ -22,7 +22,7 @@ $priority_labels = [
 ?>
 
 <a class="supportivo-ticket-card"
-   href="<?php echo esc_url(site_url('/ticket/?ticket_id=' . $ticket['id'])); ?>">
+   href="<?php echo esc_url(supportivo_page_url('ticket', ['ticket_id' => (int) $ticket['id']])); ?>">
 
     <div class="ticket-main">
 
@@ -44,7 +44,7 @@ $priority_labels = [
         </div>
 
         <div class="ticket-title">
-            <?php echo esc_html($ticket['title']); ?>
+            <?php echo esc_html(supportivo_shown_text($ticket['title'])); ?>
         </div>
 
         <div class="ticket-meta">
@@ -65,7 +65,7 @@ $priority_labels = [
                         <circle cx="12" cy="12" r="10" />
                         <path d="M12 6v6l4 2" />
                     </svg>
-                    <?php printf(esc_html__('Created %s', 'supportivo-ticketing-helpdesk'), esc_html(date_i18n('d M, Y', $ticket['created_at']))); ?>
+                    <?php /* translators: %s: date */ printf(esc_html__('Created %s', 'supportivo-ticketing-helpdesk'), esc_html(date_i18n('d M, Y', $ticket['created_at']))); ?>
                 </span>
             <?php endif; ?>
 
@@ -75,7 +75,7 @@ $priority_labels = [
                         <circle cx="12" cy="12" r="10" />
                         <path d="M12 6v6l4 2" />
                     </svg>
-                    <?php printf(esc_html__('Updated %s', 'supportivo-ticketing-helpdesk'), esc_html($ticket['updated_human'])); ?>
+                    <?php /* translators: %s: how long ago, e.g. "3 hours ago" */ printf(esc_html__('Updated %s', 'supportivo-ticketing-helpdesk'), esc_html($ticket['updated_human'])); ?>
                 </span>
             <?php endif; ?>
 
@@ -90,7 +90,7 @@ $priority_labels = [
                      8.38 8.38 0 0 1 3.8-.9h.5
                      a8.48 8.48 0 0 1 8 8v.5z" />
                     </svg>
-                    <?php echo (int) $ticket['messages']; ?>
+                    <?php echo esc_html(number_format_i18n((int) $ticket['messages'])); ?>
                 </span>
             <?php endif; ?>
 

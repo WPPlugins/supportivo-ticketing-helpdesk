@@ -61,8 +61,10 @@ defined('ABSPATH') || exit;
         </div>
     </div>
 
-    <form method="post" class="spv-profile-form">
+    <form method="post" class="spv-profile-form" data-spv-submit-once>
         <?php wp_nonce_field('supportivo_update_profile', 'supportivo_profile_nonce'); ?>
+        <?php // This form shows the email choice only while emails are on (see below). ?>
+        <input type="hidden" name="supportivo_profile_v2" value="1">
 
         <div class="spv-form-row spv-form-row--half">
             <div class="spv-form-group">
@@ -117,14 +119,18 @@ defined('ABSPATH') || exit;
             </div>
         </div>
 
+        <?php // Only while the site sends ticket emails (Settings): otherwise the choice would do nothing. ?>
+        <?php if (get_option('supportivo_email_notifications_enabled') === 'yes') : ?>
         <div class="spv-form-group">
             <label><?php esc_html_e('Email Notifications', 'supportivo-ticketing-helpdesk'); ?></label>
+            <input type="hidden" name="email_opt_out_shown" value="1">
             <label class="spv-toggle-label">
                 <input type="checkbox" name="email_opt_out" value="1"
                     <?php checked(get_user_meta($user->ID, 'supportivo_email_opt_out', true), 'yes'); ?>>
                 <?php esc_html_e('Disable email notifications for my tickets', 'supportivo-ticketing-helpdesk'); ?>
             </label>
         </div>
+        <?php endif; ?>
 
         <div class="spv-form-actions">
             <button type="submit" class="spv-btn spv-btn--primary">
@@ -132,4 +138,5 @@ defined('ABSPATH') || exit;
             </button>
         </div>
     </form>
+
 </div>

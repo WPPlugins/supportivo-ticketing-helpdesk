@@ -194,7 +194,8 @@
     text-align: center;
 }
 
-.supportivo-dropzone:hover {
+.supportivo-dropzone:hover,
+.supportivo-dropzone.is-dragover {
     border-color: #0f172a;
     background: #f1f5f9;
 }
@@ -1056,7 +1057,8 @@
     transition: .2s ease;
 }
 
-.files .supportivo-dropzone:hover {
+.files .supportivo-dropzone:hover,
+.files .supportivo-dropzone.is-dragover {
     background: #f3f4f6;
     border-color: #14b8a6;
 }
@@ -1690,4 +1692,115 @@ ul.uploaded-files-list li .remove-file svg {
         flex-direction: column;
         align-items: flex-start;
     }
+}
+/* Plugin messages (toasts), in place of the browser's own dialog. */
+.supportivo-toasts {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 100000;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: calc(100vw - 40px);
+    pointer-events: none;
+}
+
+.supportivo-toast {
+    min-width: 240px;
+    max-width: 420px;
+    padding: 12px 16px;
+    border: 1px solid #e5e7eb;
+    border-left: 4px solid #111827;
+    border-radius: 8px;
+    background: #fff;
+    color: #111827;
+    font-size: 14px;
+    line-height: 1.4;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+    pointer-events: auto;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.supportivo-toast--error {
+    border-left-color: #b91c1c;
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+.supportivo-toast.is-leaving {
+    opacity: 0;
+    transform: translateY(-6px);
+}
+
+@media (max-width: 600px) {
+    .supportivo-toasts {
+        top: 12px;
+        left: 12px;
+        right: 12px;
+        max-width: none;
+    }
+
+    .supportivo-toast {
+        max-width: none;
+    }
+}
+
+.admin-bar .supportivo-toasts {
+    top: 52px;
+}
+
+/* New ticket form: files from My Files (as in a reply) */
+.supportivo-create-modal .supportivo-pick-files {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.supportivo-create-modal .selected-files {
+    margin-top: 10px;
+}
+
+/* The My Files window opens over the new ticket window. */
+.supportivo-create-overlay .supportivo-modal {
+    z-index: 10000;
+}
+
+/* The new ticket form's "Choose from My Files" window: a centred card in
+   the plugin's own look (the reply's window keeps its own). */
+#supportivo-attachments-modal.supportivo-modal-picker.is-open {
+    align-items: center;
+    padding: 20px;
+    box-sizing: border-box;
+    background: rgba(15, 23, 42, 0.55);
+}
+
+#supportivo-attachments-modal.supportivo-modal.supportivo-modal-picker.is-open .supportivo-modal-inner {
+    max-width: 640px;
+    height: auto;
+    max-height: 85vh;
+    border-radius: 16px;
+}
+
+#supportivo-attachments-modal.supportivo-modal.supportivo-modal-picker.is-open #supportivo-user-files {
+    flex: 0 1 auto;
+    max-height: 60vh;
+    grid-auto-rows: min-content;
+    align-content: start;
+}
+
+#supportivo-attachments-modal.supportivo-modal-picker .file-item.selected {
+    background: #f1f5f9;
+    border-color: #0f172a;
+    box-shadow: 0 0 0 2px rgba(15, 23, 42, .12);
+}
+
+#supportivo-attachments-modal.supportivo-modal-picker #supportivo-attach-confirm {
+    background: #0f172a;
+    border-radius: 10px;
+}
+
+#supportivo-attachments-modal.supportivo-modal-picker #supportivo-attach-confirm:hover {
+    background: #1e293b;
 }

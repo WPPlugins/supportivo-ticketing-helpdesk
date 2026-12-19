@@ -366,3 +366,8 @@
         display: flex;
         gap: 6px;
     }
+
+/* 1.0.5: under the shared header (admin-ui.css) */
+#spv-logs-wrap.spv-ui .spv-btn-danger { background: #fef2f2; border-color: #fecaca; color: #dc2626 !important; }
+#spv-logs-wrap.spv-ui .spv-btn-danger:hover { background: #fee2e2; }
+#spv-logs-wrap .notice + form, #spv-logs-wrap .spv-ui-header ~ form:first-of-type { display: block; margin-top: 16px; }

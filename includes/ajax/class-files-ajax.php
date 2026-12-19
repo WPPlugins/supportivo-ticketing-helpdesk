@@ -17,11 +17,11 @@ class Supportivo_Files_Ajax
         check_ajax_referer('supportivo_files_nonce', 'nonce');
 
         if (!is_user_logged_in()) {
-            wp_send_json_error('Unauthorized');
+            wp_send_json_error(__('Unauthorized', 'supportivo-ticketing-helpdesk'));
         }
 
         if (empty($_FILES['file']) || empty($_FILES['file']['name'])) {
-            wp_send_json_error('No file uploaded');
+            wp_send_json_error(__('No file uploaded', 'supportivo-ticketing-helpdesk'));
         }
 
         try {
@@ -35,24 +35,21 @@ class Supportivo_Files_Ajax
                 'storage_path'
             ];
 
-            // Normalize: αν είναι single file, το κάνουμε “σαν array”
-            $names = $_FILES['file']['name'];
-            $is_multi = is_array($names);
-
             $file_ids = [];
 
-            $count = $is_multi ? count($names) : 1;
+            // All or nothing: when one file fails, the ones this request
+            // already saved are removed too, so the page shows what was
+            // saved and trying again does not store them twice.
+            $rollback = static function () use (&$file_ids): void {
+                foreach ($file_ids as $saved_id) {
+                    Supportivo_Files::delete((int) $saved_id);
+                }
+                $file_ids = [];
+            };
 
-            for ($i = 0; $i < $count; $i++) {
-
-                // Φτιάχνουμε “single file” structure όπως το περιμένει ο provider
-                $single = [
-                    'name'     => $is_multi ? $_FILES['file']['name'][$i]     : $_FILES['file']['name'],
-                    'type'     => $is_multi ? $_FILES['file']['type'][$i]     : $_FILES['file']['type'],
-                    'tmp_name' => $is_multi ? $_FILES['file']['tmp_name'][$i] : $_FILES['file']['tmp_name'],
-                    'error'    => $is_multi ? $_FILES['file']['error'][$i]    : $_FILES['file']['error'],
-                    'size'     => $is_multi ? $_FILES['file']['size'][$i]     : $_FILES['file']['size'],
-                ];
+            // One entry per uploaded file, whatever keys the request used
+            // (file, file[], file[5]): read only what exists.
+            foreach (Supportivo_Files::normalize_uploads($_FILES['file']) as $single) {
 
                 // Αν είναι κενή γραμμή / δεν ανέβηκε κάτι, skip
                 if (empty($single['name'])) {
@@ -69,11 +66,6 @@ class Supportivo_Files_Ajax
                 $filetype = wp_check_filetype($single['name']);
                 $single['type'] = $filetype['type'] ?: $single['type'];
 
-                // Αν έχει error upload, κόβουμε
-                if (!empty($single['error'])) {
-                    wp_send_json_error('Upload error for file: ' . $single['name']);
-                }
-
                 $meta = $provider->upload($single, [
                     'user_id' => get_current_user_id(),
                     'source'  => 'dashboard',
@@ -83,7 +75,8 @@ class Supportivo_Files_Ajax
                     if (empty($meta[$key])) {
                         // rollback physical file
                         $provider->delete($meta['storage_path'] ?? '');
-                        wp_send_json_error('Upload provider returned invalid data: ' . $key);
+                        $rollback();
+                        wp_send_json_error(__('File could not be saved.', 'supportivo-ticketing-helpdesk'));
                     }
                 }
 
@@ -101,7 +94,8 @@ class Supportivo_Files_Ajax
 
                 if (!$file_id) {
                     $provider->delete($meta['storage_path']);
-                    wp_send_json_error('Database error');
+                    $rollback();
+                    wp_send_json_error(__('File could not be saved.', 'supportivo-ticketing-helpdesk'));
                 }
 
                 Supportivo_Files::link($file_id, 'dashboard', null);
@@ -113,7 +107,10 @@ class Supportivo_Files_Ajax
                 'file_ids' => $file_ids,
             ]);
         } catch (Throwable $e) {
-            wp_send_json_error($e->getMessage());
+            if (isset($rollback)) {
+                $rollback();
+            }
+            wp_send_json_error(Supportivo_Files::refusal($single['name'] ?? '', $e));
         }
     }
 
@@ -123,31 +120,19 @@ class Supportivo_Files_Ajax
 
         $file_id = isset($_POST['file_id']) ? absint($_POST['file_id']) : 0;
         if (!$file_id) {
-            wp_send_json_error('Invalid file');
+            wp_send_json_error(__('Invalid file', 'supportivo-ticketing-helpdesk'));
         }
 
-        // Πάρε το αρχείο
+        // Only the owner or an administrator deletes a file; a client or an
+        // agent who only sees it on a ticket does not.
         $file = Supportivo_Files::get($file_id);
-        if (!$file) {
-            wp_send_json_error('File not found');
+        if (!$file || !Supportivo_Files::user_owns($file, get_current_user_id())) {
+            wp_send_json_error(__('File not found', 'supportivo-ticketing-helpdesk'));
         }
 
-        // Σβήσε links
-        Supportivo_Files::unlink_all($file_id);
-
-        // Σβήσε φυσικό αρχείο
-        try {
-            $provider = Supportivo_File_Provider_Manager::get($file->storage_driver);
-            if ($provider) {
-                $provider->delete($file->storage_path);
-            }
-        } catch (Throwable $e) {
-            // συνεχίζουμε – δεν μπλοκάρουμε
-        }
-
-        // Σβήσε DB εγγραφή
+        // Removes the links, the stored file and the row.
         if (!Supportivo_Files::delete($file_id)) {
-            wp_send_json_error('Delete failed');
+            wp_send_json_error(__('Delete failed', 'supportivo-ticketing-helpdesk'));
         }
 
         wp_send_json_success();
@@ -159,21 +144,30 @@ class Supportivo_Files_Ajax
 
         $ticket_id = absint($_POST['ticket_id'] ?? 0);
         if (!$ticket_id) {
-            wp_send_json_error('Invalid ticket');
+            wp_send_json_error(__('Invalid ticket', 'supportivo-ticketing-helpdesk'));
         }
 
         $ticket = Supportivo_Tickets::get_ticket($ticket_id);
         if (!Supportivo_Tickets::user_can_view($ticket, get_current_user_id())) {
-            wp_send_json_error('No permission');
+            wp_send_json_error(__('No permission', 'supportivo-ticketing-helpdesk'));
+        }
+
+        // Same rule as replies: a closed ticket takes no new files from a client.
+        if (!Supportivo_Tickets::user_can_reply($ticket, get_current_user_id())) {
+            wp_send_json_error(__('This ticket is closed. To ask something new, open a new ticket.', 'supportivo-ticketing-helpdesk'));
         }
 
         if (empty($_FILES['file'])) {
-            wp_send_json_error('No file uploaded');
+            wp_send_json_error(__('No file uploaded', 'supportivo-ticketing-helpdesk'));
         }
 
         // Never trust the raw filename or the client-supplied Content-Type
         // header directly — see upload() above for the same treatment.
         $file = $_FILES['file'];
+        // One file only: a field sent as file[] has arrays here.
+        if (!is_string($file['name'] ?? null) || !is_string($file['tmp_name'] ?? null)) {
+            wp_send_json_error(__('No file uploaded', 'supportivo-ticketing-helpdesk'));
+        }
         $file['name'] = sanitize_file_name($file['name']);
         $filetype = wp_check_filetype($file['name']);
         $file['type'] = $filetype['type'] ?: $file['type'];
@@ -197,18 +191,23 @@ class Supportivo_Files_Ajax
                 'storage_path'  => $meta['storage_path'],
             ]);
 
+            if (!$file_id) {
+                Supportivo_Files::discard_stored((string) $meta['storage_path']);
+                wp_send_json_error(__('File could not be saved.', 'supportivo-ticketing-helpdesk'));
+            }
+
             Supportivo_Files::attach_to_ticket($file_id, $ticket_id);
 
             wp_send_json_success();
         } catch (Throwable $e) {
-            wp_send_json_error($e->getMessage());
+            wp_send_json_error(Supportivo_Files::refusal($file['name'], $e));
         }
     }
 
     public static function get_user_files()
     {
         if (!is_user_logged_in()) {
-            wp_send_json_error('Unauthorized');
+            wp_send_json_error(__('Unauthorized', 'supportivo-ticketing-helpdesk'));
         }
 
         check_ajax_referer('supportivo_files_nonce', 'nonce');
@@ -238,7 +237,7 @@ class Supportivo_Files_Ajax
         check_ajax_referer('supportivo_files_nonce', 'nonce');
 
         if (!is_user_logged_in()) {
-            wp_send_json_error('Unauthorized', 403);
+            wp_send_json_error(__('Unauthorized', 'supportivo-ticketing-helpdesk'), 403);
         }
 
         $user_id  = get_current_user_id();
@@ -254,7 +253,7 @@ class Supportivo_Files_Ajax
         ob_start();
 
         if (empty($files)) {
-            echo '<p class="empty">No files yet</p>';
+            echo '<p class="empty">' . esc_html__('No files yet', 'supportivo-ticketing-helpdesk') . '</p>';
         } else {
             foreach ($files as $file) { ?>
                 <div class="file-item" data-file-id="<?php echo (int) $file->id; ?>">

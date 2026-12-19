@@ -2,7 +2,7 @@
  * ESCAPE HTML (SAFE)
  */
 function escapeHtml(str) {
-    return (str || '')
+    return String(str ?? '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
@@ -12,6 +12,69 @@ function escapeHtml(str) {
 function supportivoBool(val) {
     return val === true || val === 1 || val === '1';
 }
+
+/**
+ * A list could not be loaded: says so. A refused request (400, 403) means that
+ * the page is too old or the person signed out: trying again would not help.
+ * The page may be closing (status 0): told only if it is still here.
+ */
+function supportivoLoadFailed(xhr) {
+    const i18n = window.supportivoI18n || {};
+    const old = xhr && (xhr.status === 400 || xhr.status === 403);
+    const text = old
+        ? (i18n.pageExpired || 'This page has been open for too long. Please reload it and try again.')
+        : (i18n.errorOccurred || 'An error occurred. Please try again.');
+    setTimeout(function () { supportivoToast(text, 'error'); }, xhr && xhr.status === 0 ? 600 : 0);
+}
+
+/**
+ * Plugin message (toast) in place of the browser's own dialog. With
+ * { afterRedirect: true } the message is kept in sessionStorage and shown
+ * on the next page, e.g. the new ticket after "Create Ticket".
+ */
+function supportivoToast(message, type, options) {
+    message = String(message ?? '');
+    type = type === 'error' ? 'error' : 'success';
+    if (!message) return;
+
+    if (options && options.afterRedirect) {
+        try {
+            window.sessionStorage.setItem('supportivo_toast', JSON.stringify({ message, type }));
+            return;
+        } catch (e) { /* storage off: show it now */ }
+    }
+
+    let region = document.getElementById('supportivo-toasts');
+    if (!region) {
+        region = document.createElement('div');
+        region.id = 'supportivo-toasts';
+        region.className = 'supportivo-toasts';
+        region.setAttribute('aria-live', 'polite');
+        document.body.appendChild(region);
+    }
+
+    const toast = document.createElement('div');
+    toast.className = 'supportivo-toast supportivo-toast--' + type;
+    toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+    toast.textContent = message;
+    region.appendChild(toast);
+
+    setTimeout(() => toast.classList.add('is-leaving'), type === 'error' ? 7000 : 4000);
+    setTimeout(() => toast.remove(), type === 'error' ? 7400 : 4400);
+}
+window.supportivoToast = supportivoToast;
+
+// A message kept for this page by supportivoToast(..., { afterRedirect: true }).
+document.addEventListener('DOMContentLoaded', function () {
+    let saved = null;
+    try {
+        saved = JSON.parse(window.sessionStorage.getItem('supportivo_toast') || 'null');
+        window.sessionStorage.removeItem('supportivo_toast');
+    } catch (e) { saved = null; }
+    if (saved && saved.message) {
+        supportivoToast(saved.message, saved.type);
+    }
+});
 
 function supportivoInt(val) {
     const n = parseInt(val, 10);
@@ -35,7 +98,7 @@ function appendMessage(msg) {
     wrapper.innerHTML = `
         <div class="max-w-xl text-right">
             <div class="text-xs text-slate-500 mb-1">
-                ${msg.user} • ${msg.time}
+                ${escapeHtml(msg.user)} • ${escapeHtml(msg.time)}
             </div>
             <div class="bg-slate-800 text-white rounded-2xl rounded-tr-sm px-5 py-3">
                 ${escapeHtml(msg.message)}
@@ -94,13 +157,18 @@ jQuery(function ($) {
         }, function (res) {
 
             if (!res || !res.success) {
-                alert(res?.data?.message || supportivoI18n.messageFailed || 'Message failed');
+                supportivoToast(res?.data?.message || supportivoI18n.messageFailed || 'The message could not be sent.', 'error');
                 return;
             }
 
             appendMessage(res.data);
+            if (res.data.refused) {
+                supportivoToast(res.data.refused, 'error');
+            }
             $form.find('textarea').val('');
             scrollChatToBottom();
+        }).fail(function () {
+            supportivoToast(supportivoI18n.messageFailed || 'The message could not be sent.', 'error');
         });
     });
 
@@ -109,7 +177,12 @@ jQuery(function ($) {
      */
     $(document).on('click', '#supportivo-load-previous', function () {
 
+        // The plugin's own ticket page has #supportivo-messages-list and is
+        // handled by tickets/single.js.
+        if ($('#supportivo-messages-list').length) return;
+
         const container = $('#supportivo-chat-messages');
+        if (!container.length) return;
         const first = container.find('[data-message-id]').first();
         const beforeId = first.data('message-id');
 
@@ -142,76 +215,11 @@ jQuery(function ($) {
             if (!res.data.has_more) {
                 $('#supportivo-load-previous').remove();
             }
-        });
+        }).fail(supportivoLoadFailed);
     });
 
-    /**
-     * LOAD PREVIOUS MESSAGES (PLUGIN MODE ONLY)
-     */
-    jQuery(function ($) {
-
-        if (SUPPORTIVO.ui_mode !== 'plugin') {
-            return;
-        }
-
-        $(document).on('click', '#supportivo-load-previous', function () {
-            const $btn = $(this);
-            const ticketId = $btn.data('ticket');
-
-            // prepend into list, not the whole container (so it won't go under the button)
-            const $list = $('#supportivo-messages-list');
-            const $chat = $('#supportivo-chat-messages');
-
-            if (!$list.length || !ticketId) return;
-
-            const $first = $list.find('[data-message-id]').first();
-            const beforeId = $first.length ? parseInt($first.data('message-id'), 10) : 0;
-
-            // prevent spam clicks
-            $btn.prop('disabled', true);
-
-            const prevHeight = $chat[0] ? $chat[0].scrollHeight : 0;
-
-            $.post(SUPPORTIVO.ajax_url, {
-                action: 'supportivo_load_messages',
-                security: SUPPORTIVO.nonce_send_message,
-                ticket_id: ticketId,
-                before_id: beforeId
-            }, function (res) {
-
-                if (!res || !res.success) {
-                    $btn.prop('disabled', false);
-                    return;
-                }
-
-                // nothing new
-                if (!res.data || !res.data.html) {
-                    $btn.remove();
-                    return;
-                }
-
-                // prepend messages
-                $list.prepend(res.data.html);
-
-                // subtle feedback (use your CSS)
-                $chat.addClass('supportivo-loaded');
-                setTimeout(() => $chat.removeClass('supportivo-loaded'), 500);
-
-                // preserve scroll position (so user understands it loaded)
-                if ($chat[0]) {
-                    const newHeight = $chat[0].scrollHeight;
-                    $chat.scrollTop(newHeight - prevHeight);
-                }
-
-                if (!res.data.has_more) {
-                    $btn.remove();
-                } else {
-                    $btn.prop('disabled', false);
-                }
-            });
-        });
-
-    });
+    // Plugin mode: "Load Previous Messages" is handled once, in
+    // assets/js/tickets/single.js (two handlers here loaded every batch twice).
 
     /**
      * =================================================================
@@ -280,305 +288,9 @@ jQuery(function ($) {
     // Check if the form exists on this page (supports both old and modal format)
     if ($('#supportivo-create-ticket-form').length > 0 || $('#supportivo-new-ticket-form').length > 0) {
 
-        /**
-         * CATEGORY SELECT HANDLER (Level 1)
-         */
-        $('#category-select').on('change', function () {
-            const categoryId = $(this).val();
-
-            // Reset subsequent steps
-            resetStep(2);
-            resetStep(3);
-            hideDynamicFields();
-
-            if (!categoryId) {
-                return;
-            }
-
-            // Show loading state
-            const $subcategorySelect = $('#subcategory-select');
-            $subcategorySelect.html('<option value="">' + (supportivoI18n.loading || 'Loading...') + '</option>');
-
-            // Make AJAX call to get subcategories
-            $.ajax({
-                url: supportivoAjax.ajaxurl,
-                type: 'POST',
-                data: {
-                    action: 'supportivo_get_subcategories',
-                    parent_id: categoryId,
-                    nonce: supportivoAjax.nonce
-                },
-                success: function (response) {
-                    if (response.success && response.data.categories && response.data.categories.length > 0) {
-                        populateSubcategories(response.data.categories);
-                        showStep(2);
-                    } else {
-                        // No subcategories, load fields for Level 1 category
-                        resetStep(2);
-                        loadCategoryFields(categoryId);
-                    }
-                },
-                error: function (xhr, status, error) {
-                    console.error('AJAX Error (get_subcategories):', error);
-                    $subcategorySelect.html('<option value="">' + (supportivoI18n.errorLoadingSub || 'Error loading subcategories') + '</option>');
-                }
-            });
-        });
-
-        /**
-         * SUBCATEGORY SELECT HANDLER (Level 2)
-         */
-        $('#subcategory-select').on('change', function () {
-            const subcategoryId = $(this).val();
-
-            // Reset step 3
-            resetStep(3);
-            hideDynamicFields();
-
-            if (!subcategoryId) {
-                return;
-            }
-
-            // Show loading state
-            const $subSubcategorySelect = $('#sub-subcategory-select');
-            $subSubcategorySelect.html('<option value="">' + (supportivoI18n.loading || 'Loading...') + '</option>');
-
-            // Make AJAX call to get sub-subcategories
-            $.ajax({
-                url: supportivoAjax.ajaxurl,
-                type: 'POST',
-                data: {
-                    action: 'supportivo_get_subcategories',
-                    parent_id: subcategoryId,
-                    nonce: supportivoAjax.nonce
-                },
-                success: function (response) {
-                    if (response.success && response.data.categories && response.data.categories.length > 0) {
-                        populateSubSubcategories(response.data.categories);
-                        showStep(3);
-                    } else {
-                        // No sub-subcategories, load fields for Level 2 category
-                        resetStep(3);
-                        loadCategoryFields(subcategoryId);
-                    }
-                },
-                error: function (xhr, status, error) {
-                    console.error('AJAX Error (get_sub_subcategories):', error);
-                    $subSubcategorySelect.html('<option value="">' + (supportivoI18n.errorLoadingOptions || 'Error loading options') + '</option>');
-                }
-            });
-        });
-
-        /**
-         * SUB-SUBCATEGORY SELECT HANDLER (Level 3)
-         */
-        $('#sub-subcategory-select').on('change', function () {
-            const subSubcategoryId = $(this).val();
-
-            hideDynamicFields();
-
-            if (!subSubcategoryId) {
-                return;
-            }
-
-            // Load fields for Level 3 category
-            loadCategoryFields(subSubcategoryId);
-        });
-
-        /**
-         * HELPER FUNCTION: Load category fields
-         */
-        function loadCategoryFields(categoryId) {
-            $.ajax({
-                url: supportivoAjax.ajaxurl,
-                type: 'POST',
-                data: {
-                    action: 'supportivo_get_category_fields',
-                    category_id: categoryId,
-                    nonce: supportivoAjax.nonce
-                },
-                success: function (response) {
-                    if (response.success && response.data.fields && response.data.fields.length > 0) {
-                        renderDynamicFields(response.data.fields);
-                        $('#dynamic-fields-container').slideDown();
-                    } else {
-                        hideDynamicFields();
-                    }
-                },
-                error: function (xhr, status, error) {
-                    console.error('AJAX Error (get_category_fields):', error);
-                }
-            });
-        }
-
-        /**
-         * HELPER FUNCTION: Populate subcategories
-         */
-        function populateSubcategories(subcategories) {
-            const $select = $('#subcategory-select');
-            $select.empty();
-            $select.append('<option value="">-- Select Subcategory --</option>');
-
-            $.each(subcategories, function (index, category) {
-                $select.append(
-                    $('<option></option>')
-                        .val(category.id)
-                        .text(category.name)
-                );
-            });
-
-            $select.prop('disabled', false);
-            $select.prop('required', true);
-        }
-
-        /**
-         * HELPER FUNCTION: Populate sub-subcategories
-         */
-        function populateSubSubcategories(items) {
-            const $select = $('#sub-subcategory-select');
-            $select.empty();
-            $select.append('<option value="">-- Select Specific Issue --</option>');
-
-            $.each(items, function (index, item) {
-                $select.append(
-                    $('<option></option>')
-                        .val(item.id)
-                        .text(item.name)
-                );
-            });
-
-            $select.prop('disabled', false);
-            $select.prop('required', true);
-        }
-
-        /**
-         * HELPER FUNCTION: Render dynamic fields
-         */
-        function renderDynamicFields(fields) {
-            const $container = $('#dynamic-fields');
-            $container.empty();
-
-            $.each(fields, function (index, field) {
-                const requiredMark = field.is_required ? '<span class="required">*</span>' : '';
-                const requiredAttr = field.is_required ? 'required' : '';
-
-                let fieldHtml = '<div class="form-field">';
-                fieldHtml += '<label for="field-' + field.key + '">' + field.label + ' ' + requiredMark + '</label>';
-
-                switch (field.field_type) {
-                    case 'text':
-                        fieldHtml += '<input type="text" id="field-' + field.key + '" name="fields[' + field.id + ']" ';
-                        fieldHtml += 'placeholder="' + (field.placeholder || '') + '" ' + requiredAttr + '>';
-                        break;
-
-                    case 'email':
-                        fieldHtml += '<input type="email" id="field-' + field.key + '" name="fields[' + field.id + ']" ';
-                        fieldHtml += 'placeholder="' + (field.placeholder || '') + '" ' + requiredAttr + '>';
-                        break;
-
-                    case 'url':
-                        fieldHtml += '<input type="url" id="field-' + field.key + '" name="fields[' + field.id + ']" ';
-                        fieldHtml += 'placeholder="' + (field.placeholder || '') + '" ' + requiredAttr + '>';
-                        break;
-
-                    case 'number':
-                        fieldHtml += '<input type="number" id="field-' + field.key + '" name="fields[' + field.id + ']" ';
-                        fieldHtml += 'placeholder="' + (field.placeholder || '') + '" ' + requiredAttr + '>';
-                        break;
-
-                    case 'date':
-                        fieldHtml += '<input type="date" id="field-' + field.key + '" name="fields[' + field.id + ']" ' + requiredAttr + '>';
-                        break;
-
-                    case 'textarea':
-                        fieldHtml += '<textarea id="field-' + field.key + '" name="fields[' + field.id + ']" rows="4" ';
-                        fieldHtml += 'placeholder="' + (field.placeholder || '') + '" ' + requiredAttr + '></textarea>';
-                        break;
-
-                    case 'select':
-                        fieldHtml += '<select id="field-' + field.key + '" name="fields[' + field.id + ']" ' + requiredAttr + '>';
-                        fieldHtml += '<option value="">-- Select --</option>';
-                        if (field.options) {
-                            const options = field.options.split(',');
-                            $.each(options, function (i, option) {
-                                option = option.trim();
-                                fieldHtml += '<option value="' + option + '">' + option + '</option>';
-                            });
-                        }
-                        fieldHtml += '</select>';
-                        break;
-
-                    case 'checkbox':
-                        fieldHtml += '<input type="checkbox" id="field-' + field.key + '" name="fields[' + field.id + ']" value="1">';
-                        break;
-
-                    case 'image':
-                        // Same "fields[id]" name as every other field type —
-                        // a file input under that name lands in $_FILES['fields'][...][id],
-                        // never colliding with the $_POST['fields'][id] the
-                        // text-type fields use. Handled server-side by
-                        // Supportivo_Ticket_Files::handle(), reusing the same
-                        // upload/storage path as the general attachments[] input.
-                        fieldHtml += '<input type="file" id="field-' + field.key + '" name="fields[' + field.id + ']" accept="image/*" ' + requiredAttr + '>';
-                        break;
-
-                    case 'radio':
-                        if (field.options) {
-                            const options = field.options.split(',');
-                            $.each(options, function (i, option) {
-                                option = option.trim();
-                                fieldHtml += '<label style="display:block;margin:5px 0;">';
-                                fieldHtml += '<input type="radio" name="fields[' + field.id + ']" value="' + option + '" ' + requiredAttr + '> ';
-                                fieldHtml += option + '</label>';
-                            });
-                        }
-                        break;
-                }
-
-                if (field.help_text) {
-                    fieldHtml += '<p class="help-text">' + field.help_text + '</p>';
-                }
-
-                fieldHtml += '</div>';
-                $container.append(fieldHtml);
-            });
-        }
-
-        /**
-         * HELPER FUNCTION: Show step
-         */
-        function showStep(stepNumber) {
-            $('[data-step="' + stepNumber + '"]').slideDown();
-        }
-
-        /**
-         * HELPER FUNCTION: Hide step
-         */
-        function hideStep(stepNumber) {
-            $('[data-step="' + stepNumber + '"]').slideUp();
-        }
-
-        /**
-         * HELPER FUNCTION: Reset step
-         */
-        function resetStep(stepNumber) {
-            const $wrapper = $('[data-step="' + stepNumber + '"]');
-            const $select = $wrapper.find('select');
-
-            $select.empty();
-            $select.append('<option value="">-- Select --</option>');
-            $select.prop('disabled', true);
-            $select.prop('required', false);
-            $wrapper.hide();
-        }
-
-        /**
-         * HELPER FUNCTION: Hide dynamic fields
-         */
-        function hideDynamicFields() {
-            $('#dynamic-fields').empty();
-            $('#dynamic-fields-container').hide();
-        }
+        // Categories, subcategories and their fields are Premium: they live in
+        // pro/assets/js/ticket-categories.js, which also clears them when the
+        // form is reset (event supportivo:ticket-form-reset).
 
         /**
          * FORM SUBMISSION HANDLER (supports both old and modal format)
@@ -617,17 +329,18 @@ jQuery(function ($) {
                     if (response.success) {
                         // Reset form
                         $form[0].reset();
-                        resetStep(2);
-                        resetStep(3);
-                        hideDynamicFields();
+                        $form.trigger('supportivo:ticket-form-reset');
 
                         if (isModal) {
                             // Modal format: close modal and redirect
                             $modal.removeClass('active');
-                            alert(response.data.message || supportivoI18n.ticketCreated || 'Ticket created successfully!');
+                            const created = response.data.message || supportivoI18n.ticketCreated || 'Ticket created successfully!';
 
                             if (response.data.redirect) {
+                                supportivoToast(created, 'success', { afterRedirect: true });
                                 window.location.href = response.data.redirect;
+                            } else {
+                                supportivoToast(created, 'success');
                             }
                         } else {
                             // Old format: show message and redirect after delay
@@ -642,7 +355,7 @@ jQuery(function ($) {
                         }
                     } else {
                         if (isModal) {
-                            alert(response.data.message || supportivoI18n.errorOccurred || 'An error occurred. Please try again.');
+                            supportivoToast(response.data.message || supportivoI18n.errorOccurred || 'An error occurred. Please try again.', 'error');
                         } else {
                             const $message = $('#form-message');
                             $message.addClass('error')
@@ -651,16 +364,18 @@ jQuery(function ($) {
                         }
                     }
                 },
-                error: function (_xhr, _status, error) {
+                error: function (xhr, _status, error) {
                     console.error('AJAX Error (create_ticket):', error);
 
+                    // A refusal (400/500) carries the server's reason: show it.
+                    const reason = (xhr && xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.message) || '';
+                    const text = reason || supportivoI18n.errorOccurred || 'An error occurred. Please try again.';
+
                     if (isModal) {
-                        alert(supportivoI18n.errorOccurred || 'An error occurred. Please try again.');
+                        supportivoToast(text, 'error');
                     } else {
                         const $message = $('#form-message');
-                        $message.addClass('error')
-                            .text(supportivoI18n.errorOccurred || 'An error occurred. Please try again.')
-                            .show();
+                        $message.addClass('error').text(text).show();
                     }
                 },
                 complete: function () {
@@ -696,8 +411,10 @@ jQuery(function ($) {
             if (res && res.success) {
                 $('#supportivo-tickets-wrap').html(res.data.html);
                 $('#supportivo-tickets-pagination').html(res.data.pagination || '');
+            } else {
+                supportivoToast((res && res.data && res.data.message) || supportivoI18n.errorOccurred || 'An error occurred. Please try again.', 'error');
             }
-        });
+        }).fail(supportivoLoadFailed);
     }
 
     $(document).on('input', '#supportivo-search', function () {

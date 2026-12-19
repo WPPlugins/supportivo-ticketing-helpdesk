@@ -26,15 +26,12 @@ add_action('supportivo_before_ticket_create', function ($user_id) {
     if ($balance <= 0) {
         $message = __('You need support hours to open a ticket.', 'supportivo-ticketing-helpdesk');
 
-        // This hook fires from both the AJAX ticket-creation handler AND the
-        // plain admin-post form fallback (class-post-create-ticket.php) — a
-        // raw wp_send_json_error() dump is wrong for the latter, which
-        // expects a real HTML error page like every other validation failure
-        // in that handler.
+        // The ticket-creation handler is AJAX; anything else that fires this
+        // hook gets a real HTML error page, not a raw JSON dump.
         if (wp_doing_ajax()) {
             wp_send_json_error(['message' => $message]);
         }
 
-        wp_die(esc_html($message));
+        wp_die(esc_html($message), '', ['response' => 403, 'back_link' => true]);
     }
 }, 10, 1);

@@ -10,7 +10,7 @@ defined('ABSPATH') || exit;
 
 
 <div class="ticket-header-card">
-    <h1 class="ticket-title"><?php echo esc_html($ticket->title); ?></h1>
+    <h1 class="ticket-title"><?php echo esc_html(supportivo_shown_text($ticket->title)); ?></h1>
 
     <div class="ticket-meta">
         <?php if (!empty($breadcrumb)): ?>
@@ -29,7 +29,7 @@ defined('ABSPATH') || exit;
                 <path d="M12 6v6l4 2" />
             </svg>
             <span><?php
-            printf(esc_html__('Created %s', 'supportivo-ticketing-helpdesk'), esc_html(date_i18n('M j, Y', strtotime($ticket->created_at))));
+            printf(/* translators: %s: date the ticket was created */ esc_html__('Created %s', 'supportivo-ticketing-helpdesk'), esc_html(date_i18n('M j, Y', strtotime($ticket->created_at))));
             ?></span>
         </div>
     </div>
@@ -44,13 +44,18 @@ defined('ABSPATH') || exit;
                     <div class="custom-field-value">
                         <?php
                         $value = $field['value'];
-                        // Auto-link URLs
-                        if (filter_var($value, FILTER_VALIDATE_URL)) {
-                            echo '<a href="' . esc_url($value) . '" target="_blank" rel="noopener">';
+                        if (!empty($field['url'])) {
+                            // A file (image field): its name, linked to the file.
+                            echo '<a href="' . esc_url($field['url']) . '" target="_blank" rel="noopener">';
                             echo esc_html($value);
                             echo '</a>';
+                        } elseif (filter_var($value, FILTER_VALIDATE_URL)) {
+                            // Auto-link URLs
+                            echo '<a href="' . esc_url(str_replace('&lt;', '<', $value)) . '" target="_blank" rel="noopener">';
+                            echo esc_html(supportivo_shown_text($value));
+                            echo '</a>';
                         } else {
-                            echo nl2br(esc_html($value));
+                            echo nl2br(esc_html(supportivo_shown_text($value)));
                         }
                         ?>
                     </div>

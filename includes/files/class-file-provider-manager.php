@@ -41,7 +41,7 @@ class Supportivo_File_Provider_Manager {
         $provider = self::get($default_key);
 
         if (!$provider) {
-            throw new RuntimeException('File provider not found: ' . $default_key);
+            throw new RuntimeException('File provider not found: ' . esc_html((string) $default_key));
         }
 
         return $provider;

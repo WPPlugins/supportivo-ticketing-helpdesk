@@ -8,7 +8,12 @@ defined('ABSPATH') || exit;
  * @var int   $balance_minutes
  * @var int   $open_count
  * @var array $tickets
+ * @var bool  $hours_enabled
+ * @var string $buy_url
  */
+
+$hours_enabled = !empty($hours_enabled);
+$buy_url       = isset($buy_url) ? (string) $buy_url : '';
 
 $balance_hours = floor($balance_minutes / 60);
 $balance_mins  = $balance_minutes % 60;
@@ -25,8 +30,8 @@ $status_labels = [
     'closed'      => __('Closed', 'supportivo-ticketing-helpdesk'),
 ];
 
-$tickets_url       = apply_filters('supportivo_dashboard_tickets_url', site_url('/tickets/'));
-$support_hours_url = apply_filters('supportivo_dashboard_support_hours_url', site_url('/support-hours/'));
+$tickets_url       = apply_filters('supportivo_dashboard_tickets_url', supportivo_page_url('tickets'));
+$support_hours_url = apply_filters('supportivo_dashboard_support_hours_url', supportivo_page_url('support-hours'));
 // Same fix as includes/class-ajax.php create_ticket() etc. — resolve the
 // actual configured "Ticket" page instead of a hardcoded '/ticket/' path,
 // which 404'd on a plain-permalink site. $tickets_url/$support_hours_url
@@ -43,6 +48,7 @@ $ticket_base_url = $ticket_page_id
 
     <div class="supportivo-cards">
 
+        <?php if ($hours_enabled) : ?>
         <!-- Support Hours -->
         <div class="supportivo-card">
             <span class="supportivo-card-label"><?php esc_html_e('Support Hours', 'supportivo-ticketing-helpdesk'); ?></span>
@@ -51,16 +57,23 @@ $ticket_base_url = $ticket_page_id
             </span>
             <span class="supportivo-card-sub"><?php esc_html_e('Remaining balance', 'supportivo-ticketing-helpdesk'); ?></span>
             <a href="<?php echo esc_url($support_hours_url); ?>">
-                <?php esc_html_e('View history & buy hours →', 'supportivo-ticketing-helpdesk'); ?>
+                <?php
+                if ($buy_url !== '') {
+                    esc_html_e('View history & buy hours →', 'supportivo-ticketing-helpdesk');
+                } else {
+                    esc_html_e('View history →', 'supportivo-ticketing-helpdesk');
+                }
+                ?>
             </a>
         </div>
+        <?php endif; ?>
 
         <!-- Open Tickets -->
         <div class="supportivo-card">
             <span class="supportivo-card-label"><?php esc_html_e('Open Tickets', 'supportivo-ticketing-helpdesk'); ?></span>
             <span class="supportivo-card-value"><?php echo (int) $open_count; ?></span>
             <span class="supportivo-card-sub">
-                <?php echo current_user_can('manage_options')
+                <?php echo (isset($view_all) ? $view_all : Supportivo_Tickets::can_view_all())
                     ? esc_html__('From the last 5 (all users)', 'supportivo-ticketing-helpdesk')
                     : esc_html__('From your last 5 tickets', 'supportivo-ticketing-helpdesk');
                 ?>
@@ -120,7 +133,7 @@ $ticket_base_url = $ticket_page_id
                         <tr onclick="window.location='<?php echo esc_url($ticket_url); ?>'">
                             <td>
                                 <span class="ticket-id">#<?php echo (int) $ticket->id; ?></span>
-                                <?php echo esc_html($ticket->title); ?>
+                                <?php echo esc_html(supportivo_shown_text($ticket->title)); ?>
                             </td>
                             <td>
                                 <span class="supportivo-badge <?php echo esc_attr($status); ?>">

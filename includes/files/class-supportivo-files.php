@@ -66,7 +66,7 @@ class Supportivo_Files
         );
 
         if (!$ok) {
-            Supportivo_Debug::log('File DB insert failed', ['db_error' => $wpdb->last_error, 'query' => $wpdb->last_query], 'error', 'files');
+            Supportivo_Debug::log('File DB insert failed', ['db_error' => $wpdb->last_error, 'uploaded_by' => absint($data['uploaded_by'])], 'error', 'files');
 
             return 0;
         }
@@ -167,7 +167,7 @@ class Supportivo_Files
 
         $sql = "SELECT * FROM " . self::table() .
             " WHERE " . implode(' AND ', $where) .
-            " ORDER BY created_at DESC LIMIT %d OFFSET %d";
+            " ORDER BY created_at DESC, id DESC LIMIT %d OFFSET %d";
 
         $values[] = absint($args['limit']);
         $values[] = absint($args['offset']);
@@ -224,19 +224,19 @@ class Supportivo_Files
         global $wpdb;
 
         $file = self::get($file_id);
-        if (!$file) {
+        if (!$file || !self::user_owns($file, get_current_user_id())) {
             return false;
         }
-
-        // unlink όλες τις σχέσεις
-        self::unlink_all($file_id);
 
         // delete φυσικό αρχείο μέσω provider
         try {
             $provider = Supportivo_File_Provider_Manager::get($file->storage_driver);
-            $provider->delete($file->storage_path);
+            if (!$provider->delete($file->storage_path)) {
+                throw new RuntimeException('The file is still in the storage folder.');
+            }
         } catch (Throwable $e) {
-            // ΔΕΝ σταματάμε — log only
+            // The record and its links stay: the file can be deleted later, and
+            // a privacy request still finds it.
             if (class_exists('Supportivo_Debug')) {
                 Supportivo_Debug::log(
                     'File physical delete failed',
@@ -249,7 +249,11 @@ class Supportivo_Files
                     'files'
                 );
             }
+            return false;
         }
+
+        // unlink όλες τις σχέσεις
+        self::unlink_all($file_id);
 
         // delete από DB
         $deleted = $wpdb->delete(
@@ -268,20 +272,100 @@ class Supportivo_Files
      */
     protected static function user_can_view($file, $user_id = null)
     {
-        if (current_user_can('manage_options')) {
+        $uid = (int) ($user_id ?: get_current_user_id());
+        if (!$uid) {
+            return false;
+        }
+
+        if (self::user_owns($file, $uid)) {
             return true;
         }
 
-        $uid = $user_id ?: get_current_user_id();
+        // A file attached to a ticket, to one of its messages or to one of
+        // its form fields is visible to everyone who can view that ticket:
+        // the client who opened it, administrators and support agents.
+        // Files in someone else's "My Files" that are on no ticket stay
+        // private to their owner (and administrators).
+        foreach (self::linked_ticket_ids((int) $file->id) as $ticket_id) {
+            if (self::user_can_view_ticket($ticket_id, $uid)) {
+                return true;
+            }
+        }
 
-        if ((int) $file->owner_user_id === (int) $uid) {
+        return false;
+    }
+
+    /**
+     * The file's owner, or an administrator. Only they may delete a file or
+     * attach it to another ticket or message.
+     */
+    public static function user_owns($file, int $user_id): bool
+    {
+        if (!$file || !$user_id) {
+            return false;
+        }
+
+        return user_can($user_id, 'manage_options') || (int) $file->owner_user_id === $user_id;
+    }
+
+    /**
+     * The file (if the user may see it at all) when the user may attach it
+     * to a message: their own file, or any file for an administrator.
+     */
+    public static function get_attachable($file_id, int $user_id)
+    {
+        // File uploads switched off in Settings: My Files is off too.
+        if (!get_option('supportivo_files_enabled')) {
+            return null;
+        }
+        $file = self::get($file_id, $user_id);
+
+        return ($file && self::user_owns($file, $user_id)) ? $file : null;
+    }
+
+    /**
+     * Tickets a file is attached to, directly or through a message.
+     *
+     * @return int[]
+     */
+    protected static function linked_ticket_ids(int $file_id): array
+    {
+        global $wpdb;
+
+        $ids = [];
+        foreach ((array) self::get_links($file_id) as $link) {
+            $object_id = (int) $link->object_id;
+            if (!$object_id) {
+                continue;
+            }
+
+            if (in_array($link->object_type, ['ticket', 'ticket_field'], true)) {
+                $ids[] = $object_id;
+            } elseif ($link->object_type === 'message') {
+                $ticket_id = (int) $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table, permission check must see the current row
+                    $wpdb->prepare("SELECT ticket_id FROM {$wpdb->prefix}supportivo_messages WHERE id = %d", $object_id)
+                );
+                if ($ticket_id) {
+                    $ids[] = $ticket_id;
+                }
+            }
+        }
+
+        return array_values(array_unique($ids));
+    }
+
+    protected static function user_can_view_ticket(int $ticket_id, int $user_id): bool
+    {
+        $ticket = Supportivo_Tickets::get_ticket($ticket_id);
+        if (!$ticket) {
+            return false;
+        }
+
+        if (user_can($user_id, 'manage_options') || user_can($user_id, 'supportivo_agent')) {
             return true;
         }
 
-        // Support agents (staff) can view/manage ticket attachments too, not
-        // just files they personally own — same access level as admins for
-        // this purpose, matching how the rest of the plugin treats staff.
-        return class_exists('Supportivo_Permissions') && Supportivo_Permissions::is_staff($uid);
+        return (int) $ticket->user_id === $user_id;
     }
 
     /**
@@ -291,10 +375,7 @@ class Supportivo_Files
      */
     public static function preview_url($file_id): string
     {
-        return add_query_arg([
-            'supportivo_file_preview' => $file_id,
-            '_wpnonce' => wp_create_nonce('supportivo_file_preview_' . $file_id),
-        ], site_url('/'));
+        return Supportivo_File_Access::url('preview', (int) $file_id);
     }
 
     /**
@@ -311,10 +392,7 @@ class Supportivo_Files
 
         // Για local storage
         if ($file->storage_driver === 'local') {
-            return add_query_arg([
-                'supportivo_file_download' => $file_id,
-                '_wpnonce' => wp_create_nonce('supportivo_file_download_' . $file_id),
-            ], site_url('/'));
+            return Supportivo_File_Access::url('download', $file_id);
         }
 
         // Future providers (s3, etc)
@@ -347,7 +425,7 @@ class Supportivo_Files
         global $wpdb;
 
         // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names are internal constants ($wpdb->prefix), never user input
-        $sql = "SELECT f.* FROM {$wpdb->prefix}supportivo_files f INNER JOIN {$wpdb->prefix}supportivo_file_links l ON l.file_id = f.id WHERE l.object_type = 'ticket' AND l.object_id = %d ORDER BY f.created_at ASC";
+        $sql = "SELECT f.* FROM {$wpdb->prefix}supportivo_files f INNER JOIN {$wpdb->prefix}supportivo_file_links l ON l.file_id = f.id WHERE l.object_type = 'ticket' AND l.object_id = %d ORDER BY f.created_at ASC, f.id ASC";
 
         return $wpdb->get_results($wpdb->prepare($sql, $ticket_id)); // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.NotPrepared -- table names are internal constants, never user input
     }
@@ -370,7 +448,7 @@ class Supportivo_Files
         return $wpdb->get_results( // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name is an internal constant, never user input
             $wpdb->prepare(
                 // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is an internal constant, never user input
-                "SELECT * FROM {$table} WHERE owner_user_id = %d ORDER BY created_at DESC",
+                "SELECT * FROM {$table} WHERE owner_user_id = %d ORDER BY created_at DESC, id DESC",
                 $user_id
             )
         ) ?: [];
@@ -391,7 +469,7 @@ class Supportivo_Files
         return $wpdb->get_results( // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- table names are internal constants, never user input
             $wpdb->prepare(
                 // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names are internal constants, never user input
-                "SELECT f.* FROM {$files_table} f INNER JOIN {$links_table} l ON l.file_id = f.id WHERE l.object_type = %s AND l.object_id = %d ORDER BY f.created_at ASC",
+                "SELECT f.* FROM {$files_table} f INNER JOIN {$links_table} l ON l.file_id = f.id WHERE l.object_type = %s AND l.object_id = %d ORDER BY f.created_at ASC, f.id ASC",
                 $object_type,
                 $object_id
             )
@@ -403,9 +481,124 @@ class Supportivo_Files
      * SETTINGS HELPERS
      * ======================================================
      */
-    public static function max_size_mb(): int
+    /**
+     * The limit in Settings, or PHP's own when that is lower. Not
+     * wp_max_upload_size(): on a network that is the limit of the media
+     * library (1500 KB unless changed), which these files are not part of.
+     */
+    public static function max_bytes(): int
     {
-        return (int) get_option('supportivo_files_max_size_mb', 20);
+        $limits = [max(1, (int) get_option('supportivo_files_max_size_mb', 20)) * MB_IN_BYTES];
+        foreach (['upload_max_filesize', 'post_max_size'] as $key) {
+            $server = (int) wp_convert_hr_to_bytes((string) ini_get($key));
+            if ($server > 0) {
+                $limits[] = $server; // 0: no limit
+            }
+        }
+
+        return min($limits);
+    }
+
+    /**
+     * What one request can carry on this server: files beyond these limits
+     * are dropped by PHP before WordPress runs, so the page's script stops
+     * them first and says so.
+     *
+     * @return array{maxFiles:int, maxTotal:int} maxTotal 0: no limit (maxFiles 0: PHP takes none)
+     */
+    public static function request_limits(): array
+    {
+        $total = wp_convert_hr_to_bytes((string) ini_get('post_max_size'));
+
+        return [
+            'maxFiles' => (int) ini_get('max_file_uploads'),
+            'maxTotal' => $total > 0 ? max(1, $total - 256 * KB_IN_BYTES) : 0, // the form's other fields
+        ];
+    }
+
+    /**
+     * ======================================================
+     * REFUSED UPLOADS
+     * ======================================================
+     */
+    /** @var string[] "name: reason" for each file refused in this request */
+    protected static $refused = [];
+
+    /**
+     * A file that could not be attached: the ticket or reply is saved
+     * without it, so the person is told which file and why.
+     */
+    public static function refuse(string $name, ?Throwable $why = null): void
+    {
+        self::$refused[] = self::refusal($name, $why);
+    }
+
+    /** "name: reason", plain text. */
+    public static function refusal(string $name, ?Throwable $why = null): string
+    {
+        // Our own reasons are Exceptions made for people; anything else is a
+        // technical error, for the log only.
+        $reason = $why && get_class($why) === 'Exception'
+            ? wp_specialchars_decode($why->getMessage(), ENT_QUOTES)
+            : __('File could not be saved.', 'supportivo-ticketing-helpdesk');
+
+        return sanitize_text_field($name) . ': ' . $reason;
+    }
+
+    /** @return string[] */
+    public static function refused(): array
+    {
+        return self::$refused;
+    }
+
+    /** One text for a script's message, '' when nothing was refused. */
+    public static function refused_text(): string
+    {
+        return self::$refused
+            ? __('Some files were not attached.', 'supportivo-ticketing-helpdesk') . ' ' . implode(' ', self::$refused)
+            : '';
+    }
+
+    /** Keeps the refused files of this request for the ticket page that opens next. */
+    public static function keep_refused(int $ticket_id): void
+    {
+        if (self::$refused) {
+            set_transient('supportivo_refused_' . get_current_user_id() . '_' . $ticket_id, self::$refused, 10 * MINUTE_IN_SECONDS);
+        }
+    }
+
+    /** The notice on the ticket page, once. */
+    public static function refused_notice(int $ticket_id): string
+    {
+        $key     = 'supportivo_refused_' . get_current_user_id() . '_' . $ticket_id;
+        $refused = get_transient($key);
+        if (!is_array($refused) || !$refused) {
+            return '';
+        }
+        delete_transient($key);
+
+        return '<div class="supportivo-refused-files" role="alert"><strong>'
+            . esc_html__('Some files were not attached.', 'supportivo-ticketing-helpdesk')
+            . '</strong><ul><li>' . implode('</li><li>', array_map('esc_html', $refused)) . '</li></ul></div>';
+    }
+
+    /**
+     * The dropzone hint from the real settings, e.g. "PNG, JPG, PDF up to 20 MB".
+     */
+    public static function upload_hint(): string
+    {
+        $exts = implode(', ', array_map('strtoupper', self::allowed_extensions()));
+
+        /* translators: 1: allowed file types, e.g. "PNG, JPG, PDF"; 2: largest file size, e.g. "20 MB" */
+        return sprintf(__('%1$s up to %2$s', 'supportivo-ticketing-helpdesk'), $exts, self::size_label(self::max_bytes()));
+    }
+
+    /** A size limit in words, with one decimal when it is not whole; never more than it is ("2.5 MB" for 2.59). */
+    public static function size_label(int $bytes): string
+    {
+        $unit   = $bytes >= GB_IN_BYTES ? GB_IN_BYTES : ($bytes >= MB_IN_BYTES ? MB_IN_BYTES : KB_IN_BYTES);
+        $tenths = (int) floor($bytes * 10 / $unit);
+        return (string) size_format($tenths * $unit / 10, $tenths % 10 ? 1 : 0);
     }
 
     /**
@@ -413,21 +606,51 @@ class Supportivo_Files
      * ALLOWED EXTENSIONS
      * ======================================================
      */
+    /**
+     * Never accepted, whatever Settings say: types a browser or the web
+     * server may run (markup, scripts, server code, programs).
+     */
+    const BLOCKED_EXTENSIONS = [
+        'html', 'htm', 'xhtml', 'shtml', 'svg', 'svgz', 'xml', 'xsl', 'js', 'mjs', 'css',
+        'php', 'php3', 'php4', 'php5', 'php7', 'php8', 'phtml', 'phar', 'pht', 'phps',
+        'cgi', 'pl', 'py', 'rb', 'sh', 'asp', 'aspx', 'jsp', 'htaccess', 'htpasswd',
+        'exe', 'com', 'bat', 'cmd', 'msi', 'dll', 'swf', 'jar',
+    ];
+
+    /**
+     * @param string[] $extensions
+     * @return string[]
+     */
+    public static function without_blocked_extensions(array $extensions): array
+    {
+        return array_values(array_diff($extensions, self::BLOCKED_EXTENSIONS));
+    }
+
+    /**
+     * File types typed in a list: lower case, a-z and 0-9 only, each once.
+     * Anything else separates them (comma, space, semicolon, dot).
+     *
+     * @return string[]
+     */
+    public static function split_extensions(string $list): array
+    {
+        $parts = preg_split('/[^a-z0-9]+/', strtolower($list), -1, PREG_SPLIT_NO_EMPTY);
+
+        return array_values(array_unique($parts ?: []));
+    }
+
     public static function allowed_extensions(): array
     {
         $raw = get_option('supportivo_files_allowed_exts', 'png,jpg,jpeg,pdf,zip');
-        $parts = array_filter(array_map('trim', explode(',', strtolower((string)$raw))));
-        $parts = array_map(function ($x) {
-            return preg_replace('/[^a-z0-9]/', '', $x);
-        }, $parts);
-
-        $ext = array_values(array_unique(array_filter($parts)));
+        $ext = self::without_blocked_extensions(self::split_extensions((string) $raw));
 
         if (empty($ext)) {
             $ext = ['png', 'jpg', 'jpeg', 'pdf', 'zip'];
         }
 
-        return apply_filters('supportivo_files_allowed_extensions', $ext);
+        // The filter cannot bring a blocked type back either, however it is written.
+        $ext = array_map('strtolower', array_filter((array) apply_filters('supportivo_files_allowed_extensions', $ext), 'is_string'));
+        return self::without_blocked_extensions(array_values(array_unique($ext)));
     }
 
     /**
@@ -435,6 +658,54 @@ class Supportivo_Files
      * HANDLE UPLOADS
      * ======================================================
      */
+    /**
+     * The files of one $_FILES field as a list of single-file arrays,
+     * whether the field was sent as one file (name="x") or many (name="x[]").
+     *
+     * @return array<int, array{name:string, type:string, tmp_name:string, error:int, size:int}>
+     */
+    public static function normalize_uploads($field): array
+    {
+        if (!is_array($field) || !isset($field['name'], $field['tmp_name'])) {
+            return [];
+        }
+        $keys = ['name', 'type', 'tmp_name', 'error', 'size'];
+        if (!is_array($field['name'])) {
+            $one = [];
+            foreach ($keys as $k) {
+                $one[$k] = $field[$k] ?? ($k === 'error' || $k === 'size' ? 0 : '');
+            }
+            return is_string($one['name']) && is_string($one['tmp_name']) ? [$one] : [];
+        }
+        $list = [];
+        foreach (array_keys($field['name']) as $i) {
+            $one = [];
+            foreach ($keys as $k) {
+                $one[$k] = $field[$k][$i] ?? ($k === 'error' || $k === 'size' ? 0 : '');
+            }
+            if (is_string($one['name']) && is_string($one['tmp_name'])) {
+                $list[] = $one;
+            }
+        }
+        return $list;
+    }
+
+    /**
+     * A stored file whose database row could not be written is removed, so
+     * nothing is left in the files folder without a row.
+     */
+    public static function discard_stored(string $storage_path, string $driver = 'local'): void
+    {
+        if ($storage_path === '') {
+            return;
+        }
+        try {
+            Supportivo_File_Provider_Manager::get($driver)->delete($storage_path);
+        } catch (Throwable $e) {
+            Supportivo_Debug::log('Stored file could not be removed after a failed insert', ['path' => $storage_path, 'error' => $e->getMessage()], 'warning', 'files');
+        }
+    }
+
     public static function handle_uploads(array $args): void
     {
         if (
@@ -445,26 +716,14 @@ class Supportivo_Files
             return;
         }
 
-        $files = $args['files'];
         $object_type = $args['object_type'];
         $object_id   = (int) $args['object_id'];
 
-        // Normalize $_FILES structure
-        $count = count($files['name']);
+        foreach (self::normalize_uploads($args['files']) as $file) {
 
-        for ($i = 0; $i < $count; $i++) {
-
-            if (empty($files['name'][$i])) {
+            if (empty($file['name'])) {
                 continue;
             }
-
-            $file = [
-                'name'     => $files['name'][$i],
-                'type'     => $files['type'][$i],
-                'tmp_name' => $files['tmp_name'][$i],
-                'error'    => $files['error'][$i],
-                'size'     => $files['size'][$i],
-            ];
 
             // Never trust the raw filename or client-supplied Content-Type
             // directly — the provider still does the real content-sniffed
@@ -497,17 +756,8 @@ class Supportivo_Files
             return 0;
         }
 
-        if (
-            empty($file['tmp_name']) ||
-            !is_uploaded_file($file['tmp_name'])
-        ) {
-            return 0;
-        }
-
-        // Provider
-        $provider = Supportivo_File_Provider_Manager::get('local');
-
         try {
+            $provider = Supportivo_File_Provider_Manager::get('local');
             // Calling upload(), not store()
             $stored = $provider->upload($file, [
                 'owner_user_id' => get_current_user_id(),
@@ -524,10 +774,12 @@ class Supportivo_Files
                     'files'
                 );
             }
+            self::refuse((string) ($file['name'] ?? ''), $e);
             return 0;
         }
 
         if (empty($stored['storage_path'])) {
+            self::refuse((string) ($file['name'] ?? ''));
             return 0;
         }
 
@@ -551,7 +803,13 @@ class Supportivo_Files
             ['%d', '%d', '%s', '%s', '%s', '%d', '%s', '%s', '%s', '%s']
         );
 
-        return $ok ? (int) $wpdb->insert_id : 0;
+        if (!$ok) {
+            self::discard_stored((string) $stored['storage_path']);
+            self::refuse((string) ($file['name'] ?? ''));
+            return 0;
+        }
+
+        return (int) $wpdb->insert_id;
     }
 
     /**
@@ -628,7 +886,7 @@ class Supportivo_Files
         $files = $wpdb->get_results( // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name is an internal constant, never user input
             $wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- $values count always matches the %d/%s tokens in the WHERE/LIMIT clause (scanner can't see through the interpolated $where_sql)
                 // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is internal; $where_sql is built entirely from hardcoded %d/%s-bound fragments above
-                "SELECT * FROM {$wpdb->prefix}supportivo_files WHERE {$where_sql} ORDER BY created_at DESC LIMIT %d OFFSET %d",
+                "SELECT * FROM {$wpdb->prefix}supportivo_files WHERE {$where_sql} ORDER BY created_at DESC, id DESC LIMIT %d OFFSET %d",
                 $values
             )
         );
