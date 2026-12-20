@@ -177,7 +177,7 @@ if (!supportivo_is_pro()) {
             <?php /* ── Tickets and files ── */ ?>
             <?php $spv_open('tickets', 'supportivo_settings_general', ['supportivo_autoclose_days', 'supportivo_settings', 'supportivo_files_enabled', 'supportivo_files_max_size_mb', 'supportivo_files_allowed_exts'], $spv_tabs['tickets'], __('Closing inactive tickets, list sizes and file uploads.', 'supportivo-ticketing-helpdesk')); ?>
                 <?php
-                $spv_row('autoclose', __('Auto-close Inactive Tickets', 'supportivo-ticketing-helpdesk'), [__('Automatically close tickets after N days of no activity.', 'supportivo-ticketing-helpdesk')],
+                $spv_row('autoclose', __('Auto-close Inactive Tickets', 'supportivo-ticketing-helpdesk'), [__('Tickets with no activity for this many days are closed automatically. The minimum is 1 day: 0 or an empty field does not turn it off. If you do not want tickets to close, set a large number, for example 3650.', 'supportivo-ticketing-helpdesk')],
                     '<input type="number" class="spv-ui-input--xs" min="1" required name="supportivo_autoclose_days" value="' . esc_attr(get_option('supportivo_autoclose_days', 14)) . '" aria-labelledby="spv-l-autoclose"> <span class="spv-ui-unit">' . esc_html__('days', 'supportivo-ticketing-helpdesk') . '</span>');
                 $spv_row('tickets-per-page', __('Tickets per Page', 'supportivo-ticketing-helpdesk'), [],
                     '<input type="number" class="spv-ui-input--xs" min="1" max="200" required name="supportivo_settings[tickets_per_page]" value="' . esc_attr(Supportivo_Settings::get('tickets_per_page')) . '" aria-labelledby="spv-l-tickets-per-page">');

@@ -2,7 +2,7 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Supportivo Ticketing & Helpdesk Portal 1.0.5\n"
+"Project-Id-Version: Supportivo Ticketing & Helpdesk Portal 1.0.6\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/supportivo-wporg-repo\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -770,7 +770,7 @@ msgid "Auto-close Inactive Tickets"
 msgstr ""
 
 #: admin/views/settings.php:180
-msgid "Automatically close tickets after N days of no activity."
+msgid "Tickets with no activity for this many days are closed automatically. The minimum is 1 day: 0 or an empty field does not turn it off. If you do not want tickets to close, set a large number, for example 3650."
 msgstr ""
 
 #: admin/views/settings.php:181 admin/views/settings.php:280
@@ -3296,4 +3296,22 @@ msgstr ""
 
 #: templates/tickets/single.php:59
 msgid "Enter the time spent before closing the ticket."
+msgstr ""
+
+#: includes/support-hours/class-supportivo-support-hours.php:939
+msgid "Subscription ended"
+msgstr ""
+
+#: includes/support-hours/class-supportivo-support-hours.php:940
+msgid "Hours expired"
+msgstr ""
+
+#. translators: %s: order number
+#: includes/support-hours/class-supportivo-support-hours.php:971
+#, php-format
+msgid "Order #%s partially refunded"
+msgstr ""
+
+#: includes/class-installer.php:396
+msgid "My Profile"
 msgstr ""

@@ -337,9 +337,12 @@ class Supportivo_Installer
      */
     public static function seed_pages(array $only = [], bool $recreate = true): void
     {
+        // In the language of the site, not of the admin who installs.
+        $switched = switch_to_locale(get_locale());
+
         $pages = [
             'login' => [
-                'title'     => 'Login',
+                'title'     => __('Login', 'supportivo-ticketing-helpdesk'),
                 'slug'      => 'login',
                 'template'  => 'page-login.php',
                 'option'    => 'supportivo_page_login',
@@ -354,35 +357,35 @@ class Supportivo_Installer
                     : '',
             ],
             'dashboard' => [
-                'title'     => 'Dashboard',
+                'title'     => __('Dashboard', 'supportivo-ticketing-helpdesk'),
                 'slug'      => 'dashboard',
                 'template'  => 'page-dashboard.php',
                 'option'    => 'supportivo_page_dashboard',
                 'shortcode' => '[supportivo_dashboard]',
             ],
             'tickets' => [
-                'title'     => 'Tickets',
+                'title'     => __('Tickets', 'supportivo-ticketing-helpdesk'),
                 'slug'      => 'tickets',
                 'template'  => 'page-tickets.php',
                 'option'    => 'supportivo_page_tickets',
                 'shortcode' => '[supportivo_tickets]',
             ],
             'ticket' => [
-                'title'     => 'Ticket',
+                'title'     => __('Ticket', 'supportivo-ticketing-helpdesk'),
                 'slug'      => 'ticket',
                 'template'  => 'page-ticket.php',
                 'option'    => 'supportivo_page_ticket',
                 'shortcode' => '[supportivo_ticket]',
             ],
             'files' => [
-                'title'     => 'My Files',
+                'title'     => __('My Files', 'supportivo-ticketing-helpdesk'),
                 'slug'      => 'files',
                 'template'  => 'page-files.php',
                 'option'    => 'supportivo_page_files',
                 'shortcode' => '[supportivo_files]',
             ],
             'support-hours' => [
-                'title'     => 'Support Hours',
+                'title'     => __('Support Hours', 'supportivo-ticketing-helpdesk'),
                 'slug'      => 'support-hours',
                 'template'  => 'page-support-hours.php',
                 'option'    => 'supportivo_page_support_hours',
@@ -390,7 +393,7 @@ class Supportivo_Installer
                 'requires'  => [],
             ],
             'profile' => [
-                'title'     => 'My Profile',
+                'title'     => __('My Profile', 'supportivo-ticketing-helpdesk'),
                 'slug'      => 'profile',
                 'template'  => 'page-profile.php',
                 'option'    => 'supportivo_page_profile',
@@ -500,6 +503,10 @@ class Supportivo_Installer
                     'installer'
                 );
             }
+        }
+
+        if ($switched) {
+            restore_previous_locale();
         }
     }
 }

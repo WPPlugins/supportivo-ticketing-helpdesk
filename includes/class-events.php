@@ -197,6 +197,12 @@ class Supportivo_Events
         self::status_changed($ticket_id, $old_status, $new_status, $role, $author_id);
     }
 
+    /** A ticket is being made in this request: what happens to it is part of ticket_created. */
+    public static function is_creating(): bool
+    {
+        return self::$creating;
+    }
+
     /** A status change, with reopen and close as their own events. */
     public static function status_changed(int $ticket_id, string $old_status, string $new_status, string $by = '', ?int $actor_id = null): void
     {

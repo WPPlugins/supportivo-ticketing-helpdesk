@@ -29,8 +29,15 @@ class Supportivo_Uninstall
     /** Folders in uploads that only Supportivo writes to. */
     const FOLDERS = ['supportivo', 'supportivo-files', 'supportivo-avatars'];
 
-    /** User meta keys of Supportivo (besides those starting with supportivo_). */
+    /** User meta keys Supportivo writes (besides those starting with supportivo_). */
     const USER_META = ['dwsup_vat_number', 'dwsup_avatar_url', 'dwsup_avatar_path', '_supportivo_erase_again'];
+
+    /**
+     * The company name Supportivo's client pages write. Its key is not
+     * Supportivo's own, so it goes only for Supportivo's clients and agents:
+     * another plugin may keep a company for other users.
+     */
+    const COMPANY = 'company';
 
     const ROLES = ['supportivo_agent', 'supportivo_client'];
 
@@ -111,6 +118,8 @@ class Supportivo_Uninstall
             }
         }
 
+        $company_of = $user_meta ? self::our_users() : []; // (read before the roles and tables go)
+
         // User roles: users keep their accounts; one left with no role gets
         // the site's default role.
         foreach (self::ROLES as $role) {
@@ -141,6 +150,10 @@ class Supportivo_Uninstall
         if ($user_meta) {
             $keys = "'" . implode("','", array_map('esc_sql', self::USER_META)) . "'";
             $wpdb->query("DELETE FROM {$wpdb->usermeta} WHERE meta_key LIKE 'supportivo\\_%' OR meta_key IN ({$keys})"); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- fixed keys
+            foreach (array_chunk($company_of, 500) as $ids) {
+                $in = implode(',', array_map('intval', $ids));
+                $wpdb->query("DELETE FROM {$wpdb->usermeta} WHERE meta_key = '" . self::COMPANY . "' AND user_id IN ({$in})"); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- a fixed key and integers
+            }
         }
 
         // Folders in uploads.
@@ -151,6 +164,27 @@ class Supportivo_Uninstall
                 self::remove_folder(trailingslashit($base) . $folder, $base);
             }
         }
+    }
+
+    /**
+     * Users Supportivo knows: its clients and agents (on any site of the
+     * network), those with other Supportivo meta, and this site's ticket owners.
+     *
+     * @return int[]
+     */
+    protected static function our_users(): array
+    {
+        global $wpdb;
+
+        $keys = "'" . implode("','", array_map('esc_sql', self::USER_META)) . "'";
+        $ids  = $wpdb->get_col("SELECT DISTINCT user_id FROM {$wpdb->usermeta} WHERE meta_key LIKE 'supportivo\\_%' OR meta_key IN ({$keys}) OR (meta_key LIKE '%capabilities' AND meta_value LIKE '%\"supportivo\\_%')"); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- fixed keys
+        foreach (['supportivo_tickets', 'supportivo_time_entries'] as $name) {
+            $table = $wpdb->prefix . $name;
+            if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($table))) === $table) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+                $ids = array_merge((array) $ids, (array) $wpdb->get_col('SELECT DISTINCT user_id FROM `' . esc_sql($table) . '`')); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared -- the plugin's own table
+            }
+        }
+        return array_values(array_unique(array_filter(array_map('intval', (array) $ids))));
     }
 
     /** Every scheduled event of Supportivo, with any arguments. */

@@ -12,7 +12,8 @@
 
 .spv-ui {
     --spv-ink: #0f172a;
-    --spv-mark: #7a44a1;
+    --spv-mark: #8c55b8;
+    --spv-tile: #17121f;
     --spv-line: #e2e8f0;
     --spv-line-soft: #f1f5f9;
     --spv-muted: #64748b;
@@ -42,17 +43,17 @@
     width: 40px;
     height: 40px;
     border-radius: 10px;
-    background: var(--spv-ink);
+    background: var(--spv-tile);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex: none;
 }
-.spv-ui-mark svg { width: 22px; height: 22px; display: block; }
+.spv-ui-mark svg { width: 26px; height: 26px; display: block; }
 .spv-ui-mark--lg { width: 64px; height: 64px; border-radius: 16px; }
-.spv-ui-mark--lg svg { width: 36px; height: 36px; }
+.spv-ui-mark--lg svg { width: 41px; height: 41px; }
 .spv-ui-mark--sm { width: 28px; height: 28px; border-radius: 7px; }
-.spv-ui-mark--sm svg { width: 15px; height: 15px; }
+.spv-ui-mark--sm svg { width: 18px; height: 18px; }
 .spv-ui-header__text { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
 .spv-ui-crumb { font-size: 12px; color: var(--spv-muted); font-weight: 600; letter-spacing: .02em; line-height: 1.4; }
 .spv-ui-crumb a { color: var(--spv-muted); text-decoration: none; }
@@ -336,7 +337,7 @@
     .spv-ui { padding: 0 10px 40px 0 !important; }
     .spv-ui-header { gap: 12px; margin-top: 14px; }
     .spv-ui-header .spv-ui-mark { width: 34px; height: 34px; }
-    .spv-ui-header .spv-ui-mark svg { width: 19px; height: 19px; }
+    .spv-ui-header .spv-ui-mark svg { width: 22px; height: 22px; }
     .spv-ui .spv-ui-title { font-size: 19px; overflow-wrap: anywhere; }
     .spv-ui-header__text { flex: 1 1 0; }
     .spv-ui-header__actions { margin-left: 0; width: 100%; }

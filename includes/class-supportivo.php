@@ -333,6 +333,8 @@ class Supportivo
 
     public static function activate()
     {
+        // init() has not run yet: the titles of the portal pages need them.
+        self::load_bundled_translations();
         Supportivo_Installer::install();
         set_transient('supportivo_activated', true, 30);
         set_transient('supportivo_activation_redirect', true, 30);

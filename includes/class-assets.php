@@ -258,6 +258,7 @@ class Supportivo_Assets
                 'loadingFiles'             => __('Loading files…', 'supportivo-ticketing-helpdesk'),
                 'noFiles'                  => __('No files found', 'supportivo-ticketing-helpdesk'),
                 'removeFile'               => __('Remove', 'supportivo-ticketing-helpdesk'),
+                'file'                     => __('File', 'supportivo-ticketing-helpdesk'),
             ]);
 
         }

@@ -97,8 +97,10 @@ $hours_on       = Supportivo_Support_Hours::enabled();
                 <?php foreach ($status_labels as $slug => $label) :
                     $cnt = (int) ($counts[$slug] ?? 0);
                     // Supportivo never sets waiting, pending or resolved: their tabs
-                    // show only when tickets have them (set by older data or code).
-                    if (in_array($slug, ['waiting', 'pending', 'resolved'], true) && $cnt === 0 && $status !== $slug) {
+                    // show only when tickets have them (set by older data or code),
+                    // also when the other filters leave none of them.
+                    if (in_array($slug, ['waiting', 'pending', 'resolved'], true) && $cnt === 0
+                        && ($status !== $slug || !Supportivo_Tickets::count_tickets_for_user_filtered(0, ['status' => $slug]))) {
                         continue;
                     }
                     $url = add_query_arg(array_map('rawurlencode', array_filter(array_merge($keep, ['status' => $slug]))), $base_url);

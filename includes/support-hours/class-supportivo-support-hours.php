@@ -918,6 +918,11 @@ class Supportivo_Support_Hours
             'manual'           => __('Manual', 'supportivo-ticketing-helpdesk'),
             'ticket_deduction' => __('Ticket', 'supportivo-ticketing-helpdesk'),
             'subscription'     => __('Subscription', 'supportivo-ticketing-helpdesk'),
+            'subscription_credit'  => __('Subscription', 'supportivo-ticketing-helpdesk'),
+            'subscription_renewal' => __('Subscription', 'supportivo-ticketing-helpdesk'),
+            'subscription_reset'   => __('Subscription', 'supportivo-ticketing-helpdesk'),
+            'subscription_end'     => __('Subscription', 'supportivo-ticketing-helpdesk'),
+            'expiry'           => __('Expiry', 'supportivo-ticketing-helpdesk'),
             'expiry_test'      => __('Test', 'supportivo-ticketing-helpdesk'),
             'admin_test'       => __('Test', 'supportivo-ticketing-helpdesk'),
             'system'           => __('System', 'supportivo-ticketing-helpdesk'),
@@ -931,6 +936,8 @@ class Supportivo_Support_Hours
             'Balance reset to zero' => __('Balance reset', 'supportivo-ticketing-helpdesk'),
             'Balance reset'         => __('Balance reset', 'supportivo-ticketing-helpdesk'),
             'Renewal reset'         => __('Renewal reset', 'supportivo-ticketing-helpdesk'),
+            'Subscription ended'    => __('Subscription ended', 'supportivo-ticketing-helpdesk'),
+            'Hours expired'         => __('Hours expired', 'supportivo-ticketing-helpdesk'),
         ];
 
         $raw_note = $entry->note ?? '';
@@ -959,6 +966,9 @@ class Supportivo_Support_Hours
                 __('Subscription renewal #%s', 'supportivo-ticketing-helpdesk'),
                 $subscription_id
             );
+        } elseif (preg_match('/^Order #(\S+) partially refunded$/', $raw_note, $m)) {
+            /* translators: %s: order number */
+            $description = sprintf(__('Order #%s partially refunded', 'supportivo-ticketing-helpdesk'), $m[1]);
         } elseif (strpos($raw_note, 'Order #') === 0) {
             $order_id = trim(substr($raw_note, strlen('Order #')));
             $status   = '';

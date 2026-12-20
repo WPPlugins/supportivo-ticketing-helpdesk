@@ -370,6 +370,10 @@ body.spv-wizard-body {
     border-bottom: 1px solid #f1f5f9;
 }
 
+.spv-module-suboptions[hidden] {
+    display: none;
+}
+
 .spv-suboption {
     display: flex;
     align-items: center;
@@ -950,16 +954,15 @@ body.spv-wizard-body {
     to { transform: rotate(360deg); }
 }
 
-/* ── 1.0.5: proposal A — centred, one step at a time, step dots, the S ── */
-.spv-ui-mark { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; background: #0f172a; flex: none; }
-.spv-ui-mark svg { width: 22px; height: 22px; display: block; }
+/* ── 1.0.5: proposal A — centred, one step at a time, step dots, the mark ── */
+.spv-ui-mark { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; background: #17121f; flex: none; }
+.spv-ui-mark svg { width: 26px; height: 26px; display: block; }
 .spv-ui-mark--sm { width: 32px; height: 32px; border-radius: 8px; }
-.spv-ui-mark--sm svg { width: 18px; height: 18px; }
+.spv-ui-mark--sm svg { width: 21px; height: 21px; }
 .spv-ui-mark--lg { width: 72px; height: 72px; border-radius: 18px; }
-.spv-ui-mark--lg svg { width: 40px; height: 40px; }
+.spv-ui-mark--lg svg { width: 46px; height: 46px; }
 
-.spv-wizard-header { max-width: 1040px; margin-left: auto; margin-right: auto; margin-bottom: 32px; }
-.spv-wizard-content { max-width: 860px; }
+.spv-wizard-header { margin-bottom: 32px; }
 /* Dots: the step names are kept for screen readers and the caption below says where you are. */
 .spv-wizard-steps { margin-bottom: 10px; gap: 10px; }
 .spv-wizard-steps .spv-step-line { display: none; }
@@ -982,7 +985,7 @@ body.spv-wizard-body {
     .spv-wizard-stepcap { margin-bottom: 16px; }
     .spv-wizard-wrap .spv-wizard-steps { gap: 8px !important; }
     .spv-ui-mark--lg { width: 60px; height: 60px; }
-    .spv-ui-mark--lg svg { width: 34px; height: 34px; }
+    .spv-ui-mark--lg svg { width: 38px; height: 38px; }
 }
 
 
@@ -1101,3 +1104,55 @@ body.spv-wizard-body { background: radial-gradient(1200px 420px at 50% -120px, #
 .spv-layout-preview { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
 .spv-layout-preview svg { display: block; max-width: 100%; height: auto; }
 .spv-layout-preview small { color: #64748b; font-size: 12px; line-height: 1.4; }
+
+/* ── 1.0.6: one width for the header and the page, on every step ── */
+.spv-wizard-header, .spv-wizard-content { width: 100%; max-width: min(1280px, 100% - 64px); margin-left: auto; margin-right: auto; }
+.spv-step-inner > .spv-subtitle { max-width: 760px; margin-left: auto; margin-right: auto; text-wrap: balance; }
+.spv-next-grid { margin-bottom: 24px; }
+.spv-sell-note { max-width: 860px; }
+
+/* Features step: each feature with its own options under it */
+.spv-module-item { background: #fff; border-bottom: 1px solid #f1f5f9; }
+.spv-module-item:last-child { border-bottom: 0; }
+.spv-module-item .spv-module-row, .spv-module-item .spv-module-suboptions { border-bottom: 0; }
+
+/* Tablet and up: the width of a step follows the longest name ("Είδος επιχείρησης"), none is cut */
+@media (min-width: 641px) {
+    .spv-wizard-wrap .spv-wizard-steps { max-width: min(1000px, 100% - 64px); flex-wrap: nowrap; }
+    .spv-wizard-steps .spv-step { flex: 0 0 140px; }
+    .spv-wizard-steps .spv-step-line { margin-left: -50px; margin-right: -50px; max-width: 140px; }
+    .spv-summary-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 260px)); justify-content: center; }
+}
+@media (min-width: 783px) {
+    .spv-wizard-wrap { padding-left: 0; padding-right: 0; }
+}
+@media (max-width: 782px) {
+    .spv-wizard-header, .spv-wizard-content, .spv-wizard-wrap .spv-wizard-steps { max-width: 100%; }
+}
+@media (min-width: 641px) and (max-width: 782px) {
+    .spv-wizard-wrap .spv-business-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } /* (admin/mobile.css makes it one) */
+}
+
+/* Desktop */
+@media (min-width: 1025px) {
+    .spv-features-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+    /* A card left alone in the last row stands in the middle of it. */
+    .spv-features-grid > :last-child:nth-child(3n + 1) { grid-column: 2; }
+    .spv-business-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .spv-modules-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; }
+    .spv-module-item:nth-child(odd) { border-right: 1px solid #f1f5f9; }
+    .spv-module-item:nth-last-child(2):nth-child(odd) { border-bottom: 0; }
+    .spv-modules-summary ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .spv-next-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .spv-next-grid:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    /* The plans table: wider cells, fields of the size of what is typed in them */
+    .spv-plan-table__head, .spv-plan-table__row { grid-template-columns: 36px minmax(0, 1fr) 180px 200px; gap: 16px; }
+    .spv-plan-table__name .spv-input { max-width: 460px; }
+}
+
+/* The smallest phones: six dots fit in a row */
+@media (max-width: 374px) {
+    .spv-wizard-wrap .spv-wizard-steps { flex-wrap: nowrap; }
+    .spv-wizard-wrap .spv-wizard-steps .spv-step { flex: 0 0 34px; min-width: 0; }
+    .spv-wizard-wrap .spv-wizard-steps .spv-step-line { flex: 0 1 14px; min-width: 0; margin-left: 0; margin-right: 0; }
+}

@@ -614,6 +614,7 @@ class Supportivo_Tickets
             Supportivo_Events::status_changed($ticket_id, $from, 'closed');
         }
 
+        self::status_change_done($ticket_id, $from, 'closed');
         do_action('supportivo_ticket_closed', $ticket_id);
 
         Supportivo_Debug::log(
@@ -680,9 +681,54 @@ class Supportivo_Tickets
             Supportivo_Events::status_changed($ticket_id, $from, $status);
         }
 
-        do_action('supportivo_ticket_status_changed', $ticket_id, $status);
+        self::status_change_done($ticket_id, $from, $status);
 
         return true;
+    }
+
+    /**
+     * Tells other code that a ticket's status changed: after every place that
+     * saves one. Nothing when it stayed the same, or while the ticket is being
+     * made (supportivo_ticket_created says that one). The statistics are
+     * recorded apart (Supportivo_Events::status_changed()).
+     */
+    public static function status_change_done(int $ticket_id, string $from, string $to): void
+    {
+        if ($to === '' || $from === $to) {
+            return;
+        }
+        if (class_exists('Supportivo_Events') && Supportivo_Events::is_creating() && !doing_action('supportivo_ticket_created')) {
+            return;
+        }
+        if (self::$changes_waiting !== null) {
+            self::$changes_waiting[] = [$ticket_id, $from, $to];
+            return;
+        }
+        /** A ticket's status changed: ticket id, new status, old status. */
+        do_action('supportivo_ticket_status_changed', $ticket_id, $to, $from);
+    }
+
+    /** @var array<int, array{0:int,1:string,2:string}>|null status changes told when the work under a lock is done */
+    protected static $changes_waiting = null;
+
+    /**
+     * Runs $work (it takes a client's hours lock) and tells the status changes
+     * it made only after the lock is free and everything is saved.
+     */
+    protected static function tell_changes_after(callable $work)
+    {
+        $outer = self::$changes_waiting;
+        self::$changes_waiting = [];
+        try {
+            $result = $work();
+        } finally {
+            $changes = self::$changes_waiting;
+            self::$changes_waiting = $outer;
+        }
+        foreach ($changes as $change) {
+            self::status_change_done(...$change);
+        }
+        return $result;
     }
 
     public static function close_with_hours(int $ticket_id, int $minutes, string $note = ''): bool
@@ -709,7 +755,7 @@ class Supportivo_Tickets
         // owner (the hours' lock), so two requests at the same moment
         // (double-click, two staff tabs) cannot both see the ticket open and
         // both deduct.
-        return (bool) Supportivo_Support_Hours::with_user_lock((int) $ticket->user_id, function () use ($ticket_id, $minutes, $note) {
+        return (bool) self::tell_changes_after(static function () use ($ticket, $ticket_id, $minutes, $note) { return Supportivo_Support_Hours::with_user_lock((int) $ticket->user_id, function () use ($ticket_id, $minutes, $note) {
             $ticket = self::get_ticket($ticket_id);
             if (!$ticket || ($ticket->status ?? '') === 'closed') {
                 Supportivo_Debug::log('close_with_hours — already closed, skipped', ['ticket_id' => $ticket_id], 'warning', 'tickets');
@@ -729,7 +775,7 @@ class Supportivo_Tickets
             ]);
 
             return self::mark_closed($ticket_id);
-        });
+        }); });
     }
 
     /**
@@ -787,7 +833,7 @@ class Supportivo_Tickets
         // Under the owner's hours lock, and only for a ticket that is open:
         // a client's stale tab must not re-close a ticket staff already
         // closed with hours and open a second billing round for that work.
-        $done = Supportivo_Support_Hours::with_user_lock((int) $ticket->user_id, function () use ($ticket_id) {
+        $done = self::tell_changes_after(static function () use ($ticket, $ticket_id) { return Supportivo_Support_Hours::with_user_lock((int) $ticket->user_id, function () use ($ticket_id) {
             $current = self::get_ticket($ticket_id);
             if (!$current || ($current->status ?? '') === 'closed') {
                 Supportivo_Debug::log('close_pending_hours_review — already closed, skipped', ['ticket_id' => $ticket_id], 'warning', 'tickets');
@@ -802,7 +848,7 @@ class Supportivo_Tickets
             // deducted): staff can log hours for it again.
             self::set_meta($ticket_id, 'hours_deducted_at', '');
             return true;
-        });
+        }); });
         if (!$done) {
             return false;
         }

@@ -119,11 +119,16 @@ class Supportivo_Messages
         // Notifications (emails) after the lock, so a slow mail server does
         // not hold up staff closing the ticket.
         if ($id) {
+            $change = self::$status_change;
+            Supportivo_Tickets::status_change_done($ticket_id, $change[0], $change[1]);
             do_action('supportivo_message_saved', (int) $id, $ticket_id, $user_id, $message);
         }
 
         return (int) $id;
     }
+
+    /** @var string[] the status before and after the message saved last */
+    protected static $status_change = ['', ''];
 
     protected static function save_message_now($ticket_id, $message, $notify = true)
     {
@@ -187,7 +192,11 @@ class Supportivo_Messages
             Supportivo_Events::ticket_message((int) $ticket_id, $msg_id, (int) $user_id, $old_status, $new_status, $first_team);
         }
 
+        self::$status_change = [$old_status, $new_status];
         if ($notify) {
+            if (class_exists('Supportivo_Tickets')) {
+                Supportivo_Tickets::status_change_done((int) $ticket_id, $old_status, $new_status);
+            }
             do_action('supportivo_message_saved', $msg_id, $ticket_id, $user_id, $message);
         }
 

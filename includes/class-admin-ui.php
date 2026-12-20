@@ -62,7 +62,7 @@ class Supportivo_Admin_UI
         // After the page's own stylesheet (and before the mobile one, which loads at 100).
         wp_enqueue_style('supportivo-admin-ui', SUPPORTIVO_URL . 'assets/css/admin/admin-ui.css', [], SUPPORTIVO_VERSION);
         $b = Supportivo_Brand::get();
-        wp_add_inline_style('supportivo-admin-ui', '.spv-ui{--spv-ink:' . self::css_color($b['ink'], '#0f172a') . ';--spv-mark:' . self::css_color($b['color'], '#7a44a1') . ';}');
+        wp_add_inline_style('supportivo-admin-ui', '.spv-ui{--spv-ink:' . self::css_color($b['ink'], '#0f172a') . ';--spv-mark:' . self::css_color($b['color'], '#8c55b8') . ';--spv-tile:' . self::css_color($b['tile'], '#17121f') . ';}');
     }
 
     public static function body_class($classes)

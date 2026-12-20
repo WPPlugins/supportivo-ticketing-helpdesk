@@ -544,7 +544,7 @@ document.addEventListener('click', function (e) {
         selectedItems.forEach(item => {
             const id = item.dataset.fileId;
             const name =
-                item.querySelector('strong')?.innerText?.trim() || 'File';
+                item.querySelector('strong')?.innerText?.trim() || supportivoT('file', 'File');
 
             if (!id) return;
 

@@ -4,7 +4,7 @@ Tags: customer support, helpdesk, client portal, tickets, woocommerce
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.5
+Stable tag: 1.0.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -125,19 +125,35 @@ Supportivo ships with Greek and English translations built in, and is fully tran
 
 == Screenshots ==
 
-1. The wp-admin ticket list: status tabs, search by title or ticket ID, and a "Needs hours review" flag on tickets the client closed.
+1. The wp-admin ticket list: status tabs, search by title or ticket ID, filters by client, priority and date, and a "Needs hours review" flag on tickets the client closed.
 2. A ticket in the client portal: the conversation with your team, file attachments and the ticket details.
 3. The client portal's Create New Ticket form: subject, description and file attachments.
 4. The client portal dashboard: the remaining support-hours balance, open tickets and recent tickets.
 5. My Files: every file the client has uploaded, ready to reuse in new tickets.
-6. Support Hours in wp-admin: hours credited, used and remaining per client, by month.
+6. Support Hours in wp-admin: clients who are almost out of hours, and the hours credited, used and remaining per client, by month.
 7. The Setup Wizard's Features step: switch on only the modules you need, and change them later from Settings.
 8. Categories in three levels (category, subcategory, specific issue), each with a type and a priority, plus CSV import. (Premium)
 9. The category-based ticket form: the client picks a category, subcategory and specific issue, and fills in the custom fields for it. (Premium)
 10. Staff Management: support agents with their own logins, who can view and reply to every ticket, with CSV import and export. (Premium)
-11. Buy Support Hours in the client portal: support-hour packages sold as WooCommerce products, next to the client's current balance. (Premium)
+11. Buy Support Hours in the client portal: support-hours plans sold as WooCommerce products, next to the client's current balance. (Premium)
 
 == Changelog ==
+
+= 1.0.6 =
+* New: a new Supportivo icon, the squares of the logo, in the WordPress menu, the admin pages and the Setup Wizard
+* Fixed (Premium): in Buy Support Hours, going back from the checkout and pressing "Continue to checkout" again no longer adds the same plan a second time; choosing another plan replaces the first. Everything else in the cart stays as it is
+* Fixed (Premium): "Continue to checkout" follows the cart rules of WooCommerce Subscriptions, like the buttons of your shop: a plan is not added next to a subscription renewal
+* Fixed (Premium): prices on the Hours plans page are written the way your shop writes them, for example €225.00
+* Fixed (Premium): the last page of the Setup Wizard no longer offers "Set up plans later" when you already have plans
+* Fixed: on WordPress 7.2, some icons in the Setup Wizard were drawn only in part
+* Fixed: the Setup Wizard no longer turns off "Require hours to open a ticket" when you pass through it with support hours off
+* Fixed (Premium): selling support hours in WooCommerce starts off in every step of the Setup Wizard, the same as in Settings. Sites that have already chosen keep their choice
+* Fixed: "Delete all data when the plugin is deleted" also removes the company name of your clients. The company of users who never used Supportivo stays
+* Fixed: the supportivo_ticket_status_changed action, for developers, now runs on every status change (replies, closing, auto-close, reopening), and also gives the old status
+* Improved: the Setup Wizard is wider on large screens, with the same width on every step, and fits small phones without sideways scrolling
+* Improved: step names in the Setup Wizard are no longer cut off in Greek
+* Improved: the text of "Auto-close Inactive Tickets" says that the minimum is 1 day and that 0 or an empty field does not turn it off
+* Translations: texts that stayed in English now follow the language of the site: some entries of the support hours history, the titles of new portal pages and the message when an update cannot be downloaded
 
 = 1.0.5 =
 * Security: the folder of uploaded ticket files gets .htaccess and index.php files, also for folders made by earlier versions, and a daily check puts them back if one is missing. On nginx, see the FAQ
@@ -259,6 +275,9 @@ Supportivo ships with Greek and English translations built in, and is fully tran
 * Custom email templates (Premium)
 
 == Upgrade Notice ==
+
+= 1.0.6 =
+Premium: a support-hours plan can no longer end up in the cart twice. Also fixes the Setup Wizard on WordPress 7.2, and brings a new icon.
 
 = 1.0.5 =
 Security improvements for uploaded files, CSV exports and login codes. Adds login codes by email, personal data tools and, in Premium, Hours plans.

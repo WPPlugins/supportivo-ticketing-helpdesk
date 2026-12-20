@@ -42,6 +42,7 @@ class Supportivo_Setup_Wizard
             'y2'               => true,
             'rx'               => true,
             'ry'               => true,
+            'aria-hidden'      => true,
         ];
 
         return [
@@ -52,6 +53,20 @@ class Supportivo_Setup_Wizard
             'line'     => $attrs,
             'rect'     => $attrs,
         ];
+    }
+
+    /**
+     * An icon (a whole <svg>, or only its shapes) ready to print: the one way
+     * every icon of the wizard is printed, free and Premium.
+     *
+     * Each shape gets its own closing tag (<circle ...></circle>) before
+     * wp_kses(): WordPress 7.2 drops the slash of <circle ... /> when the
+     * shapes are not inside an <svg>, and the browser then puts every next
+     * shape inside the first one and does not draw it.
+     */
+    protected static function svg_icon(string $svg): string
+    {
+        return wp_kses((string) preg_replace('~<([a-z]+)\b([^<>]*?)\s*/>~i', '<$1$2></$1>', $svg), self::svg_icon_kses());
     }
 
     /**
@@ -577,7 +592,7 @@ class Supportivo_Setup_Wizard
                 ];
                 foreach ($features as $feature) : ?>
                     <div class="spv-welcome-feature">
-                        <div class="spv-welcome-feature-icon"><?php echo wp_kses($feature['icon'], self::svg_icon_kses()); ?></div>
+                        <div class="spv-welcome-feature-icon"><?php echo self::svg_icon($feature['icon']); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in svg_icon() ?></div>
                         <div class="spv-welcome-feature-content">
                             <strong>
                                 <?php echo esc_html($feature['label']); ?>
@@ -646,13 +661,11 @@ class Supportivo_Setup_Wizard
              */
             do_action('supportivo_wizard_modules_saved', $modules);
             update_option('supportivo_hours_enabled', !empty($modules['support_hours']) ? 1 : 0);
-            // The "Require hours" box shows only while hours are on. When it
-            // was not on the page (hours were off), "required" is cleared, so
-            // switching hours on here never brings back an old, unseen value.
-            if (isset($_POST['module_hours_required_shown'])) {
-                update_option('supportivo_hours_required', !empty($modules['support_hours']) && isset($_POST['module_hours_required']) ? 1 : 0);
-            } else {
-                update_option('supportivo_hours_required', 0);
+            // "Require hours" is the admin's choice: it is saved only when its
+            // box was there to choose from (hours on). Hours off need no change
+            // here, nothing is required then (Supportivo_Support_Hours::required_to_open()).
+            if (!empty($modules['support_hours']) && isset($_POST['module_hours_required_shown'])) {
+                update_option('supportivo_hours_required', isset($_POST['module_hours_required']) ? 1 : 0);
             }
             // supportivo_hours_expiration is owned by the WooCommerce step
             // (render_step_woocommerce) — this step no longer renders that
@@ -771,10 +784,11 @@ class Supportivo_Setup_Wizard
                         // (disabled checkboxes never appear in $_POST, see save handler above).
                         $checked = $module['required'] ? true : !empty($saved[$key]);
                     ?>
+                        <div class="spv-module-item">
                         <label class="spv-module-row <?php echo $module['required'] ? 'spv-module-row--required' : ''; ?>">
                             <div class="spv-module-icon">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                                    <?php echo wp_kses($module['icon'], self::svg_icon_kses()); ?>
+                                    <?php echo self::svg_icon($module['icon']); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in svg_icon() ?>
                                 </svg>
                             </div>
                             <div class="spv-module-info">
@@ -802,8 +816,8 @@ class Supportivo_Setup_Wizard
                             </div>
                             <?php endif; ?>
                         </label>
-                        <?php if ($key === 'support_hours' && !empty($saved['support_hours'])): ?>
-                        <div class="spv-module-suboptions">
+                        <?php if ($key === 'support_hours') : // With hours off it waits hidden; setup-wizard.js shows it when they are turned on. ?>
+                        <div class="spv-module-suboptions" data-spv-hours-sub<?php echo empty($saved['support_hours']) ? ' hidden' : ''; ?>>
                             <input type="hidden" name="module_hours_required_shown" value="1">
                             <label class="spv-suboption">
                                 <input type="checkbox" name="module_hours_required" id="module_hours_required"
@@ -812,6 +826,7 @@ class Supportivo_Setup_Wizard
                             </label>
                         </div>
                         <?php endif; ?>
+                        </div>
                     <?php endforeach; ?>
                 </div>
 
@@ -1064,7 +1079,7 @@ class Supportivo_Setup_Wizard
                 <div class="spv-next-grid">
                     <?php foreach ($next_steps as $next) : ?>
                         <a class="spv-next-card" href="<?php echo esc_url((string) $next['url']); ?>"<?php echo !empty($next['new']) ? ' target="_blank" rel="noopener"' : ''; ?>>
-                            <span class="spv-next-card__icon"><?php echo wp_kses($next_icons[$next['icon'] ?? ''] ?? $next_icons['settings'], self::svg_icon_kses()); ?></span>
+                            <span class="spv-next-card__icon"><?php echo self::svg_icon($next_icons[$next['icon'] ?? ''] ?? $next_icons['settings']); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in svg_icon() ?></span>
                             <span class="spv-next-card__text">
                                 <strong><?php echo esc_html((string) $next['title']); ?></strong>
                                 <span><?php echo esc_html((string) $next['desc']); ?></span>

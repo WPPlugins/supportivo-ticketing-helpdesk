@@ -39,6 +39,20 @@
     })();
 
     /**
+     * STEP: features — "Require hours" shows with its saved value as soon as
+     * Support Hours is turned on, so nothing unseen is turned on with it.
+     */
+    (function () {
+        var hours = document.getElementById('module_support_hours');
+        var sub = document.querySelector('[data-spv-hours-sub]');
+        if (!hours || !sub) return;
+
+        function sync() { sub.hidden = !hours.checked; }
+        hours.addEventListener('change', sync);
+        sync(); // a page opened again with Back keeps its ticks
+    })();
+
+    /**
      * STEP: woocommerce (not installed) — "Install WooCommerce" AJAX button.
      */
     (function () {
