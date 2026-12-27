@@ -7,6 +7,9 @@ class Supportivo_Email_Notifications
     /** The language the email being built is written in (send_each()), for its lang attribute. */
     protected static $email_locale = '';
 
+    /** A test ticket of the Ushera bridge is being made: nobody is told. */
+    public static $muted = false;
+
     public static function init(): void
     {
         // Only run if enabled
@@ -14,7 +17,7 @@ class Supportivo_Email_Notifications
             return;
         }
 
-        add_action('supportivo_ticket_created', [__CLASS__, 'on_ticket_created'], 10, 3);
+        add_action('supportivo_ticket_created', [__CLASS__, 'on_ticket_created'], 10, 4);
         add_action('supportivo_message_saved',  [__CLASS__, 'on_message_saved'],  10, 4);
         add_action('wp_mail_failed', [__CLASS__, 'log_mail_failure']);
     }
@@ -25,14 +28,14 @@ class Supportivo_Email_Notifications
      * - Email to client: "Your ticket has been received"
      * - Email to all staff (manage_options users + supportivo_agent role): "New ticket opened"
      */
-    public static function on_ticket_created(int $ticket_id, int $user_id, int $message_id = 0): void
+    public static function on_ticket_created(int $ticket_id, int $user_id, int $message_id = 0, string $source = ''): void
     {
         // Ticket creation fires this hook twice in this codebase: once from
         // Supportivo_Tickets::create_ticket() (before the first message exists,
         // no $message_id), and once from the caller after the message is saved
         // (with $message_id). Only act on the latter to avoid a fatal argument
         // mismatch and a duplicate notification.
-        if ($message_id < 1) {
+        if ($message_id < 1 || self::$muted) {
             return;
         }
 
@@ -45,7 +48,8 @@ class Supportivo_Email_Notifications
         // Email to client — skipped if the client opted out, but this must
         // never short-circuit the staff notification below: a client muting
         // their own emails has no bearing on whether staff get notified.
-        if (get_user_meta($user_id, 'supportivo_email_opt_out', true) !== 'yes') {
+        // From the chat (Ushera) the client is not told: they were just told there.
+        if ($source !== Supportivo_Bridge::SOURCE && get_user_meta($user_id, 'supportivo_email_opt_out', true) !== 'yes') {
             self::send_each($client->user_email, static function () use ($ticket_id, $ticket, $client) {
                 return [
                     /* translators: %d: ticket number */

@@ -37,6 +37,7 @@ class Supportivo_Privacy
         $exporters['supportivo-files'] = ['exporter_friendly_name' => __('Supportivo files', 'supportivo-ticketing-helpdesk'), 'callback' => [__CLASS__, 'export_files']];
         $exporters['supportivo-hours'] = ['exporter_friendly_name' => __('Supportivo support hours', 'supportivo-ticketing-helpdesk'), 'callback' => [__CLASS__, 'export_hours']];
         $exporters['supportivo-signins'] = ['exporter_friendly_name' => __('Supportivo sign-in records', 'supportivo-ticketing-helpdesk'), 'callback' => [__CLASS__, 'export_signins']];
+        $exporters['supportivo-requests'] = ['exporter_friendly_name' => __('Supportivo requests waiting for confirmation', 'supportivo-ticketing-helpdesk'), 'callback' => [__CLASS__, 'export_requests']];
         return $exporters;
     }
 
@@ -48,6 +49,7 @@ class Supportivo_Privacy
             + ['supportivo-texts' => ['eraser_friendly_name' => __('Supportivo tickets and messages', 'supportivo-ticketing-helpdesk'), 'callback' => [__CLASS__, 'erase_texts']]]
             + $erasers;
         $erasers['supportivo-profile'] = ['eraser_friendly_name' => __('Supportivo profile', 'supportivo-ticketing-helpdesk'), 'callback' => [__CLASS__, 'erase_profile']];
+        $erasers['supportivo-requests'] = ['eraser_friendly_name' => __('Supportivo requests waiting for confirmation', 'supportivo-ticketing-helpdesk'), 'callback' => [__CLASS__, 'erase_requests']];
         return $erasers;
     }
 
@@ -358,6 +360,26 @@ class Supportivo_Privacy
             ]);
         }
         return self::done($items, count($rows) < self::PAGE);
+    }
+
+    /** Requests from the chat (Ushera) that were not confirmed yet: found by the address itself. */
+    public static function export_requests($email, $page = 1): array
+    {
+        $label = __('Supportivo requests waiting for confirmation', 'supportivo-ticketing-helpdesk');
+        $items = [];
+        foreach (Supportivo_Bridge::requests_of((string) $email) as $row) {
+            $items[] = self::item('supportivo-requests', $label, 'supportivo-request-' . $row->id, [
+                __('Title', 'supportivo-ticketing-helpdesk')   => str_replace('&lt;', '<', $row->subject),
+                __('Message', 'supportivo-ticketing-helpdesk') => str_replace('&lt;', '<', $row->message),
+                __('Date', 'supportivo-ticketing-helpdesk')    => $row->created_at,
+            ]);
+        }
+        return self::done($items, true);
+    }
+
+    public static function erase_requests($email, $page = 1): array
+    {
+        return self::erased(Supportivo_Bridge::erase_requests_of((string) $email), 0, [], true);
     }
 
     /* ------------------------------------------------------------------

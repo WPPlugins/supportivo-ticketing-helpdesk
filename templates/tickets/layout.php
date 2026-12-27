@@ -32,6 +32,10 @@ defined('ABSPATH') || exit;
             echo Supportivo_Template_Loader::render('tickets/sidebar/details.php', compact('ticket', 'sla_priority', 'assigned_user', 'breadcrumb'));
             // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- output already escaped in leaf template
             echo Supportivo_Template_Loader::render('tickets/sidebar/customer.php', compact('user'));
+            if (!empty($source)) { // set for the team only
+                // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- output already escaped in leaf template
+                echo Supportivo_Template_Loader::render('tickets/sidebar/source.php', compact('source'));
+            }
             ?>
         </aside>
     </div>

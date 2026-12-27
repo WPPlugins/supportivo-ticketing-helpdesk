@@ -293,6 +293,10 @@ class Supportivo_Tickets
             $where[] = "EXISTS (SELECT 1 FROM {$meta} m WHERE m.ticket_id = {$tid} AND m.meta_key = 'final_category_id' AND m.meta_value = %s)";
             $bind[]  = (string) absint($args['category']);
         }
+        if (!empty($args['source'])) {
+            $where[] = "EXISTS (SELECT 1 FROM {$meta} m WHERE m.ticket_id = {$tid} AND m.meta_key = 'source' AND m.meta_value = %s)";
+            $bind[]  = sanitize_key((string) $args['source']);
+        }
         $days = ['today' => 1, '7d' => 7, '30d' => 30, '90d' => 90];
         if (!empty($args['since']) && isset($days[$args['since']])) {
             $col     = self::has_col('updated_at') ? 'COALESCE(updated_at, created_at)' : 'created_at';
@@ -301,6 +305,15 @@ class Supportivo_Tickets
                 ? current_time('Y-m-d') . ' 00:00:00'
                 : gmdate('Y-m-d H:i:s', (int) current_time('timestamp') - $days[$args['since']] * DAY_IN_SECONDS); // phpcs:ignore WordPress.DateTime.CurrentTimeTimestamp.Requested -- compared with site-time columns
         }
+    }
+
+    /** Whether any ticket came from this source (the admin list then has the filter). */
+    public static function has_source(string $source): bool
+    {
+        global $wpdb;
+        $meta = self::meta_table();
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- internal table name, admin list
+        return (bool) $wpdb->get_var($wpdb->prepare("SELECT 1 FROM {$meta} WHERE meta_key = 'source' AND meta_value = %s LIMIT 1", $source));
     }
 
     /** IDs of everyone who has opened a ticket (for the admin Client filter). */

@@ -60,6 +60,7 @@ echo $content;
 <td class="spv-email-foot" style="padding:20px 32px; background-color:#f8fafc; border-top:1px solid #e2e8f0; font-size:12px; color:#64748b; line-height:1.6;">
 <?php if (isset($email_footer) && is_string($email_footer) && $email_footer !== '') : /* an email that is not about a ticket (login codes) */ ?>
 <p style="margin:0 0 8px 0;"><?php echo esc_html($email_footer); ?></p>
+<?php elseif (isset($email_footer) && $email_footer === false) : /* no line: the person has no ticket yet (Ushera bridge) */ ?>
 <?php elseif ($email_for_staff) : ?>
 <p style="margin:0 0 8px 0;">
 <?php

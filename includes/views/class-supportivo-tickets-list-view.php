@@ -134,6 +134,8 @@ class Supportivo_Tickets_List_View
             && $ticket->status === 'closed'
             && Supportivo_Support_Hours::enabled()
             && Supportivo_Tickets::get_meta($ticket_id, 'hours_pending_review', false);
+        // Open, from the chat (Ushera), by a client without hours.
+        $no_hours = $is_staff && Supportivo_Bridge::needs_hours_review($ticket);
 
         return [
             'id'                  => $ticket_id,
@@ -144,7 +146,8 @@ class Supportivo_Tickets_List_View
             'created_at'          => $created_at,
             'updated_human'       => $updated_human,
             'messages'            => $message_count,
-            'needs_hours_review'  => (bool) $needs_hours_review,
+            'needs_hours_review'  => $needs_hours_review || $no_hours,
+            'opened_without_hours' => $no_hours,
         ];
     }
 }

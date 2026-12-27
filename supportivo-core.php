@@ -3,10 +3,9 @@
  * Plugin Name: Supportivo Ticketing & Helpdesk Portal
  * Plugin URI: https://getsupportivo.com
  * Description: Core ticketing & chat system for Supportivo.
- * Version: 1.0.6
+ * Version: 1.0.7
  * Requires at least: 6.0
  * Requires PHP: 7.4
- * Tested up to: 7.2
  * WC tested up to: 11.4
  * Author: Codiji
  * Author URI: https://codiji.com
@@ -45,7 +44,7 @@ if (!require __DIR__ . '/includes/coexistence.php') {
 /**
  * Plugin constants
  */
-define('SUPPORTIVO_VERSION', '1.0.6');
+define('SUPPORTIVO_VERSION', '1.0.7');
 define('SUPPORTIVO_FILE', __FILE__);
 define('SUPPORTIVO_PATH', plugin_dir_path(__FILE__));
 define('SUPPORTIVO_URL', plugin_dir_url(__FILE__));

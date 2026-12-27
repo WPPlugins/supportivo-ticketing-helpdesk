@@ -1024,3 +1024,38 @@ input[type="number"] {
     margin: 6px 0 0;
     padding-left: 18px;
 }
+
+/* Source of the ticket (Ushera), for the team only: not on paper either. */
+.ticket-source-box {
+    background: #faf7fd;
+    border: 1px solid #e6daf0;
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #111827;
+}
+
+.ticket-source-box p {
+    margin: 0 0 6px;
+}
+
+.ticket-source-box p:last-child {
+    margin-bottom: 0;
+}
+
+.ticket-source-box a {
+    color: #6b3a94;
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+.ticket-source-box .ticket-source-hours {
+    color: #92400e;
+}
+
+@media print {
+    #supportivo-ticket-print .ticket-source {
+        display: none;
+    }
+}

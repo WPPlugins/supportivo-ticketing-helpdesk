@@ -2,7 +2,7 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Supportivo Ticketing & Helpdesk Portal 1.0.6\n"
+"Project-Id-Version: Supportivo Ticketing & Helpdesk Portal 1.0.7\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/supportivo-wporg-repo\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3314,4 +3314,124 @@ msgstr ""
 
 #: includes/class-installer.php:396
 msgid "My Profile"
+msgstr ""
+
+#: admin/views/tickets.php
+msgid "All sources"
+msgstr ""
+
+#. translators: %s: where the ticket was opened, e.g. Ushera
+#: admin/views/tickets.php
+#, php-format
+msgid "Source: %s"
+msgstr ""
+
+#: admin/views/tickets.php
+msgid "The client had no hours available when the request was opened."
+msgstr ""
+
+#: includes/class-bridge.php
+msgid "This request could not be read."
+msgstr ""
+
+#: includes/class-bridge.php
+msgid "This email address belongs to the team of the site. Please sign in, or use another address."
+msgstr ""
+
+#: includes/class-bridge.php
+msgid "Too many requests. Please try again later."
+msgstr ""
+
+#: includes/class-bridge.php
+msgid "Tickets cannot be opened from the chat right now."
+msgstr ""
+
+#. translators: %s: site name
+#: includes/class-bridge.php
+#, php-format
+msgid "Confirm your request at %s"
+msgstr ""
+
+#: includes/class-bridge.php
+msgid "You asked for help in the chat of our site. To open your request, we made you an account in the client portal. Set a password to see it and follow our replies."
+msgstr ""
+
+#: includes/class-bridge.php
+msgid "Someone asked for help in the chat of our site with this email address. Click to open the request in your account."
+msgstr ""
+
+#: includes/class-bridge.php
+msgid "Your request:"
+msgstr ""
+
+#: includes/class-bridge.php
+msgid "The request:"
+msgstr ""
+
+#: includes/class-bridge.php
+msgid "Set password and confirm"
+msgstr ""
+
+#: includes/class-bridge.php
+msgid "Confirm request"
+msgstr ""
+
+#: includes/class-bridge.php
+msgid "Hello,"
+msgstr ""
+
+#. translators: %s: the subject of the request, shown in quotation marks
+#: includes/class-bridge.php
+#, php-format
+msgid "“%s”"
+msgstr ""
+
+#: includes/class-bridge.php
+msgid "If you did not ask for this, ignore this email. The request is deleted in 7 days."
+msgstr ""
+
+#: includes/class-bridge.php
+msgid "Confirm your request"
+msgstr ""
+
+#: includes/class-bridge.php
+msgid "This link does not work any more. It was already used, or 7 days have passed."
+msgstr ""
+
+#: includes/class-bridge.php
+msgid "Press the button to open your request. Then set a password for your account."
+msgstr ""
+
+#: includes/class-bridge.php
+msgid "Press the button to open your request."
+msgstr ""
+
+#: includes/class-bridge.php
+msgid "Your request could not be opened. Please try again."
+msgstr ""
+
+#: includes/class-bridge.php
+msgid "Your request is open"
+msgstr ""
+
+#: includes/class-bridge.php
+msgid "Your request is open. Sign in to see it and follow our replies."
+msgstr ""
+
+#: includes/class-bridge.php
+msgid "View request"
+msgstr ""
+
+#: includes/class-privacy.php
+msgid "Supportivo requests waiting for confirmation"
+msgstr ""
+
+#. translators: 1: Ushera (the chat plugin), 2: date and time
+#: templates/tickets/sidebar/source.php
+#, php-format
+msgid "The request was opened from the %1$s chat on %2$s."
+msgstr ""
+
+#: templates/tickets/sidebar/source.php
+msgid "Open conversation"
 msgstr ""

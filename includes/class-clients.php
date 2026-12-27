@@ -168,7 +168,10 @@ class Supportivo_Clients
     public static function overview(): array
     {
         global $wpdb;
-        $users = get_users(['role' => self::ROLE, 'orderby' => 'display_name']);
+        // Not the accounts of requests from the chat that nobody confirmed yet.
+        $users = array_values(array_filter(get_users(['role' => self::ROLE, 'orderby' => 'display_name']), static function ($u) {
+            return !Supportivo_Bridge::is_waiting_account((int) $u->ID);
+        }));
         if (!$users) {
             return [];
         }
@@ -535,6 +538,8 @@ function supportivo_grant_client_access(string $email, string $name = '', array 
         }
         // An existing account is not changed (name, username stay as they are).
         $existing->add_role(Supportivo_Clients::ROLE);
+        // Made for a request from the chat that still waits: now a client in any case.
+        Supportivo_Bridge::account_used($existing);
 
         if ($name !== '' && trim($existing->display_name) === '') {
             wp_update_user([

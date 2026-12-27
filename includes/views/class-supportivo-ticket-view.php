@@ -109,6 +109,9 @@ class Supportivo_Ticket_View {
             'assigned_user'   => $assigned_user,
             'user'            => $user,
 
+            // The team only; null for everyone else and for tickets of the portal.
+            'source'          => Supportivo_Bridge::box($ticket, $meta),
+
             'show_feedback'   => in_array($ticket->status, ['resolved', 'closed'], true),
         ];
     }

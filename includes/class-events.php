@@ -197,6 +197,13 @@ class Supportivo_Events
         self::status_changed($ticket_id, $old_status, $new_status, $role, $author_id);
     }
 
+    /** The ticket was made, or could not be: what follows in this request is not part of it. */
+    public static function creation_ended(): void
+    {
+        self::$creating      = false;
+        self::$ticket_source = '';
+    }
+
     /** A ticket is being made in this request: what happens to it is part of ticket_created. */
     public static function is_creating(): bool
     {

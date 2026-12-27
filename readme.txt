@@ -4,7 +4,7 @@ Tags: customer support, helpdesk, client portal, tickets, woocommerce
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.6
+Stable tag: 1.0.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,6 +62,7 @@ Pick a Business Type template — Developer, Designer, Accountant, or Digital Ag
 * Login codes by email for portal clients, at every login or once to confirm the email address (off by default)
 * Clients page with hours left, open tickets and last activity, and client import from existing WordPress users or a CSV file
 * Supportivo data in WordPress's personal data export and erasure tools, and a "Request deletion of my data" button on the client profile
+* Tickets from the chat of the Ushera plugin on the same site, marked for your team in the ticket list
 * Portal and admin pages that work on phones
 * Built-in Greek and English translations, and fully translation-ready for any other language
 
@@ -115,6 +116,10 @@ No. Premium sets a priority per ticket category, but there are no response-time 
 
 WooCommerce Subscriptions or Flexible Subscriptions, one of them at a time (Premium). Each renewal adds the plan's hours. A plan change made with WooCommerce Subscriptions' own switching is recorded, and the new plan's hours come with the next renewal. Flexible Subscriptions has no plan change. Flexible Subscriptions needs PHP 8.0 or later.
 
+= How does it work with Ushera? =
+
+When the Ushera chat plugin on the same site supports it, a visitor can ask for a ticket from the chat. A client who is signed in gets it at once. Anyone else gets an email first, and the ticket opens when they confirm; a new client gets a portal account and sets a password with the same link. A request that is not confirmed is not shown to your team and is deleted after 7 days. Your team sees an "Ushera" label and a filter in the ticket list, and a link to the conversation on the ticket. Clients see an ordinary ticket. These tickets open also when the client has no hours left: with "Require hours to open a ticket" on, they are marked "Needs hours review". Nothing is sent to another server, and without Ushera nothing changes.
+
 = How are uploaded files protected? =
 
 Files are stored in wp-content/uploads/supportivo-files under random names and are only served through WordPress, to users allowed to see them. On Apache the plugin blocks direct access with an .htaccess file. nginx does not read .htaccess files, so add a rule to the server block of your site: `location ^~ /wp-content/uploads/supportivo-files/ { deny all; }` (^~ makes it win over other rules, such as a rule for images or PDF files). If the files can still be opened by direct URL, the Supportivo admin pages show a notice with the exact rule for your uploads folder.
@@ -138,6 +143,14 @@ Supportivo ships with Greek and English translations built in, and is fully tran
 11. Buy Support Hours in the client portal: support-hours plans sold as WooCommerce products, next to the client's current balance. (Premium)
 
 == Changelog ==
+
+= 1.0.7 =
+* New: tickets from the chat of the Ushera plugin on the same site. A signed-in client's ticket opens at once; anyone else confirms by email first, and a new client sets a password for the portal with the same link
+* New: an "Ushera" label and a "Source: Ushera" filter in the ticket list, and a "Source" box on the ticket with a link to the conversation. Only your team sees them
+* New: a ticket from the chat of a client without hours opens with "Needs hours review", when "Require hours to open a ticket" is on
+* New: requests that are not confirmed are deleted after 7 days, with the account made for them if it was never used. They are part of WordPress's personal data export and erasure
+* Fixed (Premium): license and update checks are more reliable, and an update that is no longer available is not offered any more
+* New, for developers: supportivo_create_ticket() and supportivo_bridge_version(). The supportivo_ticket_created action also gives the source of these tickets
 
 = 1.0.6 =
 * New: a new Supportivo icon, the squares of the logo, in the WordPress menu, the admin pages and the Setup Wizard
@@ -275,6 +288,9 @@ Supportivo ships with Greek and English translations built in, and is fully tran
 * Custom email templates (Premium)
 
 == Upgrade Notice ==
+
+= 1.0.7 =
+Tickets from the chat of the Ushera plugin on the same site. Premium: more reliable license and update checks.
 
 = 1.0.6 =
 Premium: a support-hours plan can no longer end up in the cart twice. Also fixes the Setup Wizard on WordPress 7.2, and brings a new icon.

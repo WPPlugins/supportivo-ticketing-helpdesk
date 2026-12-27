@@ -50,6 +50,7 @@ require_once SUPPORTIVO_PATH . 'includes/class-legacy-data-cleanup.php';
 require_once SUPPORTIVO_PATH . 'includes/class-tickets.php';
 require_once SUPPORTIVO_PATH . 'includes/class-messages.php';
 require_once SUPPORTIVO_PATH . 'includes/class-email-notifications.php';
+require_once SUPPORTIVO_PATH . 'includes/class-bridge.php';
 
 /**
  * Auto-close inactive tickets (cron)
@@ -203,6 +204,9 @@ class Supportivo
         // also for a site updated from 1.0.4 without reactivation.
         Supportivo_Stats_Schema::maybe_upgrade();
         Supportivo_Events::init();
+
+        // Tickets asked for in the chat of Ushera (its two tables, the link, the clean-up).
+        Supportivo_Bridge::init();
 
         // Login page content backfill (safe & idempotent) — fills an
         // already-seeded but still-empty Login page with fallback content.

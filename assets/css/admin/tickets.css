@@ -11,3 +11,7 @@
     .spv-tickets-filters select { max-width: none; }
 }
 .spv-tickets-pri { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+/* Tickets from the Ushera chat: the label and the filter while it is on. */
+.spv-ui-status.spv-ui-source { margin-left: 4px; background: #f1e8f8; color: #6b3a94; vertical-align: middle; }
+.spv-ui-source svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.spv-tickets-filters select.is-on { border-color: var(--spv-mark); background-color: #faf7fd; }

@@ -13,6 +13,7 @@ $client   = isset($_GET['client'])   ? absint($_GET['client'])                  
 $priority = isset($_GET['priority']) ? sanitize_key(wp_unslash($_GET['priority']))       : '';
 $category = isset($_GET['category']) ? absint($_GET['category'])                          : 0;
 $since    = isset($_GET['since'])    ? sanitize_key(wp_unslash($_GET['since']))          : '';
+$source   = isset($_GET['source']) && $_GET['source'] === Supportivo_Bridge::SOURCE ? Supportivo_Bridge::SOURCE : '';
 $page     = isset($_GET['paged'])    ? max(1, absint($_GET['paged']))                     : 1;
 // phpcs:enable
 $per_page = 25;
@@ -24,6 +25,7 @@ $args = array_filter([
     'priority' => $priority,
     'category' => $category,
     'since'    => $since,
+    'source'   => $source,
 ]);
 
 // Use admin user_id=0 (filtered internally for manage_options)
@@ -33,7 +35,7 @@ $total_pages = max(1, (int) ceil($total / $per_page));
 
 $base_url = admin_url('admin.php?page=supportivo-tickets');
 // The filters other than status, kept when moving between status tabs and pages.
-$keep = array_filter(['s' => $search, 'client' => $client, 'priority' => $priority, 'category' => $category, 'since' => $since]);
+$keep = array_filter(['s' => $search, 'client' => $client, 'priority' => $priority, 'category' => $category, 'since' => $since, 'source' => $source]);
 
 // Status counts, with the other filters applied.
 $counts = [];
@@ -79,6 +81,7 @@ $since_labels = [
 ];
 $ticket_page_id = (int) get_option('supportivo_page_ticket', 0);
 $hours_on       = Supportivo_Support_Hours::enabled();
+$has_ushera     = $source !== '' || Supportivo_Tickets::has_source(Supportivo_Bridge::SOURCE);
 ?>
 <div id="spv-tickets-wrap" class="spv-ui">
     <?php
@@ -149,6 +152,13 @@ $hours_on       = Supportivo_Support_Hours::enabled();
                         <option value="<?php echo esc_attr($k); ?>" <?php selected($since, $k); ?>><?php echo esc_html($l); ?></option>
                     <?php endforeach; ?>
                 </select>
+                <?php if ($has_ushera) : // no filter on a site without Ushera ?>
+                    <label class="screen-reader-text" for="spv-f-source"><?php esc_html_e('Source', 'supportivo-ticketing-helpdesk'); ?></label>
+                    <select id="spv-f-source" name="source"<?php echo $source !== '' ? ' class="is-on"' : ''; ?>>
+                        <option value=""><?php esc_html_e('All sources', 'supportivo-ticketing-helpdesk'); ?></option>
+                        <option value="<?php echo esc_attr(Supportivo_Bridge::SOURCE); ?>" <?php selected($source, Supportivo_Bridge::SOURCE); ?>><?php echo esc_html(sprintf(/* translators: %s: where the ticket was opened, e.g. Ushera */ __('Source: %s', 'supportivo-ticketing-helpdesk'), 'Ushera')); ?></option>
+                    </select>
+                <?php endif; ?>
                 <button type="submit" class="spv-btn spv-btn-secondary"><?php esc_html_e('Filter', 'supportivo-ticketing-helpdesk'); ?></button>
                 <?php if ($keep) : ?>
                     <a class="spv-btn spv-ui-btn--link" href="<?php echo esc_url($status !== '' ? add_query_arg('status', $status, $base_url) : $base_url); ?>"><?php esc_html_e('Clear', 'supportivo-ticketing-helpdesk'); ?></a>
@@ -188,6 +198,9 @@ $hours_on       = Supportivo_Support_Hours::enabled();
                     <tr>
                         <td data-label="<?php esc_attr_e('Ticket', 'supportivo-ticketing-helpdesk'); ?>">
                             <strong>#<?php echo (int) $t->id; ?> <?php echo esc_html(supportivo_shown_text($t->title) ?: __('(no title)', 'supportivo-ticketing-helpdesk')); ?></strong>
+                            <?php if (Supportivo_Tickets::get_meta($t->id, 'source', '') === Supportivo_Bridge::SOURCE) : ?>
+                                <span class="spv-ui-status spv-ui-source"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l1.8-3.2A8 8 0 1 1 21 12Z"/></svg><span class="screen-reader-text"><?php esc_html_e('Source', 'supportivo-ticketing-helpdesk'); ?>: </span>Ushera</span>
+                            <?php endif; ?>
                             <?php if ($cat_name !== '') : ?><small class="spv-ui-sub"><?php echo esc_html($cat_name); ?></small><?php endif; ?>
                         </td>
                         <td data-label="<?php esc_attr_e('Client', 'supportivo-ticketing-helpdesk'); ?>">
@@ -202,6 +215,8 @@ $hours_on       = Supportivo_Support_Hours::enabled();
                             <?php // As in the portal: only while Support Hours is on, and only on a closed ticket. ?>
                             <?php if ($st === 'closed' && $hours_on && Supportivo_Tickets::get_meta($t->id, 'hours_pending_review', false)) : ?>
                                 <span class="spv-ui-status spv-ui-status--warn" title="<?php esc_attr_e('The client closed this ticket — support hours still need to be logged.', 'supportivo-ticketing-helpdesk'); ?>"><?php esc_html_e('Needs hours review', 'supportivo-ticketing-helpdesk'); ?></span>
+                            <?php elseif (Supportivo_Bridge::needs_hours_review($t)) : ?>
+                                <span class="spv-ui-status spv-ui-status--warn" title="<?php esc_attr_e('The client had no hours available when the request was opened.', 'supportivo-ticketing-helpdesk'); ?>"><?php esc_html_e('Needs hours review', 'supportivo-ticketing-helpdesk'); ?></span>
                             <?php endif; ?>
                         </td>
                         <td data-label="<?php esc_attr_e('Priority', 'supportivo-ticketing-helpdesk'); ?>">

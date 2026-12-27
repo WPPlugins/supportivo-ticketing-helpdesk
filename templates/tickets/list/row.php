@@ -37,7 +37,7 @@ $priority_labels = [
 
             <?php if (!empty($ticket['needs_hours_review'])): ?>
                 <span class="ticket-status status-hours-review"
-                    title="<?php esc_attr_e('The client closed this ticket — support hours still need to be logged.', 'supportivo-ticketing-helpdesk'); ?>">
+                    title="<?php echo !empty($ticket['opened_without_hours']) ? esc_attr__('The client had no hours available when the request was opened.', 'supportivo-ticketing-helpdesk') : esc_attr__('The client closed this ticket — support hours still need to be logged.', 'supportivo-ticketing-helpdesk'); ?>">
                     <?php esc_html_e('Needs hours review', 'supportivo-ticketing-helpdesk'); ?>
                 </span>
             <?php endif; ?>
